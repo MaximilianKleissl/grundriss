@@ -15,8 +15,8 @@
     <button id="bE">EG</button>
     <button id="bO">OG</button><br>
     <button id="bR" class="on">Dach</button>
-    <button id="bL" class="on">Beschriftung</button>
-    <button id="bD" class="on">Maße</button>
+    <button id="bL" class="off">Beschriftung</button>
+    <button id="bD" class="off">Maße</button>
     <button id="bM">Messen</button>
     <button id="bFP">Innenansicht</button>
     <label id="doorOpeningControl">Türöffnungsgrad (alle Türen): <span id="doorOpeningValue">0</span>°
@@ -90,6 +90,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="haus-konfiguration.js"></script>
+  <!-- These classic scripts share state; preserve their loading order. -->
   <script src="haus-3d.js"></script>
+  <script src="haus-3d-modell.js"></script>
+  <script src="haus-3d-bedienung.js"></script>
 </body>
 </html>

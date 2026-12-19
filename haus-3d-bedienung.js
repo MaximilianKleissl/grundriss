@@ -1,0 +1,441 @@
+const state = { dim: false, roof: true, lab: false, mode: 'A', firstPerson: false, plan: false, zoom: 1 };
+let firstPersonYaw = 0;
+let firstPersonPitch = 0;
+const pressedKeys = new Set();
+const firstPersonBaseFov = 75;
+let pinchDistance = null;
+
+function applyLabels() {
+  [groundGroup, upperGroup].forEach(group => group.traverse(object => {
+    if (object.userData.label) object.visible = state.lab;
+    if (object.userData.dim) object.visible = state.dim;
+  }));
+}
+
+function applyDoorOpening() {
+  const amount = doorOpeningDegrees / 90;
+  [...groundDoorActuators, ...upperDoorActuators].forEach(update => update(amount));
+}
+
+function setDoorOpening(degrees) {
+  doorOpeningDegrees = THREE.MathUtils.clamp(degrees, 0, 90);
+  document.getElementById('doorOpeningValue').textContent = String(doorOpeningDegrees);
+  document.getElementById('doorOpening').value = String(doorOpeningDegrees);
+  applyDoorOpening();
+}
+
+function view() {
+  plotGroup.visible = !state.plan;
+  siteAxesGroup.visible = !state.plan && !state.firstPerson;
+  ground.visible = !state.plan;
+  groundGroup.visible = state.mode !== 'O';
+  upperGroup.visible = state.mode !== 'E' && !(state.plan && state.mode === 'A');
+  [groundGroup, upperGroup].forEach(group => {
+    const doorSymbols = group.getObjectByName('doorSymbols');
+    if (doorSymbols) doorSymbols.visible = state.plan;
+    const windowPlanMarks = group.getObjectByName('windowPlanMarks');
+    if (windowPlanMarks) windowPlanMarks.visible = state.plan;
+    const doorLeaves = group.getObjectByName('doorLeaves');
+    if (doorLeaves) doorLeaves.visible = !state.plan;
+  });
+  document.getElementById('doorOpeningControl').hidden = state.plan;
+  const roof = upperGroup.getObjectByName('roof');
+  const ceiling = upperGroup.getObjectByName('ceiling');
+  const garageRoof = siteGroup.getObjectByName('garageRoof');
+  if (roof) roof.visible = state.roof && state.mode !== 'E' && !state.plan;
+  if (ceiling) ceiling.visible = state.roof && state.mode !== 'E' && !state.plan;
+  if (garageRoof) garageRoof.visible = state.roof && state.mode !== 'E' && !state.plan;
+  ['A', 'E', 'O'].forEach(key => {
+    const activeFloor = state.mode === key || (state.plan && state.mode === 'A' && key === 'E');
+    document.getElementById('b' + key).classList.toggle('on', activeFloor);
+  });
+  document.getElementById('bA').hidden = state.plan;
+  document.getElementById('bR').hidden = state.plan;
+  document.getElementById('b3D').classList.toggle('on', !state.plan);
+  document.getElementById('b2D').classList.toggle('on', state.plan);
+  document.getElementById('bR').classList.toggle('on', state.roof);
+  document.getElementById('bL').classList.toggle('off', state.lab);
+  document.getElementById('bD').classList.toggle('off', state.dim);
+  document.getElementById('bM').classList.toggle('off', measure.on);
+}
+
+function focusPlanFloor() {
+  const floorY = state.mode === 'O' ? F.upper.y : 0;
+  const target = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, floorY, plot.houseLength / 2));
+  planCtl.target.copy(target);
+  planCam.position.set(target.x, target.y + 18, target.z);
+  planCtl.update();
+}
+
+function setPlanMode(enabled) {
+  if (state.firstPerson) exitFirstPerson();
+  state.plan = enabled;
+  planCtl.enabled = enabled;
+  ctl.enabled = !enabled && !state.firstPerson;
+  ren.shadowMap.enabled = !enabled;
+  if (enabled) {
+    const floorY = state.mode === 'O' ? F.upper.y : 0;
+    const target = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, floorY, plot.houseLength / 2));
+    planCtl.target.copy(target);
+    planCam.position.set(target.x, target.y + 18, target.z);
+    planCam.up.set(0, 0, -1);
+    planCam.lookAt(planCtl.target);
+    planCtl.update();
+    document.getElementById('hint').textContent =
+      'Ziehen = verschieben · Scrollen = zoomen · EG/OG schaltet die Etage';
+  } else {
+    document.getElementById('hint').textContent =
+      'Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben';
+  }
+  view();
+}
+
+function floorPoint(factor, x, y, height) {
+  return houseRoot.localToWorld(new THREE.Vector3(
+    (x - factor.ox) / factor.s,
+    height,
+    (y - factor.oy) / factor.s
+  ));
+}
+
+function updateFirstPersonControls(x, y, yaw) {
+  const factor = state.mode === 'O' ? F.upper : F.ground;
+  const yawDegrees = ((THREE.MathUtils.radToDeg(yaw - houseWorldYaw) + 180) % 360 + 360) % 360 - 180;
+  const values = {
+    fpX: (x - factor.ox) / factor.s,
+    fpY: (y - factor.oy) / factor.s,
+    fpYaw: Math.round(yawDegrees)
+  };
+  Object.entries(values).forEach(([id, value]) => {
+    const input = document.getElementById(id);
+    const range = document.getElementById(`${id}Range`);
+    input.value = String(value);
+    range.value = String(value);
+  });
+  document.getElementById('fpYawValue').textContent = String(values.fpYaw);
+}
+
+function updateFirstPersonView() {
+  const factor = state.mode === 'O' ? F.upper : F.ground;
+  const floorHeight = state.mode === 'O' ? F.upper.y : 0;
+  const x = Number(document.getElementById('fpX').value);
+  const y = Number(document.getElementById('fpY').value);
+  const yaw = Number(document.getElementById('fpYaw').value);
+  if (![x, y, yaw].every(Number.isFinite)) return;
+
+  cam.position.copy(floorPoint(
+    factor,
+    factor.ox + x * factor.s,
+    factor.oy + y * factor.s,
+    floorHeight + 1.6
+  ));
+  firstPersonYaw = THREE.MathUtils.degToRad(yaw) + houseWorldYaw;
+  firstPersonPitch = 0;
+  cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
+}
+
+function setFirstPersonZoom(zoom) {
+  state.zoom = THREE.MathUtils.clamp(zoom, .5, 3);
+  cam.fov = firstPersonBaseFov / state.zoom;
+  cam.updateProjectionMatrix();
+  document.getElementById('fpZoom').value = String(state.zoom);
+  document.getElementById('fpZoomValue').textContent = state.zoom.toFixed(1).replace('.', ',');
+}
+
+function enterFirstPerson(roomId) {
+  const viewConfig = config.interiorViews[roomId];
+  if (!viewConfig) return;
+
+  state.plan = false;
+  planCtl.enabled = false;
+  ren.shadowMap.enabled = true;
+  state.firstPerson = true;
+  state.mode = viewConfig.floor === 'upper' ? 'O' : 'E';
+  const factor = viewConfig.floor === 'upper' ? F.upper : F.ground;
+  const floorHeight = viewConfig.floor === 'upper' ? F.upper.y : 0;
+  const position = floorPoint(factor, viewConfig.x, viewConfig.y, floorHeight + 1.6);
+
+  cam.position.copy(position);
+  firstPersonYaw = THREE.MathUtils.degToRad(viewConfig.yaw) + houseWorldYaw;
+  firstPersonPitch = 0;
+  cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
+  ctl.enabled = false;
+  state.roof = false;
+  setFirstPersonZoom(1);
+
+  groundGroup.visible = viewConfig.floor === 'ground';
+  upperGroup.visible = viewConfig.floor === 'upper';
+  const roof = upperGroup.getObjectByName('roof');
+  if (roof) roof.visible = false;
+  document.getElementById('fpPanel').hidden = false;
+  document.getElementById('bFP').classList.add('on');
+  updateFirstPersonControls(viewConfig.x, viewConfig.y, firstPersonYaw);
+  document.getElementById('hint').textContent =
+    'Klicken = Maussteuerung · WASD/ Pfeiltasten = laufen · Esc = Maus loslassen';
+  view();
+}
+
+function exitFirstPerson() {
+  state.firstPerson = false;
+  state.plan = false;
+  planCtl.enabled = false;
+  ren.shadowMap.enabled = true;
+  state.mode = 'A';
+  state.roof = true;
+  cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z - 24);
+  ctl.target.copy(sceneTarget);
+  ctl.enabled = true;
+  ctl.update();
+  cam.fov = 45;
+  cam.updateProjectionMatrix();
+  document.getElementById('fpPanel').hidden = true;
+  document.getElementById('bFP').classList.remove('on');
+  document.getElementById('hint').textContent =
+    'Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben';
+  buildUpper();
+  view();
+}
+
+document.getElementById('bFP').onclick = () => {
+  if (state.firstPerson) {
+    exitFirstPerson();
+  } else {
+    enterFirstPerson(document.getElementById('fpRoom').value);
+  }
+};
+document.getElementById('b3D').onclick = () => setPlanMode(false);
+document.getElementById('b2D').onclick = () => setPlanMode(true);
+
+document.getElementById('fpRoom').onchange = event => {
+  enterFirstPerson(event.target.value);
+};
+
+document.getElementById('fpZoom').addEventListener('input', event => {
+  setFirstPersonZoom(Number(event.target.value));
+});
+
+document.getElementById('doorOpening').addEventListener('input', event => {
+  setDoorOpening(Number(event.target.value));
+});
+
+['fpX', 'fpY', 'fpYaw'].forEach(id => {
+  const input = document.getElementById(id);
+  const range = document.getElementById(`${id}Range`);
+  const sync = source => {
+    const value = Number(source.value);
+    if (!Number.isFinite(value)) return;
+    input.value = String(value);
+    range.value = String(value);
+    if (id === 'fpYaw') document.getElementById('fpYawValue').textContent = String(value);
+    if (state.firstPerson) updateFirstPersonView();
+  };
+  input.addEventListener('input', () => sync(input));
+  range.addEventListener('input', () => sync(range));
+});
+
+document.getElementById('bShot').onclick = () => {
+  ren.domElement.toBlob(blob => {
+    if (!blob) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Innenansicht-${document.getElementById('fpRoom').value}.png`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }, 'image/png');
+};
+
+['A', 'E', 'O'].forEach(key => {
+  document.getElementById('b' + key).onclick = () => {
+    if (state.firstPerson) exitFirstPerson();
+    state.mode = key;
+    if (state.plan) focusPlanFloor();
+    view();
+  };
+});
+document.getElementById('bR').onclick = () => {
+  state.roof = !state.roof;
+  view();
+};
+document.getElementById('bL').onclick = () => {
+  state.lab = !state.lab;
+  applyLabels();
+  view();
+};
+document.getElementById('k').oninput = event => {
+  knee = +event.target.value;
+  document.getElementById('kv').textContent = String(knee).replace('.', ',');
+  buildUpper();
+  view();
+};
+document.getElementById('p').oninput = event => {
+  roofTan = Math.tan(event.target.value * Math.PI / 180);
+  document.getElementById('pv').textContent = event.target.value;
+  buildUpper();
+  view();
+};
+
+['sunAzimuth', 'sunElevation', 'sunStrength', 'ambientStrength', 'exposure'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateLighting);
+});
+updateLighting();
+
+ren.domElement.addEventListener('click', () => {
+  if (state.firstPerson && document.pointerLockElement !== ren.domElement) {
+    ren.domElement.requestPointerLock();
+  }
+});
+
+ren.domElement.addEventListener('wheel', event => {
+  if (!state.firstPerson) return;
+  event.preventDefault();
+  setFirstPersonZoom(state.zoom + (event.deltaY < 0 ? .1 : -.1));
+}, { passive: false });
+
+ren.domElement.addEventListener('touchstart', event => {
+  if (!state.firstPerson || event.touches.length !== 2) return;
+  pinchDistance = Math.hypot(
+    event.touches[0].clientX - event.touches[1].clientX,
+    event.touches[0].clientY - event.touches[1].clientY
+  );
+}, { passive: true });
+
+ren.domElement.addEventListener('touchmove', event => {
+  if (!state.firstPerson || event.touches.length !== 2 || pinchDistance === null) return;
+  event.preventDefault();
+  const nextDistance = Math.hypot(
+    event.touches[0].clientX - event.touches[1].clientX,
+    event.touches[0].clientY - event.touches[1].clientY
+  );
+  setFirstPersonZoom(state.zoom + (nextDistance - pinchDistance) / 150);
+  pinchDistance = nextDistance;
+}, { passive: false });
+
+ren.domElement.addEventListener('touchend', event => {
+  if (event.touches.length < 2) pinchDistance = null;
+});
+
+document.addEventListener('mousemove', event => {
+  if (!state.firstPerson || document.pointerLockElement !== ren.domElement) return;
+  firstPersonYaw -= event.movementX * 0.002;
+  firstPersonPitch -= event.movementY * 0.002;
+  firstPersonPitch = THREE.MathUtils.clamp(firstPersonPitch, -1.35, 1.35);
+  cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
+  document.getElementById('fpYaw').value = String(Math.round(
+    THREE.MathUtils.radToDeg(firstPersonYaw - houseWorldYaw)
+  ));
+  document.getElementById('fpYawRange').value = document.getElementById('fpYaw').value;
+  document.getElementById('fpYawValue').textContent = document.getElementById('fpYaw').value;
+});
+
+addEventListener('keydown', event => {
+  if (!state.firstPerson) return;
+  pressedKeys.add(event.key.toLowerCase());
+  if (event.key === 'Escape') pressedKeys.clear();
+});
+
+addEventListener('keyup', event => {
+  pressedKeys.delete(event.key.toLowerCase());
+});
+
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(), tip = document.getElementById('tip');
+const measure = { on: false, points: [], items: [] };
+function pickAt(event) {
+  const r = ren.domElement.getBoundingClientRect();
+  pointer.set((event.clientX - r.left) / r.width * 2 - 1, -(event.clientY - r.top) / r.height * 2 + 1);
+  raycaster.setFromCamera(pointer, state.plan ? planCam : cam);
+  return raycaster.intersectObjects([groundGroup, upperGroup, stairGroup].filter(g => g.visible), true)
+    .find(h => h.object.isMesh && h.object.material !== windowGlassMaterial);
+}
+function clearMeasure() { measure.items.forEach(o => scene.remove(o)); measure.items = []; measure.points = []; }
+function addMeasurePoint(p) {
+  if (measure.points.length >= 2) clearMeasure();
+  measure.points.push(p.clone());
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 12), new THREE.MeshBasicMaterial({ color: 0xd9480f, depthTest: false }));
+  dot.position.copy(p); dot.renderOrder = 10; scene.add(dot); measure.items.push(dot);
+  if (measure.points.length === 2) {
+    const [a, b] = measure.points;
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), dimMaterial); line.renderOrder = 10;
+    const s = textSprite(fmt(a.distanceTo(b)) + ' m', `Δx ${fmt(Math.abs(a.x - b.x))} · Δy ${fmt(Math.abs(a.z - b.z))} · Δh ${fmt(Math.abs(a.y - b.y))}`, 512, 160, 2.2, '#b3360b');
+    s.position.copy(a.clone().add(b).multiplyScalar(.5)); s.position.y += .25; s.renderOrder = 11;
+    scene.add(line, s); measure.items.push(line, s);
+  }
+}
+let downAt = null, hoverBusy = false;
+ren.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+ren.domElement.addEventListener('pointerup', e => {
+  if (!measure.on || state.firstPerson || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  const hit = pickAt(e);
+  if (hit) addMeasurePoint(hit.point);
+});
+ren.domElement.addEventListener('pointermove', e => {
+  if (hoverBusy || e.buttons || state.firstPerson) { tip.hidden = true; return; }
+  hoverBusy = true;
+  requestAnimationFrame(() => {
+    hoverBusy = false;
+    const hit = pickAt(e); let o = hit && hit.object;
+    while (o && !o.userData.info) o = o.parent;
+    tip.hidden = !o;
+    if (o) { tip.textContent = o.userData.info; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px'; }
+  });
+});
+document.getElementById('bD').onclick = () => { state.dim = !state.dim; applyLabels(); view(); };
+document.getElementById('bM').onclick = () => {
+  measure.on = !measure.on;
+  if (!measure.on) clearMeasure();
+  document.getElementById('hint').textContent = measure.on
+    ? 'Messen: zwei Punkte anklicken · dritter Klick startet neu · Möbel zeigen beim Darüberfahren ihre Maße'
+    : state.plan
+      ? 'Ziehen = verschieben · Scrollen = zoomen · EG/OG schaltet die Etage'
+      : 'Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben';
+  view();
+};
+buildUpper();
+view();
+addEventListener('resize', () => {
+  cam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+  resizePlanCamera();
+  ren.setSize(innerWidth, innerHeight);
+});
+
+let previousFrame = performance.now();
+(function loop() {
+  const now = performance.now();
+  const delta = Math.min((now - previousFrame) / 1000, .05);
+  previousFrame = now;
+
+  if (state.firstPerson) {
+    const forward = new THREE.Vector3(
+      -Math.sin(firstPersonYaw),
+      0,
+      -Math.cos(firstPersonYaw)
+    );
+    const right = new THREE.Vector3(
+      Math.cos(firstPersonYaw),
+      0,
+      -Math.sin(firstPersonYaw)
+    );
+    const movement = new THREE.Vector3();
+    if (pressedKeys.has('w') || pressedKeys.has('arrowup')) movement.add(forward);
+    if (pressedKeys.has('s') || pressedKeys.has('arrowdown')) movement.sub(forward);
+    if (pressedKeys.has('d') || pressedKeys.has('arrowright')) movement.add(right);
+    if (pressedKeys.has('a') || pressedKeys.has('arrowleft')) movement.sub(right);
+    if (movement.lengthSq() > 0) {
+      movement.normalize().multiplyScalar(1.8 * delta);
+      cam.position.add(movement);
+      const localPosition = houseRoot.worldToLocal(cam.position.clone());
+      const x = THREE.MathUtils.clamp(localPosition.x, 0, plot.houseWidth);
+      const y = THREE.MathUtils.clamp(localPosition.z, 0, plot.houseLength);
+      localPosition.x = x;
+      localPosition.z = y;
+      cam.position.copy(houseRoot.localToWorld(localPosition));
+      document.getElementById('fpX').value = x.toFixed(2);
+      document.getElementById('fpXRange').value = String(x);
+      document.getElementById('fpY').value = y.toFixed(2);
+      document.getElementById('fpYRange').value = String(y);
+    }
+  }
+
+  requestAnimationFrame(loop);
+  ren.render(scene, state.plan ? planCam : cam);
+})();
