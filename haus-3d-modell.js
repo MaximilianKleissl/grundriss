@@ -276,6 +276,10 @@ function renderFurniture(parentGroup, factor, rows) {
     group = new THREE.Group(); parentGroup.add(group);
     const swap = row.rotation === 90 || row.rotation === 270;
     group.userData.info = `${row.name || typeNames[type] || 'Möbel'}: ${fmt((swap ? depth : width) / factor.s)} × ${fmt((swap ? width : depth) / factor.s)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
+    if (row.variant) {
+      group.userData.variantCategory = row.variant.category;
+      group.userData.variantId = row.variant.id;
+    }
     const base = row.baseHeight || 0;
     const rotation = [90, 180, 270].includes(row.rotation) ? row.rotation : 0;
     const put = (...args) => { const mesh = rawPut(...args); if (mesh) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), edgeMaterial)); return mesh; };
@@ -299,11 +303,11 @@ function renderFurniture(parentGroup, factor, rows) {
       const slatGap = 5;
       const edgeInset = 8;
       for (let slatX = x + edgeInset; slatX + slatWidth <= x + width - edgeInset; slatX += slatWidth + slatGap) {
-        rawPut(slatX, y, slatWidth, depth, base, height, accentColor || '#b08d65');
+        rawPut(slatX, y + 1, slatWidth, depth, base, height, accentColor || '#b08d65');
       }
 
-      rawPut(x + 3, y + depth - 2, 2, 2, base + .12, height - .12, '#f0cf8b');
-      rawPut(x + width - 5, y + depth - 2, 2, 2, base + .12, height - .12, '#f0cf8b');
+      rawPut(x + 3, y + depth - 1, 2, 2, base + .12, height - .12, '#f0cf8b');
+      rawPut(x + width - 5, y + depth - 1, 2, 2, base + .12, height - .12, '#f0cf8b');
       return;
     }
 
@@ -473,7 +477,7 @@ function renderFurniture(parentGroup, factor, rows) {
 
     if (type === 'tv') {
       put(x, y, width, depth, base, height, '#171b1e');
-      rawPut(x + 4, y + depth - 2, width - 8, 1, base + .05, height - .05, '#323a3e');
+      rawPut(x + 4, y + depth, width - 8, 1, base + .05, height - .05, '#323a3e');
       return;
     }
 
@@ -525,8 +529,9 @@ function renderFurniture(parentGroup, factor, rows) {
     }
 
     if (type === 'island') {
+      const countertopWidth = width + (row.countertopOverhang || 0);
       put(x + 5, y + 5, width - 10, depth - 10, .05, height - .08, '#d1ccc3');
-      put(x, y, width, depth, height - .08, height, '#f4f1eb');
+      put(x, y, countertopWidth, depth + 40, height - .08, height, '#f4f1eb');
       const moduleWidths = row.moduleWidths || Array(3).fill(width / 3);
       let moduleX = x;
       moduleWidths.forEach(moduleWidth => {
@@ -553,13 +558,14 @@ function renderFurniture(parentGroup, factor, rows) {
 
       const panelY = y + depth - 7;
       put(x, panelY, width, 7, .52, 2.05, '#71513a');
+      const panelFrontY = panelY + 6;
       const slatCount = 22;
       const slatWidth = 4;
       const slatStep = (width - slatWidth) / (slatCount - 1);
       for (let slat = 0; slat < slatCount; slat++) {
         rawPut(
           x + slat * slatStep,
-          panelY - 3,
+          panelFrontY,
           slatWidth,
           4,
           .52,
@@ -571,9 +577,9 @@ function renderFurniture(parentGroup, factor, rows) {
       const hookCount = 5;
       for (let hook = 0; hook < hookCount; hook++) {
         const hookX = x + (hook + 1) * width / (hookCount + 1);
-        put(hookX - 3, panelY - 2, 6, 3, 1.64, 1.73, '#252525');
-        put(hookX - 1, panelY - 13, 2, 12, 1.65, 1.69, '#252525');
-        put(hookX - 1, panelY - 13, 2, 3, 1.68, 1.77, '#252525');
+        put(hookX - 3, panelFrontY, 6, 3, 1.64, 1.73, '#252525');
+        put(hookX - 1, panelFrontY, 2, 12, 1.65, 1.69, '#252525');
+        put(hookX - 1, panelFrontY, 2, 3, 1.68, 1.77, '#252525');
       }
 
       const shelfDepth = .24 * factor.s;
@@ -586,14 +592,16 @@ function renderFurniture(parentGroup, factor, rows) {
     if (['tallCabinet', 'wallCabinet', 'baseCabinet', 'cabinet', 'wardrobe', 'mediaConsole'].includes(type)) {
       const bottom = type === 'wallCabinet' ? base : 0;
       put(x, y, width, depth, bottom, height, color);
-      const frontY = y + depth - Math.max(3, depth * .06);
+      const frontInset = Math.max(3, depth * .06);
+      const frontY = y + depth - frontInset;
+      const panelDepth = frontInset + 1;
       const panelCount = Math.max(1, Math.round(width / 90));
       const panelWidth = width / panelCount;
       for (let i = 0; i < panelCount; i++) {
         const panelX = x + i * panelWidth;
-        put(panelX + 3, frontY, panelWidth - 6, Math.max(3, depth * .06), bottom + .05, height - .05, tint(color, .16));
+        put(panelX + 3, frontY, panelWidth - 6, panelDepth, bottom + .05, height - .05, tint(color, .16));
         if (panelCount > 1) {
-          put(panelX + panelWidth - 8, frontY + 1, 3, Math.max(2, depth * .06 - 2), bottom + .65, Math.min(height - .15, bottom + 1.05), '#716b61');
+          put(panelX + panelWidth - 8, y + depth + 1, 3, 2, bottom + .65, Math.min(height - .15, bottom + 1.05), '#716b61');
         }
       }
       if (type === 'baseCabinet') {

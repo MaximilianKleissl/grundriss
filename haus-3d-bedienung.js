@@ -30,6 +30,10 @@ function applyHouseVariant(type, variantId) {
   const nextVariant = options.find(variant => variant.id === variantId);
   if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
   if (nextVariant.id === activeVariant[type].id) return;
+  if (type === 'kitchenIsland') {
+    activeVariant = { ...activeVariant, [type]: nextVariant };
+    return;
+  }
 
   const nextGarage = type === 'garage' ? nextVariant : activeVariant.garage;
   const nextCellar = type === 'cellar' ? nextVariant : activeVariant.cellar;
@@ -108,6 +112,11 @@ function applyHouseVariant(type, variantId) {
 
 function view() {
   const cellarOnly = state.mode === 'K';
+  groundGroup.traverse(object => {
+    if (object.userData.variantCategory === 'kitchenIsland') {
+      object.visible = object.userData.variantId === activeVariant.kitchenIsland.id;
+    }
+  });
   plotGroup.visible = !state.plan && !cellarOnly;
   siteAxesGroup.visible = !state.plan && !state.firstPerson && !cellarOnly;
   ground.visible = !state.plan && !cellarOnly;
@@ -166,6 +175,7 @@ function view() {
   document.getElementById('bFP').classList.toggle('on', state.firstPerson);
   document.getElementById('garageVariant').checked = activeVariant.garage.enabled;
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
+  document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
   document.getElementById('bR').classList.toggle('on', state.roof);
   document.getElementById('bL').classList.toggle('off', state.lab);
   document.getElementById('bD').classList.toggle('off', state.dim);
@@ -347,6 +357,9 @@ document.getElementById('garageVariant').addEventListener('change', event => {
 });
 document.getElementById('cellarVariant').addEventListener('change', event => {
   setVariantEnabled('cellar', event.currentTarget.checked);
+});
+document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
+  setVariantEnabled('kitchenIsland', event.currentTarget.checked);
 });
 
 document.getElementById('fpRoom').onchange = event => {

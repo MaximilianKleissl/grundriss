@@ -1,12 +1,18 @@
 const config = window.HAUS_KONFIGURATION;
 const plot = config.plot;
 const neighborConfig = config.siteFeatures.neighbors;
-if (!config.variants.garage.length || !config.variants.cellar.length) {
-  throw new Error('Garage- und Kellervarianten müssen konfiguriert sein.');
+if (
+  !config.variants.garage.length ||
+  !config.variants.cellar.length ||
+  !config.variants.kitchenIsland ||
+  !config.variants.kitchenIsland.length
+) {
+  throw new Error('Garage-, Keller- und Kücheninselvarianten müssen konfiguriert sein.');
 }
 let activeVariant = {
   garage: config.variants.garage[0],
   cellar: config.variants.cellar[0],
+  kitchenIsland: config.variants.kitchenIsland[0],
 };
 const houseStartZ =
   plot.length - plot.rearSetback - config.siteFeatures.garage.depth -

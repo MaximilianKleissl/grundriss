@@ -23,6 +23,9 @@ window.HAUS_KONFIGURATION = (() => {
   const hallwayWardrobeNicheX = hallwayWardrobeX + hallwayWardrobeLeftWidth;
   const hallwayWardrobeRightX =
     hallwayWardrobeNicheX + hallwayWardrobeNicheWidth;
+  const hallwayWardrobeUpperGap = 4;
+  const hallwayWardrobeUpperWidth =
+    (hallwayWardrobeNicheWidth - hallwayWardrobeUpperGap) / 2;
   const kitchenUnit60 = 0.6 * groundScale;
   const kitchenUnit90 = 0.9 * groundScale;
   const hwrPassageStart = groundStairRightX + 5.5 * kitchenUnit60 + 5;
@@ -34,11 +37,25 @@ window.HAUS_KONFIGURATION = (() => {
     kitchenUnit60,
     kitchenUnit60,
   ];
+  const compactKitchenIslandModules = kitchenIslandModules.slice(0, -1);
   const kitchenIslandWidth = kitchenIslandModules.reduce(
     (total, width) => total + width,
     0,
   );
+  const compactKitchenIslandWidth = compactKitchenIslandModules.reduce(
+    (total, width) => total + width,
+    0,
+  );
   const kitchenIslandStartX = 1085 - kitchenIslandWidth;
+  const kitchenIslandSeatSize = 32;
+  const kitchenIslandSeatCount = 2;
+  const kitchenIslandSeatSpacing = 24;
+  const kitchenIslandCounterOverhang = 0.25 * groundScale;
+  const kitchenIslandSeatX = kitchenIslandStartX + compactKitchenIslandWidth +
+    kitchenIslandCounterOverhang + 0.1 * groundScale - kitchenIslandSeatSize / 2;
+  const kitchenIslandSeatStartY = 708 +
+    (130 - kitchenIslandSeatCount * kitchenIslandSeatSize -
+      (kitchenIslandSeatCount - 1) * kitchenIslandSeatSpacing) / 2;
   const kitchenHobWidth = 0.5 * groundScale;
   const upperBathroomWidth = 2.11 * upperScale;
   const upperBathroomRight = 190 + upperBathroomWidth;
@@ -149,6 +166,10 @@ window.HAUS_KONFIGURATION = (() => {
       cellar: [
         { id: "without-cellar", label: "Ohne Keller", enabled: false, exposedHeight: 0 },
         { id: "with-cellar", label: "Mit Keller", enabled: true, exposedHeight: 0.2 },
+      ],
+      kitchenIsland: [
+        { id: "standard", label: "Kücheninsel", enabled: false },
+        { id: "with-seat", label: "Kücheninsel mit Sitzplatz", enabled: true },
       ],
     },
     floors: {
@@ -267,7 +288,7 @@ window.HAUS_KONFIGURATION = (() => {
           width: 320,
           depth: 10,
           baseHeight: 0.02,
-          height: 2.35,
+          height: 2.5,
           color: "#4c3b2b",
           accentColor: "#b08d65",
           type: "tvFeatureWall",
@@ -287,7 +308,7 @@ window.HAUS_KONFIGURATION = (() => {
         },
         {
           x: 10,
-          y: 1101,
+          y: 1103,
           width: 160,
           depth: 8,
           baseHeight: 0.72,
@@ -401,7 +422,7 @@ window.HAUS_KONFIGURATION = (() => {
           type: "curtain",
         },
 
-        // Garderobe im Flur: 90-cm-Schrank, Sitznische und 90-cm-Schrank.
+        // Garderobe im Flur mit raumhohen Seitenschränken und Oberschränken über der Sitznische.
         {
           x: hallwayWardrobeX,
           y: hallwayWardrobeY,
@@ -422,6 +443,29 @@ window.HAUS_KONFIGURATION = (() => {
           color: "#c8c1b6",
           type: "hallNiche",
           name: "Garderobe mit Sitznische",
+        },
+        {
+          x: hallwayWardrobeNicheX,
+          y: hallwayWardrobeY,
+          width: hallwayWardrobeUpperWidth,
+          depth: hallwayWardrobeDepth,
+          baseHeight: 2.16,
+          height: 2.5,
+          color: "#c8c1b6",
+          type: "wallCabinet",
+          name: "Hochschrank über Sitznische links",
+        },
+        {
+          x: hallwayWardrobeNicheX + hallwayWardrobeUpperWidth +
+            hallwayWardrobeUpperGap,
+          y: hallwayWardrobeY,
+          width: hallwayWardrobeUpperWidth,
+          depth: hallwayWardrobeDepth,
+          baseHeight: 2.16,
+          height: 2.5,
+          color: "#c8c1b6",
+          type: "wallCabinet",
+          name: "Hochschrank über Sitznische rechts",
         },
         {
           x: hallwayWardrobeRightX,
@@ -446,6 +490,7 @@ window.HAUS_KONFIGURATION = (() => {
           type: "island",
           moduleWidths: kitchenIslandModules,
           name: "Kücheninsel (90+90+60+60 cm)",
+          variant: { category: "kitchenIsland", id: "standard" },
         },
         {
           x: kitchenIslandStartX + (kitchenUnit90 - kitchenHobWidth) / 2,
@@ -454,7 +499,42 @@ window.HAUS_KONFIGURATION = (() => {
           depth: 67,
           height: 0.9,
           type: "hob",
+          variant: { category: "kitchenIsland", id: "standard" },
         },
+        {
+          x: kitchenIslandStartX,
+          y: 708,
+          width: compactKitchenIslandWidth,
+          depth: 130,
+          height: 0.9,
+          color: "#e8e3da",
+          type: "island",
+          moduleWidths: compactKitchenIslandModules,
+          countertopOverhang: kitchenIslandCounterOverhang,
+          name: "Kücheninsel (90+90+60 cm)",
+          variant: { category: "kitchenIsland", id: "with-seat" },
+        },
+        {
+          x: kitchenIslandStartX + (kitchenUnit90 - kitchenHobWidth) / 2,
+          y: 720,
+          width: kitchenHobWidth,
+          depth: 67,
+          height: 0.9,
+          type: "hob",
+          variant: { category: "kitchenIsland", id: "with-seat" },
+        },
+        ...Array.from({ length: kitchenIslandSeatCount }, (_, index) => ({
+          x: kitchenIslandSeatX,
+          y: kitchenIslandSeatStartY +
+            index * (kitchenIslandSeatSize + kitchenIslandSeatSpacing),
+          width: kitchenIslandSeatSize,
+          depth: kitchenIslandSeatSize,
+          height: 0.7,
+          color: "#8a6a4a",
+          type: "stool",
+          name: "Barhocker an der Kücheninsel",
+          variant: { category: "kitchenIsland", id: "with-seat" },
+        })),
         {
           x: 808,
           y: 848,
@@ -499,7 +579,7 @@ window.HAUS_KONFIGURATION = (() => {
           y: 505,
           width: kitchenUnit60,
           depth: 78,
-          height: 2.35,
+          height: 2.5,
           color: "#c6b59a",
           type: "tallCabinet",
           name: "60-cm-Hochschrank",
@@ -509,7 +589,7 @@ window.HAUS_KONFIGURATION = (() => {
           y: 505,
           width: kitchenUnit60,
           depth: 78,
-          height: 2.35,
+          height: 2.5,
           color: "#c6b59a",
           type: "tallCabinet",
           name: "60-cm-Backofenhochschrank",
@@ -585,7 +665,7 @@ window.HAUS_KONFIGURATION = (() => {
           width: kitchenUnit60,
           depth: 62,
           baseHeight: 1.48,
-          height: 2.3,
+          height: 2.5,
           color: "#c6b59a",
           type: "wallCabinet",
           name: "60-cm-Hängeschrank",
@@ -596,7 +676,7 @@ window.HAUS_KONFIGURATION = (() => {
           width: kitchenUnit60,
           depth: 62,
           baseHeight: 1.48,
-          height: 2.3,
+          height: 2.5,
           color: "#c6b59a",
           type: "wallCabinet",
           name: "90-cm-Hängeschrank",
@@ -607,7 +687,7 @@ window.HAUS_KONFIGURATION = (() => {
           width: kitchenUnit60,
           depth: 62,
           baseHeight: 1.48,
-          height: 2.3,
+          height: 2.5,
           color: "#c6b59a",
           type: "wallCabinet",
           name: "90-cm-Hängeschrank",
@@ -686,7 +766,7 @@ window.HAUS_KONFIGURATION = (() => {
           y: 505,
           width: kitchenUnit60 / 2,
           depth: 78,
-          height: 2.35,
+          height: 2.5,
           color: "#c6b59a",
           type: "tallCabinet",
           name: "30-cm-Apothekerschrank",
@@ -710,6 +790,17 @@ window.HAUS_KONFIGURATION = (() => {
           height: 2.25,
           color: "#c6b59a",
           type: "hiddenDoor",
+        },
+        {
+          x: hwrPassageStart,
+          y: 505,
+          width: hwrPassageWidth,
+          depth: 62,
+          baseHeight: 2.25,
+          height: 2.5,
+          color: "#c6b59a",
+          type: "wallCabinet",
+          name: "Hochschrank über HWR-Tür",
         },
 
         // Waschmaschine und Trockner
@@ -1116,7 +1207,7 @@ window.HAUS_KONFIGURATION = (() => {
           y: 473,
           width: 120,
           depth: 51,
-          height: 1.9,
+          height: 2.5,
           color: "#e8e4dc",
           type: "tallCabinet",
         },
