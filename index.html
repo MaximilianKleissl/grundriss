@@ -23,6 +23,8 @@
     <button id="bD" class="off">Maße</button>
     <button id="bM">Messen</button>
     <button id="bFP">Innenansicht</button>
+    <button id="bExport" type="button">Bilder-ZIP exportieren (ca. 24 Ansichten)</button>
+    <div id="exportStatus" role="status" aria-live="polite" hidden></div>
     <section id="variantSettings">
       <b>Hauskonfiguration</b>
       <label for="garageVariant">Garage
@@ -105,6 +107,7 @@
   <div id="hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben</div>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="haus-konfiguration.js"></script>
   <!-- These classic scripts share state; preserve their loading order. -->
   <script src="haus-3d.js"></script>

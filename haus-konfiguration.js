@@ -148,7 +148,7 @@ window.HAUS_KONFIGURATION = (() => {
       ],
       cellar: [
         { id: "without-cellar", label: "Ohne Keller", enabled: false, exposedHeight: 0 },
-        { id: "with-cellar", label: "Mit Keller", enabled: true, exposedHeight: 0.4 },
+        { id: "with-cellar", label: "Mit Keller", enabled: true, exposedHeight: 0.2 },
       ],
     },
     floors: {
