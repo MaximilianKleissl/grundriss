@@ -1,10 +1,26 @@
 const config = window.HAUS_KONFIGURATION;
+const plot = config.plot;
+const houseStartX = plot.roadDepth + (plot.length - plot.roadDepth - plot.houseLength) / 2;
+const houseBaseY = plot.slope * (houseStartX + plot.houseLength) + .15;
+const houseCenterX = houseStartX + plot.houseLength / 2;
+const plotCenterY = plot.slope * plot.length / 2;
+const siteGroup = new THREE.Group();
+siteGroup.rotation.y = THREE.MathUtils.degToRad(plot.rotation);
+siteGroup.position.set(
+  plot.length * (1 - Math.cos(siteGroup.rotation.y)) / 2,
+  0,
+  plot.length * Math.sin(siteGroup.rotation.y) / 2
+);
+const siteAxesGroup = new THREE.Group();
+siteAxesGroup.name = 'siteAxes';
+siteGroup.add(siteAxesGroup);
 const dark = matchMedia('(prefers-color-scheme:dark)').matches;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(dark ? 0x1b2026 : 0xdfe9f2).convertSRGBToLinear();
 
 const cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 200);
-cam.position.set(15, 12, 17);
+const sceneTarget = siteGroup.localToWorld(new THREE.Vector3(plot.length / 2, plotCenterY, 0));
+cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z + 24);
 const ren = new THREE.WebGLRenderer({ antialias: true });
 ren.shadowMap.enabled = true;
 ren.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -16,14 +32,15 @@ ren.setPixelRatio(Math.min(devicePixelRatio, 2));
 document.body.appendChild(ren.domElement);
 
 const ctl = new THREE.OrbitControls(cam, ren.domElement);
-ctl.target.set(4.25, 2, 5);
+ctl.target.copy(sceneTarget);
 ctl.update();
 const planCam = new THREE.OrthographicCamera(-6, 6, 6, -6, .1, 100);
 planCam.up.set(0, 0, -1);
-planCam.position.set(4.25, 18, 5);
-planCam.lookAt(4.25, 0, 5);
+const housePlanTarget = siteGroup.localToWorld(new THREE.Vector3(houseCenterX, houseBaseY, 0));
+planCam.position.set(housePlanTarget.x, housePlanTarget.y + 18, housePlanTarget.z);
+planCam.lookAt(housePlanTarget);
 const planCtl = new THREE.OrbitControls(planCam, ren.domElement);
-planCtl.target.set(4.25, 0, 5);
+planCtl.target.copy(housePlanTarget);
 planCtl.enableRotate = false;
 planCtl.enableDamping = false;
 planCtl.screenSpacePanning = true;
@@ -31,7 +48,7 @@ planCtl.enabled = false;
 planCtl.update();
 function resizePlanCamera() {
   const aspect = innerWidth / innerHeight;
-  const height = Math.max(10.8, 8.5 / aspect);
+  const height = Math.max(10.8, (plot.houseLength + 1) / aspect, plot.houseWidth + 1);
   const width = height * aspect;
   planCam.left = -width / 2;
   planCam.right = width / 2;
@@ -51,7 +68,7 @@ sun.shadow.camera.top = 16;
 sun.shadow.camera.bottom = -12;
 scene.add(sun);
 const sunTarget = new THREE.Object3D();
-sunTarget.position.set(4.25, 1.2, 5);
+sunTarget.position.copy(siteGroup.localToWorld(new THREE.Vector3(houseCenterX, houseBaseY + 1.2, 0)));
 scene.add(sunTarget);
 sun.target = sunTarget;
 
@@ -82,25 +99,93 @@ function updateLighting() {
 }
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(60, 60),
+  new THREE.PlaneGeometry(80, 80),
   new THREE.MeshStandardMaterial({ color: new THREE.Color(dark ? '#2c3a2c' : '#a9c79a').convertSRGBToLinear(), roughness: 1 })
 );
 ground.rotation.x = -Math.PI / 2;
-ground.position.set(4.25, -.12, 5);
+ground.position.set(plot.length / 2, -1.5, 0);
 ground.receiveShadow = true;
 scene.add(ground);
 
 const material = (color, roughness = .78, metalness = 0) => new THREE.MeshStandardMaterial({ color: new THREE.Color(color).convertSRGBToLinear(), roughness, metalness });
+const plotGroup = new THREE.Group();
+plotGroup.name = 'plot';
+const plotGrassMaterial = material('#899f6e', .95);
+const roadMaterial = material('#44484a', .98);
+const plotSideMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color('#8a7257').convertSRGBToLinear(),
+  roughness: .95,
+  side: THREE.DoubleSide
+});
+function addPlotQuad(points, meshMaterial) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, meshMaterial);
+  mesh.receiveShadow = true;
+  plotGroup.add(mesh);
+}
+function plotWidthAt(x) {
+  const progress = x / plot.length;
+  return plot.widthAtStreet + (plot.widthAtRear - plot.widthAtStreet) * progress;
+}
+function plotSection(x, elevationOffset = 0) {
+  const halfWidth = plotWidthAt(x) / 2;
+  const y = plot.slope * x + elevationOffset;
+  return [[x, y, -halfWidth], [x, y, halfWidth]];
+}
+const plotFront = plotSection(0);
+const plotRear = plotSection(plot.length);
+const plotStreetEnd = plotSection(plot.roadDepth, .025);
+const plotBottomY = -1.5;
+addPlotQuad([
+  plotFront[0],
+  plotFront[1],
+  plotRear[1],
+  plotRear[0]
+], plotGrassMaterial);
+addPlotQuad([
+  plotFront[0],
+  plotFront[1],
+  plotStreetEnd[1],
+  plotStreetEnd[0]
+], roadMaterial);
+addPlotQuad([
+  plotFront[0],
+  plotRear[0],
+  [plot.length, plotBottomY, plotRear[0][2]],
+  [0, plotBottomY, plotFront[0][2]]
+], plotSideMaterial);
+addPlotQuad([
+  plotFront[1],
+  plotRear[1],
+  [plot.length, plotBottomY, plotRear[1][2]],
+  [0, plotBottomY, plotFront[1][2]]
+], plotSideMaterial);
+addPlotQuad([
+  plotFront[0],
+  plotFront[1],
+  [0, plotBottomY, plotFront[1][2]],
+  [0, plotBottomY, plotFront[0][2]]
+], plotSideMaterial);
+addPlotQuad([
+  plotRear[0],
+  plotRear[1],
+  [plot.length, plotBottomY, plotRear[1][2]],
+  [plot.length, plotBottomY, plotRear[0][2]]
+], plotSideMaterial);
+siteGroup.add(plotGroup);
 const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 });
 const tint = (c, a) => '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), a).getHexString();
-const typeNames = { sofa: 'Sofa', pillow: 'Dekokissen', coffeeTable: 'Couchtisch', roundCoffeeTable: 'Runder Couchtisch', diningTable: 'Esstisch', desk: 'Schreibtisch', chair: 'Stuhl', stool: 'Barhocker', armchair: 'Sessel', pouf: 'Sitzpouf', rug: 'Teppich', bookshelf: 'Bücherregal', floorLamp: 'Stehlampe', plant: 'Zimmerpflanze', curtain: 'Vorhang', mediaConsole: 'TV-Sideboard', tv: 'Fernseher', island: 'Kücheninsel', tallCabinet: 'Hochschrank', wallCabinet: 'Hängeschrank', baseCabinet: 'Unterschrank', cabinet: 'Schrank', wardrobe: 'Kleiderschrank', hiddenDoor: 'Versteckte Tür (HWR)', countertop: 'Arbeitsplatte', coffeeMachine: 'Kaffeemaschine', appliance: 'Gerät', oven: 'Backofen', microwave: 'Mikrowelle', cuttingBoard: 'Schneidebrett', washer: 'Waschmaschine', bed: 'Bett', shower: 'Dusche', bathtub: 'Badewanne', toilet: 'WC', vanity: 'Waschtisch', hob: 'Kochfeld' };
+const typeNames = { sofa: 'Sofa', pillow: 'Dekokissen', coffeeTable: 'Couchtisch', roundCoffeeTable: 'Runder Couchtisch', diningTable: 'Esstisch', desk: 'Schreibtisch', chair: 'Stuhl', stool: 'Barhocker', armchair: 'Sessel', pouf: 'Sitzpouf', rug: 'Teppich', bookshelf: 'Bücherregal', floorLamp: 'Stehlampe', plant: 'Zimmerpflanze', curtain: 'Vorhang', seatWindowFrame: 'Sitzfenster', mediaConsole: 'TV-Sideboard', tv: 'Fernseher', island: 'Kücheninsel', tallCabinet: 'Hochschrank', wallCabinet: 'Hängeschrank', baseCabinet: 'Unterschrank', cabinet: 'Schrank', wardrobe: 'Kleiderschrank', hiddenDoor: 'Versteckte Tür (HWR)', countertop: 'Arbeitsplatte', coffeeMachine: 'Kaffeemaschine', appliance: 'Gerät', oven: 'Backofen', microwave: 'Mikrowelle', cuttingBoard: 'Schneidebrett', washer: 'Waschmaschine', bed: 'Bett', shower: 'Dusche', bathtub: 'Badewanne', toilet: 'WC', vanity: 'Waschtisch', hob: 'Kochfeld' };
 const texCache = {};
 function floorMaterial(color, w, d) {
-  const wood = color === '#d9bf93';
+  const oakVinyl = color === '#d9bf93';
   if (!texCache[color]) {
     const cv = document.createElement('canvas'); cv.width = cv.height = 256;
     const g = cv.getContext('2d');
-    if (wood) {
+    if (oakVinyl) {
       let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
       for (let r = 0; r < 6; r++) {
         const h = 256 / 6, off = rnd() * 256;
@@ -119,7 +204,7 @@ function floorMaterial(color, w, d) {
     texCache[color] = t;
   }
   const t = texCache[color].clone(); t.needsUpdate = true; t.repeat.set(w / 1.2, d / 1.2);
-  return new THREE.MeshStandardMaterial({ map: t, roughness: wood ? .55 : .35 });
+  return new THREE.MeshStandardMaterial({ map: t, roughness: oakVinyl ? .55 : .35 });
 }
 const wallMaterial = material('#ffffff', .92);
 const outerWallMaterial = material('#d8cfbb', .9);
@@ -143,8 +228,56 @@ let doorOpeningDegrees = 0;
 const groundGroup = new THREE.Group();
 const upperGroup = new THREE.Group();
 const stairGroup = new THREE.Group();
+const houseRoot = new THREE.Group();
+const houseYaw = Math.PI / 2 + THREE.MathUtils.degToRad(plot.houseRotation);
+const houseLocalCenter = new THREE.Vector3(plot.houseWidth / 2, 0, plot.houseLength / 2)
+  .applyAxisAngle(new THREE.Vector3(0, 1, 0), houseYaw);
+houseRoot.position.set(
+  houseStartX + plot.houseLength / 2 - houseLocalCenter.x,
+  houseBaseY,
+  -houseLocalCenter.z
+);
+houseRoot.rotation.y = houseYaw;
+const houseWorldYaw = siteGroup.rotation.y + houseRoot.rotation.y;
 upperGroup.position.y = F.upper.y;
-scene.add(groundGroup, upperGroup, stairGroup);
+houseRoot.add(groundGroup, upperGroup, stairGroup);
+siteGroup.add(houseRoot);
+scene.add(siteGroup);
+
+const foundationMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color('#a9a69e').convertSRGBToLinear(),
+  roughness: .9,
+  side: THREE.DoubleSide
+});
+const foundationBottomAtLocalZ0 = plot.slope * houseRoot.position.x - houseBaseY - .02;
+const foundationBottomAtLocalZEnd = plot.slope * (
+  houseRoot.position.x + Math.sin(houseRoot.rotation.y) * plot.houseLength
+) - houseBaseY - .02;
+const foundationVertices = [
+  [0, -.1, 0],
+  [plot.houseWidth, -.1, 0],
+  [plot.houseWidth, -.1, plot.houseLength],
+  [0, -.1, plot.houseLength],
+  [0, foundationBottomAtLocalZ0, 0],
+  [plot.houseWidth, foundationBottomAtLocalZ0, 0],
+  [plot.houseWidth, foundationBottomAtLocalZEnd, plot.houseLength],
+  [0, foundationBottomAtLocalZEnd, plot.houseLength]
+];
+const foundationGeometry = new THREE.BufferGeometry();
+foundationGeometry.setAttribute('position', new THREE.Float32BufferAttribute(foundationVertices.flat(), 3));
+foundationGeometry.setIndex([
+  0, 1, 2, 0, 2, 3,
+  4, 6, 5, 4, 7, 6,
+  0, 4, 5, 0, 5, 1,
+  1, 5, 6, 1, 6, 2,
+  2, 6, 7, 2, 7, 3,
+  3, 7, 4, 3, 4, 0
+]);
+foundationGeometry.computeVertexNormals();
+const foundation = new THREE.Mesh(foundationGeometry, foundationMaterial);
+foundation.receiveShadow = true;
+foundation.castShadow = true;
+houseRoot.add(foundation);
 
 function box(group, factor, x0, y0, x1, y1, bottom, top, meshMaterial) {
   const width = (x1 - x0) / factor.s;
@@ -217,6 +350,66 @@ function makeLabel(text, factor, x, y, sub) {
   const s = textSprite(text, sub, 512, 160, 2.6);
   s.position.set((x - factor.ox) / factor.s, 1.4, (y - factor.oy) / factor.s); s.userData.label = true; return s;
 }
+
+const axisOrigin = new THREE.Vector3(0, .08, -plot.widthAtStreet / 2 - 1.2);
+const coordinateAxes = new THREE.AxesHelper(2.5);
+coordinateAxes.position.copy(axisOrigin);
+siteAxesGroup.add(coordinateAxes);
+[
+  ['X+', new THREE.Vector3(2.9, .15, 0), '#d44b3f'],
+  ['Y+', new THREE.Vector3(0, 2.9, 0), '#32834c'],
+  ['Z+', new THREE.Vector3(0, .15, 2.9), '#3278b7']
+].forEach(([text, offset, color]) => {
+  const label = textSprite(text, null, 512, 160, 1.5, color);
+  label.position.copy(axisOrigin).add(offset);
+  siteAxesGroup.add(label);
+});
+
+const streetStart = new THREE.Vector3(0, .06, 0);
+const streetRise = new THREE.Vector3(plot.roadDepth, plot.slope * plot.roadDepth, 0);
+siteAxesGroup.add(new THREE.ArrowHelper(
+  streetRise.clone().normalize(),
+  streetStart,
+  streetRise.length(),
+  0xffc857,
+  .42,
+  .22
+));
+const streetGradeLabel = textSprite('+7% bergauf', null, 512, 160, 1.8, '#765500');
+streetGradeLabel.position.set(
+  plot.roadDepth / 2,
+  plot.slope * plot.roadDepth / 2 + .75,
+  0
+);
+siteAxesGroup.add(streetGradeLabel);
+const streetStartLabel = textSprite('0,00 m', null, 512, 160, 1.25, '#765500');
+streetStartLabel.position.set(0, .28, 1.2);
+siteAxesGroup.add(streetStartLabel);
+const streetEndLabel = textSprite('+0,25 m', null, 512, 160, 1.25, '#765500');
+streetEndLabel.position.set(plot.roadDepth, plot.slope * plot.roadDepth + .28, 1.2);
+siteAxesGroup.add(streetEndLabel);
+
+const gradeStart = new THREE.Vector3(0, .06, -plot.widthAtStreet / 2 - .45);
+const gradeEnd = new THREE.Vector3(
+  plot.length,
+  plot.slope * plot.length + .06,
+  -plot.widthAtRear / 2 - .45
+);
+const gradeVector = gradeEnd.clone().sub(gradeStart);
+siteAxesGroup.add(new THREE.ArrowHelper(
+  gradeVector.clone().normalize(),
+  gradeStart,
+  gradeVector.length(),
+  0xe65c48,
+  .7,
+  .32
+));
+const gradeLabel = textSprite('X+ bergauf · 7% · +2,04 m', null, 512, 160, 2.2, '#a5362b');
+gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
+gradeLabel.position.y += .5;
+gradeLabel.position.z -= 1.1;
+siteAxesGroup.add(gradeLabel);
+
 const dimMaterial = new THREE.LineBasicMaterial({ color: 0xd9480f, depthTest: false });
 const doorSymbolMaterial = new THREE.MeshBasicMaterial({
   color: 0x1f2429,
@@ -348,6 +541,24 @@ function renderFurniture(parentGroup, factor, rows) {
       const [rx, ry, rw, rd] = rotation === 90 ? [-offsetY, offsetX, d, w] : rotation === 270 ? [offsetY, -offsetX, d, w] : [-offsetX, -offsetY, w, d];
       return box(group, factor, centerX + rx - rw / 2, centerY + ry - rd / 2, centerX + rx + rw / 2, centerY + ry + rd / 2, bottom, top, furnitureMaterial(shade));
     };
+
+    if (type === 'seatWindowFrame') {
+      const frameDepth = Math.min(10, depth * .15);
+      const frameY = y + depth - frameDepth;
+      const frameHeight = row.windowHead;
+      const sillHeight = row.windowSill;
+      const cushionColor = accentColor || '#e7ddd0';
+
+      rawPut(x, y + 8, 14, depth - 8, .05, .46);
+      rawPut(x + width - 14, y + 8, 14, depth - 8, .05, .46);
+      rawPut(x + 14, y + 8, width - 28, 12, .05, .46);
+      rawPut(x + 5, y + 5, width - 10, depth - 10, .46, .56, cushionColor);
+      rawPut(x, frameY, frameDepth, frameDepth, .56, frameHeight + .14);
+      rawPut(x + width - frameDepth, frameY, frameDepth, frameDepth, .56, frameHeight + .14);
+      rawPut(x, frameY, width, frameDepth, frameHeight, frameHeight + .14);
+      rawPut(x + frameDepth, frameY, width - 2 * frameDepth, frameDepth, sillHeight - .04, sillHeight + .04);
+      return;
+    }
 
     if (type === 'sofa') {
       const arm = Math.min(22, width * .08);
@@ -1098,7 +1309,7 @@ function buildUpper() {
       new THREE.BoxGeometry(length, roofConfig.thickness, roofConfig.lengthZ),
       roofMaterial
     );
-    mesh.position.set(x, centerY, 10.07 / 2);
+    mesh.position.set(x, centerY, plot.houseLength / 2);
     mesh.rotation.z = rotation;
     roof.add(mesh);
   });
@@ -1134,6 +1345,9 @@ function setDoorOpening(degrees) {
 }
 
 function view() {
+  plotGroup.visible = !state.plan;
+  siteAxesGroup.visible = !state.plan && !state.firstPerson;
+  ground.visible = !state.plan;
   groundGroup.visible = state.mode !== 'O';
   upperGroup.visible = state.mode !== 'E' && !(state.plan && state.mode === 'A');
   [groundGroup, upperGroup].forEach(group => {
@@ -1165,8 +1379,9 @@ function view() {
 
 function focusPlanFloor() {
   const floorY = state.mode === 'O' ? F.upper.y : 0;
-  planCtl.target.y = floorY;
-  planCam.position.y = floorY + 18;
+  const target = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, floorY, plot.houseLength / 2));
+  planCtl.target.copy(target);
+  planCam.position.set(target.x, target.y + 18, target.z);
   planCtl.update();
 }
 
@@ -1178,8 +1393,9 @@ function setPlanMode(enabled) {
   ren.shadowMap.enabled = !enabled;
   if (enabled) {
     const floorY = state.mode === 'O' ? F.upper.y : 0;
-    planCtl.target.set(4.25, floorY, 5);
-    planCam.position.set(4.25, floorY + 18, 5);
+    const target = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, floorY, plot.houseLength / 2));
+    planCtl.target.copy(target);
+    planCam.position.set(target.x, target.y + 18, target.z);
     planCam.up.set(0, 0, -1);
     planCam.lookAt(planCtl.target);
     planCtl.update();
@@ -1193,16 +1409,16 @@ function setPlanMode(enabled) {
 }
 
 function floorPoint(factor, x, y, height) {
-  return new THREE.Vector3(
+  return houseRoot.localToWorld(new THREE.Vector3(
     (x - factor.ox) / factor.s,
     height,
     (y - factor.oy) / factor.s
-  );
+  ));
 }
 
 function updateFirstPersonControls(x, y, yaw) {
   const factor = state.mode === 'O' ? F.upper : F.ground;
-  const yawDegrees = ((THREE.MathUtils.radToDeg(yaw) + 180) % 360 + 360) % 360 - 180;
+  const yawDegrees = ((THREE.MathUtils.radToDeg(yaw - houseWorldYaw) + 180) % 360 + 360) % 360 - 180;
   const values = {
     fpX: (x - factor.ox) / factor.s,
     fpY: (y - factor.oy) / factor.s,
@@ -1231,7 +1447,7 @@ function updateFirstPersonView() {
     factor.oy + y * factor.s,
     floorHeight + 1.6
   ));
-  firstPersonYaw = THREE.MathUtils.degToRad(yaw);
+  firstPersonYaw = THREE.MathUtils.degToRad(yaw) + houseWorldYaw;
   firstPersonPitch = 0;
   cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
 }
@@ -1258,7 +1474,7 @@ function enterFirstPerson(roomId) {
   const position = floorPoint(factor, viewConfig.x, viewConfig.y, floorHeight + 1.6);
 
   cam.position.copy(position);
-  firstPersonYaw = THREE.MathUtils.degToRad(viewConfig.yaw);
+  firstPersonYaw = THREE.MathUtils.degToRad(viewConfig.yaw) + houseWorldYaw;
   firstPersonPitch = 0;
   cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
   ctl.enabled = false;
@@ -1284,8 +1500,8 @@ function exitFirstPerson() {
   ren.shadowMap.enabled = true;
   state.mode = 'A';
   state.roof = true;
-  cam.position.set(15, 12, 17);
-  ctl.target.set(4.25, 2, 5);
+  cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z + 24);
+  ctl.target.copy(sceneTarget);
   ctl.enabled = true;
   ctl.update();
   cam.fov = 45;
@@ -1422,7 +1638,9 @@ document.addEventListener('mousemove', event => {
   firstPersonPitch -= event.movementY * 0.002;
   firstPersonPitch = THREE.MathUtils.clamp(firstPersonPitch, -1.35, 1.35);
   cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
-  document.getElementById('fpYaw').value = String(Math.round(THREE.MathUtils.radToDeg(firstPersonYaw)));
+  document.getElementById('fpYaw').value = String(Math.round(
+    THREE.MathUtils.radToDeg(firstPersonYaw - houseWorldYaw)
+  ));
   document.getElementById('fpYawRange').value = document.getElementById('fpYaw').value;
   document.getElementById('fpYawValue').textContent = document.getElementById('fpYaw').value;
 });
@@ -1523,11 +1741,12 @@ let previousFrame = performance.now();
     if (movement.lengthSq() > 0) {
       movement.normalize().multiplyScalar(1.8 * delta);
       cam.position.add(movement);
-      const factor = state.mode === 'O' ? F.upper : F.ground;
-      const x = THREE.MathUtils.clamp(cam.position.x, 0, 8.5);
-      const y = THREE.MathUtils.clamp(cam.position.z, 0, 10.1);
-      cam.position.x = x;
-      cam.position.z = y;
+      const localPosition = houseRoot.worldToLocal(cam.position.clone());
+      const x = THREE.MathUtils.clamp(localPosition.x, 0, plot.houseWidth);
+      const y = THREE.MathUtils.clamp(localPosition.z, 0, plot.houseLength);
+      localPosition.x = x;
+      localPosition.z = y;
+      cam.position.copy(houseRoot.localToWorld(localPosition));
       document.getElementById('fpX').value = x.toFixed(2);
       document.getElementById('fpXRange').value = String(x);
       document.getElementById('fpY').value = y.toFixed(2);

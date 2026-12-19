@@ -1,6 +1,6 @@
 window.HAUS_KONFIGURATION = (() => {
   const tile = '#cfd8dc';
-  const wood = '#d9bf93';
+  const oakVinyl = '#d9bf93';
   const groundScale = 130.2;
   const upperScale = 126.6;
   const groundOuterWallThickness = .36 * groundScale;
@@ -26,11 +26,7 @@ window.HAUS_KONFIGURATION = (() => {
   const kitchenUnit90 = .9 * groundScale;
   const hwrPassageStart = groundStairRightX + 5.5 * kitchenUnit60 + 5;
   const hwrPassageWidth = kitchenUnit90;
-  const kitchenRightModules = [kitchenUnit60, kitchenUnit90, kitchenUnit60];
-  const kitchenRightRunWidth = kitchenRightModules.reduce((total, width) => total + width, 0);
-  const kitchenRightRunStart = 1088 - kitchenRightRunWidth;
   const kitchenWorktopWidth = 3*kitchenUnit60;
-  const kitchenTallRightX = kitchenRightRunStart + kitchenWorktopWidth;
   const kitchenIslandModules = [kitchenUnit90, kitchenUnit90, kitchenUnit60, kitchenUnit60];
   const kitchenIslandWidth = kitchenIslandModules.reduce((total, width) => total + width, 0);
   const kitchenIslandStartX = 1085 - kitchenIslandWidth;
@@ -53,32 +49,44 @@ window.HAUS_KONFIGURATION = (() => {
       ground: { ox: 28, oy: 112, s: groundScale, y: 0 },
       upper: { ox: 143, oy: 154, s: upperScale, y: 2.7 }
     },
+    plot: {
+      length: 29.1,
+      widthAtStreet: 21.1,
+      widthAtRear: 20.5,
+      roadDepth: 3.5,
+      slope: .07,
+      rotation: 180,
+      houseRotation: 180,
+      houseWidth: 8.5,
+      houseLength: 10.07
+    },
     floors: {
       ground: [
         { x: 75, y: 158, width: groundBathroomWidth, depth: 327, color: tile },
         // HWR-Bodenfläche, einschließlich des offenen Raums unter der Treppe.
-        { x: groundStairLeftX, y: 158, width: groundStairEndX - groundStairLeftX, depth: 260, color: wood },
-        { x: groundStairEndX, y: 158, width: 1088 - groundStairEndX, depth: 327, color: wood },
-        { x: groundStairRightX, y: 418, width: groundStairRunWidth, depth: 67, color: wood },
-        { x: 75, y: 503, width: groundStairDividerX - 75, depth: 317, color: tile },
-        { x: groundStairLeftX, y: 418, width: groundStairRunWidth, depth: 85, color: tile },
-        { x: groundStairRightX, y: 503, width: 1088 - groundStairRightX, depth: 335, color: tile },
-        { x: 75, y: 838, width: 1013, depth: 537, color: wood }
+        { x: groundStairLeftX, y: 158, width: groundStairEndX - groundStairLeftX, depth: 260, color: oakVinyl },
+        { x: groundStairEndX, y: 158, width: 1088 - groundStairEndX, depth: 327, color: oakVinyl },
+        { x: groundStairRightX, y: 418, width: groundStairRunWidth, depth: 67, color: oakVinyl },
+        { x: 75, y: 503, width: groundStairDividerX - 75, depth: 317, color: oakVinyl },
+        { x: groundStairLeftX, y: 418, width: groundStairRunWidth, depth: 85, color: oakVinyl },
+        { x: groundStairRightX, y: 503, width: 1088 - groundStairRightX, depth: 335, color: oakVinyl },
+        { x: 75, y: 838, width: 1013, depth: 537, color: oakVinyl }
       ],
       upper: [
         { x: 190, y: 200, width: upperBathroomWidth, depth: 253, color: tile },
         { x: 190, y: 453, width: upperBathroomDividerX - 190, depth: 20, color: tile },
         { x: 190, y: 473, width: 375, depth: 262, color: tile },
-        { x: 585, y: 453, width: upperStairRightX - 585, depth: 522, color: tile },
-        { x: upperRoomStartX, y: 200, width: 1173 - upperRoomStartX, depth: 482, color: wood },
-        { x: upperRoomStartX, y: 702, width: 1173 - upperRoomStartX, depth: 273, color: wood },
-        { x: 190, y: 755, width: 375, depth: 627, color: wood },
-        { x: 585, y: 995, width: 588, depth: 387, color: wood }
+        { x: 585, y: 453, width: upperStairRightX - 585, depth: 522, color: oakVinyl },
+        { x: upperRoomStartX, y: 200, width: 1173 - upperRoomStartX, depth: 482, color: oakVinyl },
+        { x: upperRoomStartX, y: 702, width: 1173 - upperRoomStartX, depth: 273, color: oakVinyl },
+        { x: 190, y: 755, width: 375, depth: 627, color: oakVinyl },
+        { x: 585, y: 995, width: 588, depth: 387, color: oakVinyl }
       ]
     },
     furniture: {
   ground: [
         // Wohnbereich: TV an der Westwand, Sofa als Raumteiler zum Essplatz.
+        { x: 700, y: 1292, width: 260, depth: 75, height: .56, color: '#f8f6ef', accentColor: '#e7ddd0', type: 'seatWindowFrame', windowSill: .9, windowHead: 2.28, name: 'Sitzfenster Wohnzimmer' },
       { x: 150, y: 925, width: 340, depth: 350, height: .035, color: '#d8cdbb', accentColor: '#bda98f', type: 'rug', name: 'Wohnteppich' },
       { x: -18, y: 1089, width: 220, depth: 32, height: .55, color: '#b08d65', type: 'mediaConsole', rotation: 270, name: 'TV-Sideboard' },
       { x: 25, y: 1101, width: 110, depth: 8, baseHeight: 1.05, height: 1.85, color: '#171b1e', type: 'tv', rotation: 270, name: 'Fernseher' },
