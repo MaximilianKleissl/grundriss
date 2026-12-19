@@ -17,7 +17,8 @@ function box(group, factor, x0, y0, x1, y1, bottom, top, meshMaterial) {
 
 let knee = 2.2;
 let roofTan = Math.tan(Math.PI / 7.2);
-const upperRoofHeight = x => knee + Math.min(x, 8.5 - x) * roofTan;
+const upperRoofHeight = x =>
+  knee + Math.min(x, config.roof.width - x) * roofTan;
 
 function renderWall(group, factor, spec) {
   const { x, y, width, depth } = spec;
@@ -1094,6 +1095,24 @@ renderDoorSymbols(groundGroup, F.ground, config.doors.ground, .12);
 groundDoorActuators = renderDoors(groundGroup, F.ground, config.doors.ground);
 renderStairs();
 
+const groundCeilingGroup = new THREE.Group();
+groundCeilingGroup.name = 'groundCeiling';
+groundCeilingGroup.position.y = F.upper.y;
+config.floors.upper.forEach(floor => {
+  box(
+    groundCeilingGroup,
+    F.upper,
+    floor.x,
+    floor.y,
+    floor.x + floor.width,
+    floor.y + floor.depth,
+    -.2,
+    0,
+    wallMaterial
+  );
+});
+houseRoot.add(groundCeilingGroup);
+
 const cellarConfig = config.siteFeatures.cellar;
 const cellarGroup = new THREE.Group();
 cellarGroup.name = 'cellar';
@@ -1154,22 +1173,48 @@ function buildUpper() {
   applyDoorOpening();
 
   const ceilingConfig = config.ceiling;
-  const ceiling = box(
+  const roofConfig = config.roof;
+  const angle = Math.atan(roofTan);
+  const halfWidth = roofConfig.width / 2;
+  const ceilingLength = halfWidth / Math.cos(angle);
+  const ceilingCenterY = knee + roofConfig.width / 4 * roofTan +
+    roofConfig.ridgeHeightOffset -
+    (roofConfig.thickness / 2 + ceilingConfig.thickness / 2 + .02) * Math.cos(angle);
+  const ceiling = new THREE.Group();
+  ceiling.name = 'ceiling';
+  [
+    [roofConfig.width / 4, angle],
+    [roofConfig.width * .75, -angle],
+  ].forEach(([x, rotation]) => {
+    const panel = new THREE.Mesh(
+      new THREE.BoxGeometry(
+        ceilingLength,
+        ceilingConfig.thickness,
+        roofConfig.lengthZ - 2 * roofConfig.overhang
+      ),
+      wallMaterial
+    );
+    panel.position.set(x, ceilingCenterY, plot.houseLength / 2);
+    panel.rotation.z = rotation;
+    panel.receiveShadow = true;
+    ceiling.add(panel);
+  });
+  ceiling.visible = state.roof;
+  upperGroup.add(ceiling);
+  const atticCeiling = box(
     upperGroup,
     F.upper,
     ceilingConfig.x,
     ceilingConfig.y,
     ceilingConfig.x + ceilingConfig.width,
     ceilingConfig.y + ceilingConfig.depth,
-    knee - ceilingConfig.thickness,
-    knee,
+    ceilingConfig.height,
+    ceilingConfig.height + ceilingConfig.thickness,
     wallMaterial
   );
-  ceiling.name = 'ceiling';
-  ceiling.visible = state.roof;
+  atticCeiling.name = 'atticCeiling';
+  atticCeiling.visible = false;
 
-  const roofConfig = config.roof;
-  const angle = Math.atan(roofTan);
   const length = (roofConfig.width / 2 + roofConfig.overhang) / Math.cos(angle);
   const centerY = knee + (roofConfig.width / 2 - roofConfig.overhang) * roofTan / 2 + roofConfig.ridgeHeightOffset;
   const centerX = (roofConfig.width / 2 - roofConfig.overhang) / 2;

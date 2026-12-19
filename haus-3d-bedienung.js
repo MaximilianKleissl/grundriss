@@ -116,6 +116,7 @@ function view() {
     !(state.plan && state.mode === 'A');
   const showCellar = activeVariant.cellar.enabled && (!state.plan || cellarOnly);
   cellarGroup.visible = showCellar;
+  groundCeilingGroup.visible = state.firstPerson && state.mode === 'E';
   stairGroup.visible = !cellarOnly;
   const foundation = houseRoot.getObjectByName('foundation');
   if (foundation) foundation.visible = !cellarOnly && !(showCellar && !state.plan);
@@ -135,9 +136,16 @@ function view() {
   });
   const roof = upperGroup.getObjectByName('roof');
   const ceiling = upperGroup.getObjectByName('ceiling');
+  const atticCeiling = upperGroup.getObjectByName('atticCeiling');
   const garageRoof = siteGroup.getObjectByName('garageRoof');
   if (roof) roof.visible = state.roof && state.mode !== 'E' && !state.plan;
-  if (ceiling) ceiling.visible = state.roof && state.mode !== 'E' && !state.plan;
+  if (ceiling) {
+    ceiling.visible = !state.plan && state.mode !== 'E' &&
+      (state.roof || (state.firstPerson && state.mode === 'O'));
+  }
+  if (atticCeiling) {
+    atticCeiling.visible = state.firstPerson && state.mode === 'O' && !state.plan;
+  }
   if (garageRoof) garageRoof.visible = state.roof && state.mode !== 'E' && !state.plan;
   ['A', 'E', 'O', 'K'].forEach(key => {
     const activeFloor = state.mode === key || (state.plan && state.mode === 'A' && key === 'E');

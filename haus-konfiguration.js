@@ -1550,7 +1550,8 @@ window.HAUS_KONFIGURATION = (() => {
       y: 154 + upperOuterWallThickness,
       width: 1173 - (143 + upperOuterWallThickness),
       depth: 1382 - (154 + upperOuterWallThickness),
-      thickness: 0.15,
+      height: 2.5,
+      thickness: 0.02,
     },
   };
 })();
