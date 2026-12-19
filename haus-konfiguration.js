@@ -70,20 +70,21 @@ window.HAUS_KONFIGURATION = (() => {
     },
     furniture: {
   ground: [
-        { x: 80, y: 1045, width: 365, depth: 145, height: .8, color: '#b9b1a5', type: 'sofa', name: 'Dreisitzer-Sofa' },
+        // Wohnbereich: TV an der Westwand, Sofa als Raumteiler zum Essplatz.
+      { x: 150, y: 925, width: 340, depth: 350, height: .035, color: '#d8cdbb', accentColor: '#bda98f', type: 'rug', name: 'Wohnteppich' },
+      { x: -18, y: 1089, width: 220, depth: 32, height: .55, color: '#b08d65', type: 'mediaConsole', rotation: 270, name: 'TV-Sideboard' },
+      { x: 25, y: 1101, width: 110, depth: 8, baseHeight: 1.05, height: 1.85, color: '#171b1e', type: 'tv', rotation: 270, name: 'Fernseher' },
+      { x: 336, y: 1048, width: 312, depth: 124, height: .8, color: '#b9b1a5', type: 'sofa', rotation: 270, name: 'Dreisitzer-Sofa' },
+      { x: 278, y: 1057, width: 105, depth: 105, height: .42, color: '#b08d65', type: 'roundCoffeeTable' },
+      { x: 205, y: 1215, width: 115, depth: 110, height: .82, color: '#879b8c', type: 'armchair', name: 'Lesesessel' },
+      { x: 325, y: 1285, width: 42, depth: 42, height: 1.7, color: '#e8d8ba', type: 'floorLamp' },
+      { x: 110, y: 838, width: 300, depth: 50, height: .85, color: '#b7aa97', type: 'cabinet', name: 'Sideboard' },
+      { x: 80, y: 1300, width: 68, depth: 68, height: 1.5, color: '#b08d65', type: 'plant', name: 'Zimmerpflanze' },
+      { x: 470, y: 1317, width: 215, depth: 58, height: .8, color: '#b7aa97', type: 'cabinet', rotation: 180, name: 'Anrichte' },
 
-    // Wohnbereich: Teppich, runder Tisch, Sessel und Leselicht.
-        { x: 80, y: 890, width: 550, depth: 400, height: .035, color: '#d8cdbb', accentColor: '#bda98f', type: 'rug', name: 'Wohnteppich' },
-      { x: 275, y: 885, width: 105, depth: 105, height: .42, color: '#b08d65', type: 'roundCoffeeTable' },
-      { x: 500, y: 1010, width: 115, depth: 110, height: .82, color: '#879b8c', type: 'armchair', name: 'Lesesessel' },
-      { x: 455, y: 925, width: 42, depth: 42, height: 1.7, color: '#e8d8ba', type: 'floorLamp' },
-      { x: 445, y: 1165, width: 75, depth: 75, height: .45, color: '#c28e72', type: 'pouf' },
-      { x: 210, y: 842, width: 220, depth: 32, height: .55, color: '#b08d65', type: 'mediaConsole', name: 'TV-Sideboard' },
-      { x: 265, y: 840, width: 110, depth: 8, baseHeight: 1.05, height: 1.85, color: '#171b1e', type: 'tv', name: 'Fernseher' },
-
-    // Essplatz mit separatem Teppich als ruhige Zonierung.
-      { x: 690, y: 1030, width: 350, depth: 310, height: .035, color: '#d6cbbb', accentColor: '#bda98f', type: 'rug', name: 'Essplatzteppich' },
-      { x: 745, y: 1055, width: 145, depth: 220, height: .75, color: '#b08d65', type: 'diningTable' },
+    // Essplatz
+      { x: 695, y: 955, width: 290, depth: 385, height: .035, color: '#d6cbbb', accentColor: '#bda98f', type: 'rug', name: 'Essplatzteppich' },
+      { x: 765, y: 1030, width: 130, depth: 235, height: .75, color: '#b08d65', type: 'diningTable' },
       { x: 1000, y: 1285, width: 68, depth: 68, height: 1.5, color: '#b08d65', type: 'plant', name: 'Zimmerpflanze' },
       { x: 193, y: 1353, width: 230, depth: 22, height: 2.35, color: '#e7dfd1', type: 'curtain' },
       { x: 715, y: 1353, width: 230, depth: 22, height: 2.35, color: '#e7dfd1', type: 'curtain' },
@@ -160,18 +161,19 @@ window.HAUS_KONFIGURATION = (() => {
       { x: 920, y: 625, width: 227, depth: 55, height: .9, color: '#b7aa97', type: 'cabinet', rotation: 180, name: 'Kommode' },
 
     // Kind 1: Bett
-      { x: 200, y: 865, width: 114, depth: 253, height: .5, color: '#9eaf9e', type: 'bed' },
-      { x: 321, y: 870, width: 38, depth: 38, height: .48, color: '#c6b59a', type: 'cabinet', name: 'Nachttisch' },
-      { x: 195, y: 970, width: 300, depth: 300, height: .035, color: '#ded5c7', accentColor: '#b8a88f', type: 'rug', name: 'Teppich Kind 1' },
-      { x: 370, y: 1130, width: 75, depth: 75, height: .45, color: '#b9a58f', type: 'pouf', name: 'Lesesitz' },
-      { x: 190, y: 1125, width: 65, depth: 165, height: 1.5, color: '#a78d6d', type: 'bookshelf', name: 'Bücherregal' },
-      { x: 500, y: 1280, width: 38, depth: 38, height: 1.55, color: '#e8d8ba', type: 'floorLamp' },
-      { x: 341, y: 1327, width: 150, depth: 55, height: .75, color: '#b08d65', type: 'desk' },
-      { x: 395, y: 1275, width: 42, depth: 40, height: .85, color: '#aabbb0', type: 'chair' },
-
+            { x: 192, y: 1129, width: 114, depth: 253, height: .5, color: '#9eaf9e', type: 'bed', rotation: 180 },
+      { x: 308, y: 1344, width: 38, depth: 38, height: .48, color: '#c6b59a', type: 'cabinet', rotation: 180, name: 'Nachttisch' },
+      { x: 265, y: 880, width: 280, depth: 240, height: .035, color: '#ded5c7', accentColor: '#b8a88f', type: 'rug', name: 'Teppich Kind 1' },
+      { x: 330, y: 1000, width: 75, depth: 75, height: .45, color: '#b9a58f', type: 'pouf', name: 'Lesesitz' },
+      { x: 190, y: 850, width: 65, depth: 165, height: 1.5, color: '#a78d6d', type: 'bookshelf', name: 'Bücherregal' },
+      { x: 523, y: 1340, width: 38, depth: 38, height: 1.55, color: '#e8d8ba', type: 'floorLamp' },
+      { x: 372, y: 1327, width: 150, depth: 55, height: .75, color: '#b08d65', type: 'desk' },
+      { x: 426, y: 1275, width: 42, depth: 40, height: .85, color: '#aabbb0', type: 'chair' },
+      
     // Kind 2: Bett
-      { x: 610, y: 1085, width: 114, depth: 253, height: .5, color: '#c28e72', type: 'bed' },
-      { x: 733, y: 1088, width: 38, depth: 38, height: .48, color: '#c6b59a', type: 'cabinet', name: 'Nachttisch' },
+      { x: 590, y: 1129, width: 114, depth: 253, height: .5, color: '#c28e72', type: 'bed', rotation: 180 },
+      { x: 708, y: 1344, width: 38, depth: 38, height: .48, color: '#c6b59a', type: 'cabinet', rotation: 180, name: 'Nachttisch' },
+      { x: 880, y: 1115, width: 70, depth: 70, height: .5, color: '#c4a176', type: 'coffeeTable', name: 'Maltisch' },
       { x: 750, y: 1090, width: 330, depth: 215, height: .035, color: '#d6cbbb', accentColor: '#bda98f', type: 'rug', name: 'Teppich Kind 2' },
       { x: 765, y: 1180, width: 75, depth: 75, height: .45, color: '#8798aa', type: 'pouf', name: 'Sitzpouf' },
       { x: 1095, y: 1100, width: 65, depth: 180, height: 1.45, color: '#a78d6d', type: 'bookshelf', rotation: 180, name: 'Bücherregal' },
