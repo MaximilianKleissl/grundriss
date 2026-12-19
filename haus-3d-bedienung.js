@@ -24,32 +24,80 @@ function setDoorOpening(degrees) {
   applyDoorOpening();
 }
 
-function applyHouseVariant(variantId) {
-  const nextVariant = config.variants.find(variant => variant.id === variantId);
+function applyHouseVariant(type, variantId) {
+  const options = config.variants[type];
+  if (!options) throw new Error(`Unbekannte Variantenkategorie: ${type}`);
+  const nextVariant = options.find(variant => variant.id === variantId);
   if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
-  if (nextVariant.id === activeVariant.id) return;
+  if (nextVariant.id === activeVariant[type].id) return;
 
-  const previousEndZ = plot.length - plot.rearSetback - config.siteFeatures.garage.depth +
-    activeVariant.houseShiftZ;
-  const nextEndZ = plot.length - plot.rearSetback - config.siteFeatures.garage.depth +
-    nextVariant.houseShiftZ;
+  const nextGarage = type === 'garage' ? nextVariant : activeVariant.garage;
+  const nextCellar = type === 'cellar' ? nextVariant : activeVariant.cellar;
+  const baseEndZ = plot.length - plot.rearSetback - config.siteFeatures.garage.depth;
+  const previousEndZ = baseEndZ + activeVariant.garage.houseShiftZ;
+  const nextEndZ = baseEndZ + nextGarage.houseShiftZ;
   const deltaZ = nextEndZ - previousEndZ;
   const delta = new THREE.Vector3(
     (plotWidthAt(nextEndZ) - plotWidthAt(previousEndZ)) / 2,
-    plot.slope * deltaZ,
+    plot.slope * deltaZ + nextCellar.exposedHeight - activeVariant.cellar.exposedHeight,
     deltaZ
   );
   houseRoot.position.add(delta);
-  [entranceGroup, terraceGroup, garageGroup].forEach(group => group.position.add(delta));
+  [entranceGroup, terraceGroup, terraceBed, garageGroup].forEach(group => group.position.add(delta));
   if (garageDrivewayGroup) garageDrivewayGroup.position.add(delta);
-  activeVariant = nextVariant;
-
-  garageGroup.visible = nextVariant.garageEnabled;
-  if (garageDrivewayGroup) garageDrivewayGroup.visible = nextVariant.garageEnabled;
-  groundGroup.traverse(object => {
-    if (object.userData.garageAccess) object.visible = nextVariant.garageEnabled;
-    if (object.userData.garageClosure) object.visible = !nextVariant.garageEnabled;
+  const entranceGroundHeight = plot.slope * entranceGroup.position.z + .02;
+  const updatedStepRise = Math.max(
+    0,
+    (houseRoot.position.y - entranceGroundHeight) / stepCount
+  );
+  entranceStepMeshes.forEach(({ stepMesh, treadMesh, index }) => {
+    stepMesh.scale.y = stepRise > 0 ? updatedStepRise / stepRise : 1;
+    stepMesh.position.y = -(index + .5) * updatedStepRise;
+    treadMesh.position.y = -index * updatedStepRise - stepTreadThickness / 2 + .005;
   });
+  terracePosts.forEach(({ mesh, x, z, initialHeight }) => {
+    const siteZ = terraceGroup.position.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
+    const groundHeight = plot.slope * siteZ + .02;
+    const deckBottom = houseRoot.position.y - .14;
+    const postHeight = deckBottom - groundHeight;
+    mesh.scale.y = postHeight / initialHeight;
+    mesh.position.y = (groundHeight + deckBottom) / 2 - houseRoot.position.y;
+  });
+  if (garageDrivewayGroup && garageDrivewaySurface) {
+    const centerZ = garageDrivewayGroup.position.z;
+    const startX = garageGroup.position.x + config.siteFeatures.garage.width / 2;
+    const endX = plotWidthAt(centerZ) / 2 - plot.walkwayWidth;
+    const length = Math.max(0, endX - startX);
+    const startY = houseRoot.position.y;
+    const endY = plot.slope * centerZ + .02;
+    garageDrivewaySurface.scale.x = length / garageDrivewaySurface.geometry.parameters.width;
+    garageDrivewaySurface.position.x = length / 2;
+    garageDrivewayGroup.position.set(startX, (startY + endY) / 2 - .06, centerZ);
+    garageDrivewayGroup.rotation.z = Math.atan((endY - startY) / length);
+  }
+  activeVariant = { ...activeVariant, [type]: nextVariant };
+
+  const foundation = houseRoot.getObjectByName('foundation');
+  if (foundation) {
+    const position = foundation.geometry.attributes.position;
+    const foundationOffset = nextCellar.exposedHeight;
+    position.setY(4, foundationBottomAtLocalZ0 - foundationOffset);
+    position.setY(5, foundationBottomAtLocalZ0 - foundationOffset);
+    position.setY(6, foundationBottomAtLocalZEnd - foundationOffset);
+    position.setY(7, foundationBottomAtLocalZEnd - foundationOffset);
+    position.needsUpdate = true;
+    foundation.geometry.computeVertexNormals();
+    foundation.geometry.computeBoundingBox();
+    foundation.geometry.computeBoundingSphere();
+  }
+
+  garageGroup.visible = nextGarage.enabled;
+  if (garageDrivewayGroup) garageDrivewayGroup.visible = nextGarage.enabled;
+  groundGroup.traverse(object => {
+    if (object.userData.garageAccess) object.visible = nextGarage.enabled;
+    if (object.userData.garageClosure) object.visible = !nextGarage.enabled;
+  });
+  if (!nextCellar.enabled && state.mode === 'K') state.mode = 'A';
   const worldDelta = delta.clone().applyAxisAngle(
     new THREE.Vector3(0, 1, 0),
     siteGroup.rotation.y
@@ -59,12 +107,19 @@ function applyHouseVariant(variantId) {
 }
 
 function view() {
-  plotGroup.visible = !state.plan;
-  siteAxesGroup.visible = !state.plan && !state.firstPerson;
-  ground.visible = !state.plan;
-  groundGroup.visible = state.mode !== 'O';
-  upperGroup.visible = state.mode !== 'E' && !(state.plan && state.mode === 'A');
-  [groundGroup, upperGroup].forEach(group => {
+  const cellarOnly = state.mode === 'K';
+  plotGroup.visible = !state.plan && !cellarOnly;
+  siteAxesGroup.visible = !state.plan && !state.firstPerson && !cellarOnly;
+  ground.visible = !state.plan && !cellarOnly;
+  groundGroup.visible = state.mode !== 'O' && !cellarOnly;
+  upperGroup.visible = state.mode !== 'E' && !cellarOnly &&
+    !(state.plan && state.mode === 'A');
+  const showCellar = activeVariant.cellar.enabled && (!state.plan || cellarOnly);
+  cellarGroup.visible = showCellar;
+  stairGroup.visible = !cellarOnly;
+  const foundation = houseRoot.getObjectByName('foundation');
+  if (foundation) foundation.visible = !cellarOnly && !(showCellar && !state.plan);
+  [groundGroup, upperGroup, cellarGroup].forEach(group => {
     const doorSymbols = group.getObjectByName('doorSymbols');
     if (doorSymbols) doorSymbols.visible = state.plan;
     const windowPlanMarks = group.getObjectByName('windowPlanMarks');
@@ -72,19 +127,25 @@ function view() {
     const doorLeaves = group.getObjectByName('doorLeaves');
     if (doorLeaves) doorLeaves.visible = !state.plan;
   });
-  document.getElementById('doorOpeningControl').hidden = state.plan;
+  document.getElementById('doorOpeningControl').hidden = state.plan || cellarOnly;
+  garageGroup.visible = activeVariant.garage.enabled && !cellarOnly;
+  if (garageDrivewayGroup) garageDrivewayGroup.visible = activeVariant.garage.enabled && !cellarOnly;
+  [entranceGroup, terraceGroup, gardenGroup, neighborPropertiesGroup].forEach(group => {
+    group.visible = !cellarOnly;
+  });
   const roof = upperGroup.getObjectByName('roof');
   const ceiling = upperGroup.getObjectByName('ceiling');
   const garageRoof = siteGroup.getObjectByName('garageRoof');
   if (roof) roof.visible = state.roof && state.mode !== 'E' && !state.plan;
   if (ceiling) ceiling.visible = state.roof && state.mode !== 'E' && !state.plan;
   if (garageRoof) garageRoof.visible = state.roof && state.mode !== 'E' && !state.plan;
-  ['A', 'E', 'O'].forEach(key => {
+  ['A', 'E', 'O', 'K'].forEach(key => {
     const activeFloor = state.mode === key || (state.plan && state.mode === 'A' && key === 'E');
     document.getElementById('b' + key).classList.toggle('on', activeFloor);
   });
+  document.getElementById('bK').disabled = !activeVariant.cellar.enabled;
   document.getElementById('bA').hidden = state.plan;
-  document.getElementById('bR').hidden = state.plan;
+  document.getElementById('bR').hidden = state.plan || cellarOnly;
   document.getElementById('b3D').classList.toggle('on', !state.plan);
   document.getElementById('b2D').classList.toggle('on', state.plan);
   document.getElementById('bR').classList.toggle('on', state.roof);
@@ -93,8 +154,14 @@ function view() {
   document.getElementById('bM').classList.toggle('off', measure.on);
 }
 
+function planFloorY() {
+  if (state.mode === 'O') return F.upper.y;
+  if (state.mode === 'K') return -config.siteFeatures.cellar.depth;
+  return 0;
+}
+
 function focusPlanFloor() {
-  const floorY = state.mode === 'O' ? F.upper.y : 0;
+  const floorY = planFloorY();
   const target = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, floorY, plot.houseLength / 2));
   planCtl.target.copy(target);
   planCam.position.set(target.x, target.y + 18, target.z);
@@ -108,14 +175,14 @@ function setPlanMode(enabled) {
   ctl.enabled = !enabled && !state.firstPerson;
   ren.shadowMap.enabled = !enabled;
   if (enabled) {
-    const floorY = state.mode === 'O' ? F.upper.y : 0;
+    const floorY = planFloorY();
     const target = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, floorY, plot.houseLength / 2));
     planCtl.target.copy(target);
     planCam.position.set(target.x, target.y + 18, target.z);
     planCam.lookAt(planCtl.target);
     planCtl.update();
     document.getElementById('hint').textContent =
-      'Ziehen = verschieben · Scrollen = zoomen · EG/OG schaltet die Etage';
+      'Ziehen = verschieben · Scrollen = zoomen · EG/OG/KG schaltet die Etage';
   } else {
     document.getElementById('hint').textContent =
       'Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben';
@@ -249,13 +316,24 @@ menuToggle.onclick = () => {
     expanded ? 'Einstellungen ausblenden' : 'Einstellungen einblenden'
   );
 };
-const variantSelect = document.getElementById('houseVariant');
-config.variants.forEach(variant => {
-  variantSelect.add(new Option(variant.label, variant.id));
+const garageVariantSelect = document.getElementById('garageVariant');
+config.variants.garage.forEach(variant => {
+  garageVariantSelect.add(new Option(variant.label, variant.id));
 });
-variantSelect.value = activeVariant.id;
-variantSelect.addEventListener('change', () => {
-  applyHouseVariant(variantSelect.value);
+garageVariantSelect.value = activeVariant.garage.id;
+garageVariantSelect.addEventListener('change', () => {
+  applyHouseVariant('garage', garageVariantSelect.value);
+  if (state.plan) focusPlanFloor();
+  if (state.firstPerson) updateFirstPersonView();
+  view();
+});
+const cellarVariantSelect = document.getElementById('cellarVariant');
+config.variants.cellar.forEach(variant => {
+  cellarVariantSelect.add(new Option(variant.label, variant.id));
+});
+cellarVariantSelect.value = activeVariant.cellar.id;
+cellarVariantSelect.addEventListener('change', () => {
+  applyHouseVariant('cellar', cellarVariantSelect.value);
   if (state.plan) focusPlanFloor();
   if (state.firstPerson) updateFirstPersonView();
   view();
@@ -299,7 +377,7 @@ document.getElementById('bShot').onclick = () => {
   }, 'image/png');
 };
 
-['A', 'E', 'O'].forEach(key => {
+['A', 'E', 'O', 'K'].forEach(key => {
   document.getElementById('b' + key).onclick = () => {
     if (state.firstPerson) exitFirstPerson();
     state.mode = key;
@@ -398,7 +476,10 @@ function pickAt(event) {
   const r = ren.domElement.getBoundingClientRect();
   pointer.set((event.clientX - r.left) / r.width * 2 - 1, -(event.clientY - r.top) / r.height * 2 + 1);
   raycaster.setFromCamera(pointer, state.plan ? planCam : cam);
-  return raycaster.intersectObjects([groundGroup, upperGroup, stairGroup].filter(g => g.visible), true)
+  return raycaster.intersectObjects(
+    [groundGroup, upperGroup, stairGroup, cellarGroup].filter(g => g.visible),
+    true
+  )
     .find(h => h.object.isMesh && h.object.material !== windowGlassMaterial);
 }
 function clearMeasure() { measure.items.forEach(o => scene.remove(o)); measure.items = []; measure.points = []; }
@@ -440,7 +521,7 @@ document.getElementById('bM').onclick = () => {
   document.getElementById('hint').textContent = measure.on
     ? 'Messen: zwei Punkte anklicken · dritter Klick startet neu · Möbel zeigen beim Darüberfahren ihre Maße'
     : state.plan
-      ? 'Ziehen = verschieben · Scrollen = zoomen · EG/OG schaltet die Etage'
+      ? 'Ziehen = verschieben · Scrollen = zoomen · EG/OG/KG schaltet die Etage'
       : 'Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben';
   view();
 };

@@ -11,7 +11,7 @@ canvas{display:block}
 #ui button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 #ui label{display:block;margin-top:6px}
 #variantSettings{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)}
-#houseVariant{width:100%;margin-top:3px;padding:5px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px}
+#garageVariant,#cellarVariant{width:100%;margin-top:3px;padding:5px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px}
 #ui input[type=range]{width:100%}
 #fpPanel{margin-top:8px;border-top:1px solid var(--bd);padding-top:6px}
 #fpPanel select{width:100%;margin-top:3px;padding:5px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px}

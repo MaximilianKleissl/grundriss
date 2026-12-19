@@ -74,6 +74,18 @@ window.HAUS_KONFIGURATION = (() => {
       accessDoorWidth: garageAccessDoorWidth,
     },
     terrace: { width: 3.5, length: 6.5 },
+    cellar: {
+      depth: 2.5,
+      floorThickness: 0.18,
+      windows: [
+        { x: 200, y: 112, width: 150, depth: 47, sill: 1.6, height: 0.6 },
+        { x: 800, y: 112, width: 150, depth: 47, sill: 1.6, height: 0.6 },
+        { x: 350, y: 1375, width: 150, depth: 47, sill: 1.6, height: 0.6 },
+        { x: 800, y: 1375, width: 150, depth: 47, sill: 1.6, height: 0.6 },
+        { x: 28, y: 600, width: 47, depth: 150, sill: 1.6, height: 0.6 },
+        { x: 1088, y: 900, width: 47, depth: 150, sill: 1.6, height: 0.6 },
+      ],
+    },
     neighbors: {
       propertyWidth: 12,
       houseWidth: 8.5,
@@ -129,20 +141,16 @@ window.HAUS_KONFIGURATION = (() => {
       houseLength: 10.07,
     },
     siteFeatures,
-    variants: [
-      {
-        id: "garage",
-        label: "Mit Garage",
-        garageEnabled: true,
-        houseShiftZ: 0,
-      },
-      {
-        id: "without-garage",
-        label: "Ohne Garage",
-        garageEnabled: false,
-        houseShiftZ: 0.5,
-      },
-    ],
+    variants: {
+      garage: [
+        { id: "with-garage", label: "Mit Garage", enabled: true, houseShiftZ: 0 },
+        { id: "without-garage", label: "Ohne Garage", enabled: false, houseShiftZ: 0.5 },
+      ],
+      cellar: [
+        { id: "without-cellar", label: "Ohne Keller", enabled: false, exposedHeight: 0 },
+        { id: "with-cellar", label: "Mit Keller", enabled: true, exposedHeight: 0.4 },
+      ],
+    },
     floors: {
       ground: [
         { x: 75, y: 158, width: groundBathroomWidth, depth: 327, color: tile },

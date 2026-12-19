@@ -1,12 +1,19 @@
 const config = window.HAUS_KONFIGURATION;
 const plot = config.plot;
 const neighborConfig = config.siteFeatures.neighbors;
-if (!config.variants.length) throw new Error('Mindestens eine Hausvariante muss konfiguriert sein.');
-let activeVariant = config.variants[0];
+if (!config.variants.garage.length || !config.variants.cellar.length) {
+  throw new Error('Garage- und Kellervarianten müssen konfiguriert sein.');
+}
+let activeVariant = {
+  garage: config.variants.garage[0],
+  cellar: config.variants.cellar[0],
+};
 const houseStartZ =
   plot.length - plot.rearSetback - config.siteFeatures.garage.depth -
-  plot.houseLength + activeVariant.houseShiftZ;
-const houseBaseY = plot.slope * (houseStartZ + plot.houseLength) + .4;
+  plot.houseLength + activeVariant.garage.houseShiftZ;
+const houseBaseY =
+  plot.slope * (houseStartZ + plot.houseLength) + .4 +
+  activeVariant.cellar.exposedHeight;
 const houseCenterZ = houseStartZ + plot.houseLength / 2;
 const plotCenterY = plot.slope * plot.length / 2;
 const siteGroup = new THREE.Group();
@@ -372,6 +379,7 @@ foundationGeometry.setIndex([
 ]);
 foundationGeometry.computeVertexNormals();
 const foundation = new THREE.Mesh(foundationGeometry, foundationMaterial);
+foundation.name = 'foundation';
 foundation.receiveShadow = true;
 foundation.castShadow = true;
 houseRoot.add(foundation);
@@ -798,6 +806,7 @@ const drivewayCenterZ = houseRoot.position.z + garageConfig.depth / 2;
 const drivewayEndX = plotWidthAt(drivewayCenterZ) / 2 - plot.walkwayWidth;
 const drivewayLength = Math.max(0, drivewayEndX - garageOuterX);
 let garageDrivewayGroup = null;
+let garageDrivewaySurface = null;
 if (drivewayLength > .05) {
   garageDrivewayGroup = new THREE.Group();
   garageDrivewayGroup.name = 'garageDriveway';
@@ -809,7 +818,7 @@ if (drivewayLength > .05) {
     drivewayCenterZ
   );
   garageDrivewayGroup.rotation.z = Math.atan((drivewayEndY - drivewayStartY) / drivewayLength);
-  addSiteBox(
+  garageDrivewaySurface = addSiteBox(
     garageDrivewayGroup,
     drivewayLength,
     .12,
@@ -821,8 +830,8 @@ if (drivewayLength > .05) {
   );
   siteGroup.add(garageDrivewayGroup);
 }
-garageGroup.visible = activeVariant.garageEnabled;
-if (garageDrivewayGroup) garageDrivewayGroup.visible = activeVariant.garageEnabled;
+garageGroup.visible = activeVariant.garage.enabled;
+if (garageDrivewayGroup) garageDrivewayGroup.visible = activeVariant.garage.enabled;
 
 const entranceDoor = config.doors.ground.find(door => door.entrance);
 if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
@@ -842,9 +851,10 @@ const stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
 const stepMaterial = material('#85847f', .88);
 const stepTreadMaterial = material('#c5c1b6', .78);
 const stepTreadThickness = .045;
+const entranceStepMeshes = [];
 for (let step = 0; step < stepCount; step++) {
   const stepX = -(step + .5) * stepDepth;
-  addSiteBox(
+  const stepMesh = addSiteBox(
     entranceGroup,
     stepDepth,
     stepRise,
@@ -854,7 +864,7 @@ for (let step = 0; step < stepCount; step++) {
     -(step + .5) * stepRise,
     0
   );
-  addSiteBox(
+  const treadMesh = addSiteBox(
     entranceGroup,
     stepDepth + .03,
     stepTreadThickness,
@@ -864,6 +874,7 @@ for (let step = 0; step < stepCount; step++) {
     -step * stepRise - stepTreadThickness / 2 + .005,
     0
   );
+  entranceStepMeshes.push({ stepMesh, treadMesh, index: step });
 }
 const canopyMaterial = material('#353b3d', .48, .18);
 const canopyWoodMaterial = material('#9a7652', .72);
@@ -926,13 +937,14 @@ for (let z = -terraceConfig.length / 2 + terraceBoardDepth / 2;
   );
 }
 const terraceDeckBottom = houseBaseY - .14;
+const terracePosts = [];
 [.14, terraceConfig.width - .14].forEach(x => {
   [-terraceConfig.length / 2 + .14, terraceConfig.length / 2 - .14].forEach(z => {
     const siteZ = terraceAnchor.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
     const groundY = plot.slope * siteZ + .02;
     const postHeight = terraceDeckBottom - groundY;
     if (postHeight > .05) {
-      addSiteBox(
+      const post = addSiteBox(
         terraceGroup,
         .14,
         postHeight,
@@ -942,6 +954,7 @@ const terraceDeckBottom = houseBaseY - .14;
         (groundY + terraceDeckBottom) / 2 - houseBaseY,
         z
       );
+      terracePosts.push({ mesh: post, x, z, initialHeight: postHeight });
     }
   });
 });
