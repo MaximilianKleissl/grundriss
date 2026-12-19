@@ -138,24 +138,34 @@ function view() {
   const ceiling = upperGroup.getObjectByName('ceiling');
   const atticCeiling = upperGroup.getObjectByName('atticCeiling');
   const garageRoof = siteGroup.getObjectByName('garageRoof');
-  if (roof) roof.visible = state.roof && state.mode !== 'E' && !state.plan;
+  const hideRoofForUpperFloor = state.mode === 'O' && !state.plan && !state.firstPerson;
+  if (roof) {
+    roof.visible = state.roof && state.mode !== 'E' && !state.plan && !hideRoofForUpperFloor;
+  }
   if (ceiling) {
-    ceiling.visible = !state.plan && state.mode !== 'E' &&
+    ceiling.visible = !state.plan && !hideRoofForUpperFloor && state.mode !== 'E' &&
       (state.roof || (state.firstPerson && state.mode === 'O'));
   }
   if (atticCeiling) {
     atticCeiling.visible = state.firstPerson && state.mode === 'O' && !state.plan;
   }
-  if (garageRoof) garageRoof.visible = state.roof && state.mode !== 'E' && !state.plan;
+  if (garageRoof) {
+    garageRoof.visible = state.roof && state.mode !== 'E' && !state.plan &&
+      !hideRoofForUpperFloor;
+  }
   ['A', 'E', 'O', 'K'].forEach(key => {
     const activeFloor = state.mode === key || (state.plan && state.mode === 'A' && key === 'E');
     document.getElementById('b' + key).classList.toggle('on', activeFloor);
   });
-  document.getElementById('bK').disabled = !activeVariant.cellar.enabled;
+  document.getElementById('floorSelector').hidden = state.firstPerson;
+  document.getElementById('bK').hidden = !activeVariant.cellar.enabled;
   document.getElementById('bA').hidden = state.plan;
   document.getElementById('bR').hidden = state.plan || cellarOnly;
-  document.getElementById('b3D').classList.toggle('on', !state.plan);
+  document.getElementById('b3D').classList.toggle('on', !state.plan && !state.firstPerson);
   document.getElementById('b2D').classList.toggle('on', state.plan);
+  document.getElementById('bFP').classList.toggle('on', state.firstPerson);
+  document.getElementById('garageVariant').checked = activeVariant.garage.enabled;
+  document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('bR').classList.toggle('on', state.roof);
   document.getElementById('bL').classList.toggle('off', state.lab);
   document.getElementById('bD').classList.toggle('off', state.dim);
@@ -305,9 +315,7 @@ function exitFirstPerson() {
 }
 
 document.getElementById('bFP').onclick = () => {
-  if (state.firstPerson) {
-    exitFirstPerson();
-  } else {
+  if (!state.firstPerson) {
     enterFirstPerson(document.getElementById('fpRoom').value);
   }
 };
@@ -324,27 +332,21 @@ menuToggle.onclick = () => {
     expanded ? 'Einstellungen ausblenden' : 'Einstellungen einblenden'
   );
 };
-const garageVariantSelect = document.getElementById('garageVariant');
-config.variants.garage.forEach(variant => {
-  garageVariantSelect.add(new Option(variant.label, variant.id));
-});
-garageVariantSelect.value = activeVariant.garage.id;
-garageVariantSelect.addEventListener('change', () => {
-  applyHouseVariant('garage', garageVariantSelect.value);
+function setVariantEnabled(type, enabled) {
+  const variant = config.variants[type].find(option => option.enabled === enabled);
+  if (!variant) throw new Error(`Keine ${type}-Variante für enabled=${enabled}`);
+
+  applyHouseVariant(type, variant.id);
   if (state.plan) focusPlanFloor();
   if (state.firstPerson) updateFirstPersonView();
   view();
+}
+
+document.getElementById('garageVariant').addEventListener('change', event => {
+  setVariantEnabled('garage', event.currentTarget.checked);
 });
-const cellarVariantSelect = document.getElementById('cellarVariant');
-config.variants.cellar.forEach(variant => {
-  cellarVariantSelect.add(new Option(variant.label, variant.id));
-});
-cellarVariantSelect.value = activeVariant.cellar.id;
-cellarVariantSelect.addEventListener('change', () => {
-  applyHouseVariant('cellar', cellarVariantSelect.value);
-  if (state.plan) focusPlanFloor();
-  if (state.firstPerson) updateFirstPersonView();
-  view();
+document.getElementById('cellarVariant').addEventListener('change', event => {
+  setVariantEnabled('cellar', event.currentTarget.checked);
 });
 
 document.getElementById('fpRoom').onchange = event => {
@@ -374,15 +376,29 @@ document.getElementById('doorOpening').addEventListener('input', event => {
   range.addEventListener('input', () => sync(range));
 });
 
-document.getElementById('bShot').onclick = () => {
-  ren.domElement.toBlob(blob => {
-    if (!blob) return;
+const saveViewButton = document.getElementById('saveView');
+saveViewButton.onclick = async () => {
+  saveViewButton.disabled = true;
+  try {
+    const blob = await renderPng(state.plan ? planCam : cam);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Innenansicht-${document.getElementById('fpRoom').value}.png`;
+    const objectUrl = URL.createObjectURL(blob);
+    link.href = objectUrl;
+    const floorName = state.plan && state.mode === 'A'
+      ? 'EG'
+      : { A: 'Alles', E: 'EG', O: 'OG', K: 'KG' }[state.mode];
+    const viewName = state.firstPerson
+      ? `Innenansicht-${document.getElementById('fpRoom').value}`
+      : `${state.plan ? 'Grundriss' : '3D'}-${floorName}`;
+    link.download = `${viewName}.png`;
     link.click();
-    URL.revokeObjectURL(link.href);
-  }, 'image/png');
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  } catch (error) {
+    console.error('Die aktuelle Ansicht konnte nicht gespeichert werden.', error);
+    window.alert('Die aktuelle Ansicht konnte nicht gespeichert werden.');
+  } finally {
+    saveViewButton.disabled = false;
+  }
 };
 
 function renderPng(camera) {

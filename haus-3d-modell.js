@@ -1098,19 +1098,34 @@ renderStairs();
 const groundCeilingGroup = new THREE.Group();
 groundCeilingGroup.name = 'groundCeiling';
 groundCeilingGroup.position.y = F.upper.y;
-config.floors.upper.forEach(floor => {
-  box(
-    groundCeilingGroup,
-    F.upper,
-    floor.x,
-    floor.y,
-    floor.x + floor.width,
-    floor.y + floor.depth,
-    -.2,
-    0,
-    wallMaterial
-  );
-});
+const ceilingAreas = [
+  ...config.floors.upper,
+  ...config.walls.upperOuter,
+  ...config.walls.upperInner,
+];
+const ceilingXCoordinates = [...new Set(
+  ceilingAreas.flatMap(area => [area.x, area.x + area.width])
+)].sort((a, b) => a - b);
+for (let index = 0; index < ceilingXCoordinates.length - 1; index++) {
+  const x0 = ceilingXCoordinates[index];
+  const x1 = ceilingXCoordinates[index + 1];
+  const intervals = ceilingAreas
+    .filter(area => area.x < x1 && area.x + area.width > x0)
+    .map(area => [area.y, area.y + area.depth])
+    .sort((a, b) => a[0] - b[0]);
+  const mergedIntervals = [];
+  intervals.forEach(([start, end]) => {
+    const previous = mergedIntervals[mergedIntervals.length - 1];
+    if (previous && start <= previous[1]) {
+      previous[1] = Math.max(previous[1], end);
+    } else {
+      mergedIntervals.push([start, end]);
+    }
+  });
+  mergedIntervals.forEach(([y0, y1]) => {
+    box(groundCeilingGroup, F.upper, x0, y0, x1, y1, -.2, 0, wallMaterial);
+  });
+}
 houseRoot.add(groundCeilingGroup);
 
 const cellarConfig = config.siteFeatures.cellar;
