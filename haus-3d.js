@@ -1,7 +1,11 @@
 const config = window.HAUS_KONFIGURATION;
 const plot = config.plot;
 const neighborConfig = config.siteFeatures.neighbors;
-const houseStartZ = plot.length - plot.rearSetback - config.siteFeatures.garage.depth - plot.houseLength;
+if (!config.variants.length) throw new Error('Mindestens eine Hausvariante muss konfiguriert sein.');
+let activeVariant = config.variants[0];
+const houseStartZ =
+  plot.length - plot.rearSetback - config.siteFeatures.garage.depth -
+  plot.houseLength + activeVariant.houseShiftZ;
 const houseBaseY = plot.slope * (houseStartZ + plot.houseLength) + .4;
 const houseCenterZ = houseStartZ + plot.houseLength / 2;
 const plotCenterY = plot.slope * plot.length / 2;
@@ -36,7 +40,12 @@ const ctl = new THREE.OrbitControls(cam, ren.domElement);
 ctl.target.copy(sceneTarget);
 ctl.update();
 const planCam = new THREE.OrthographicCamera(-6, 6, 6, -6, .1, 100);
-planCam.up.set(0, 0, -1);
+const planDown = new THREE.Vector3(0, 0, 1)
+  .applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    siteGroup.rotation.y + THREE.MathUtils.degToRad(plot.houseRotation)
+  );
+planCam.up.copy(planDown).negate();
 const housePlanTarget = siteGroup.localToWorld(new THREE.Vector3(0, houseBaseY, houseCenterZ));
 planCam.position.set(housePlanTarget.x, housePlanTarget.y + 18, housePlanTarget.z);
 planCam.lookAt(housePlanTarget);
@@ -568,7 +577,7 @@ const terraceSideWallStartX = -plotWidthAt(terraceSideWallStartZ) / 2;
 const terraceSideWallEndX = -plotWidthAt(terraceSideWallEndZ) / 2;
 const terraceSideWallMaterial = material('#938f86', .92);
 terraceSideWallMaterial.side = THREE.DoubleSide;
-function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, meshMaterial) {
+function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, meshMaterial, name) {
   const dx = endX - startX;
   const dz = endZ - startZ;
   const length = Math.hypot(dx, dz);
@@ -601,7 +610,7 @@ function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, 
   ]);
   geometry.computeVertexNormals();
   const wall = new THREE.Mesh(geometry, meshMaterial);
-  wall.name = 'terraceSideRearBoundaryWall';
+  wall.name = name;
   wall.castShadow = true;
   wall.receiveShadow = true;
   parent.add(wall);
@@ -614,7 +623,21 @@ addBoundaryWall(
   terraceSideWallEndZ,
   neighborConfig.rearBoundaryWallHeight,
   neighborConfig.rearBoundaryWallThickness,
-  terraceSideWallMaterial
+  terraceSideWallMaterial,
+  'terraceSideRearBoundaryWall'
+);
+const drivewaySideWallStartX = plotWidthAt(terraceSideWallStartZ) / 2;
+const drivewaySideWallEndX = plotWidthAt(terraceSideWallEndZ) / 2;
+addBoundaryWall(
+  neighborPropertiesGroup,
+  drivewaySideWallStartX,
+  terraceSideWallStartZ,
+  drivewaySideWallEndX,
+  terraceSideWallEndZ,
+  neighborConfig.drivewaySideBoundaryWallHeight,
+  neighborConfig.rearBoundaryWallThickness,
+  terraceSideWallMaterial,
+  'drivewaySideRearBoundaryWall'
 );
 
 const garageConfig = config.siteFeatures.garage;
@@ -774,19 +797,20 @@ const garageOuterX = garageAnchor.x + garageConfig.width / 2;
 const drivewayCenterZ = houseRoot.position.z + garageConfig.depth / 2;
 const drivewayEndX = plotWidthAt(drivewayCenterZ) / 2 - plot.walkwayWidth;
 const drivewayLength = Math.max(0, drivewayEndX - garageOuterX);
+let garageDrivewayGroup = null;
 if (drivewayLength > .05) {
-  const drivewayGroup = new THREE.Group();
-  drivewayGroup.name = 'garageDriveway';
+  garageDrivewayGroup = new THREE.Group();
+  garageDrivewayGroup.name = 'garageDriveway';
   const drivewayStartY = houseBaseY;
   const drivewayEndY = plot.slope * drivewayCenterZ + .02;
-  drivewayGroup.position.set(
+  garageDrivewayGroup.position.set(
     garageOuterX,
     (drivewayStartY + drivewayEndY) / 2 - .06,
     drivewayCenterZ
   );
-  drivewayGroup.rotation.z = Math.atan((drivewayEndY - drivewayStartY) / drivewayLength);
+  garageDrivewayGroup.rotation.z = Math.atan((drivewayEndY - drivewayStartY) / drivewayLength);
   addSiteBox(
-    drivewayGroup,
+    garageDrivewayGroup,
     drivewayLength,
     .12,
     garageDoorWidth,
@@ -795,8 +819,10 @@ if (drivewayLength > .05) {
     0,
     0
   );
-  siteGroup.add(drivewayGroup);
+  siteGroup.add(garageDrivewayGroup);
 }
+garageGroup.visible = activeVariant.garageEnabled;
+if (garageDrivewayGroup) garageDrivewayGroup.visible = activeVariant.garageEnabled;
 
 const entranceDoor = config.doors.ground.find(door => door.entrance);
 if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
@@ -962,10 +988,10 @@ function addGardenSphere(parent, x, y, z, scale, meshMaterial) {
   return mesh;
 }
 
-function addShrub(x, z, scale = 1, baseHeight = .02) {
+function addShrub(x, z, scale = 1, baseHeight = .02, parent = gardenGroup) {
   const shrub = new THREE.Group();
   shrub.position.set(x, plot.slope * z + baseHeight, z);
-  gardenGroup.add(shrub);
+  parent.add(shrub);
   addGardenSphere(shrub, 0, .28 * scale, 0, [.42 * scale, .34 * scale, .4 * scale], shrubMaterials[0]);
   addGardenSphere(shrub, -.22 * scale, .23 * scale, .04 * scale, [.29 * scale, .25 * scale, .3 * scale], shrubMaterials[1]);
   addGardenSphere(shrub, .2 * scale, .24 * scale, -.06 * scale, [.31 * scale, .27 * scale, .29 * scale], shrubMaterials[2]);
@@ -1107,6 +1133,18 @@ for (let index = 0; index < gardenConfig.hedge.count; index++) {
     .88,
     .18
   );
+}
+const streetHedge = gardenConfig.streetHedge;
+const streetHedgeStartX = -plot.widthAtStreet / 2 + streetHedge.inset;
+const streetHedgeEndX = plot.widthAtStreet / 2 - streetHedge.inset;
+const streetHedgeGroup = new THREE.Group();
+streetHedgeGroup.name = 'streetHedge';
+gardenGroup.add(streetHedgeGroup);
+const drivewayOpeningHalfWidth =
+  streetHedge.drivewayOpeningWidth / 2 + streetHedge.scale * .52;
+for (let x = streetHedgeStartX; x <= streetHedgeEndX; x += streetHedge.spacing) {
+  if (Math.abs(x - drivewayEndX) <= drivewayOpeningHalfWidth) continue;
+  addShrub(x, streetHedge.z, streetHedge.scale, streetHedge.baseHeight, streetHedgeGroup);
 }
 for (let index = 0; index < frontBorderConfig.flowerCount; index++) {
   const z = frontBorderConfig.z - frontBorderConfig.length / 2 + .75 +

@@ -6,10 +6,10 @@ const firstPersonBaseFov = 75;
 let pinchDistance = null;
 
 function applyLabels() {
-  [groundGroup, upperGroup].forEach(group => group.traverse(object => {
+  siteGroup.traverse(object => {
     if (object.userData.label) object.visible = state.lab;
     if (object.userData.dim) object.visible = state.dim;
-  }));
+  });
 }
 
 function applyDoorOpening() {
@@ -22,6 +22,40 @@ function setDoorOpening(degrees) {
   document.getElementById('doorOpeningValue').textContent = String(doorOpeningDegrees);
   document.getElementById('doorOpening').value = String(doorOpeningDegrees);
   applyDoorOpening();
+}
+
+function applyHouseVariant(variantId) {
+  const nextVariant = config.variants.find(variant => variant.id === variantId);
+  if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
+  if (nextVariant.id === activeVariant.id) return;
+
+  const previousEndZ = plot.length - plot.rearSetback - config.siteFeatures.garage.depth +
+    activeVariant.houseShiftZ;
+  const nextEndZ = plot.length - plot.rearSetback - config.siteFeatures.garage.depth +
+    nextVariant.houseShiftZ;
+  const deltaZ = nextEndZ - previousEndZ;
+  const delta = new THREE.Vector3(
+    (plotWidthAt(nextEndZ) - plotWidthAt(previousEndZ)) / 2,
+    plot.slope * deltaZ,
+    deltaZ
+  );
+  houseRoot.position.add(delta);
+  [entranceGroup, terraceGroup, garageGroup].forEach(group => group.position.add(delta));
+  if (garageDrivewayGroup) garageDrivewayGroup.position.add(delta);
+  activeVariant = nextVariant;
+
+  garageGroup.visible = nextVariant.garageEnabled;
+  if (garageDrivewayGroup) garageDrivewayGroup.visible = nextVariant.garageEnabled;
+  groundGroup.traverse(object => {
+    if (object.userData.garageAccess) object.visible = nextVariant.garageEnabled;
+    if (object.userData.garageClosure) object.visible = !nextVariant.garageEnabled;
+  });
+  const worldDelta = delta.clone().applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    siteGroup.rotation.y
+  );
+  sunTarget.position.add(worldDelta);
+  updateLighting();
 }
 
 function view() {
@@ -78,7 +112,6 @@ function setPlanMode(enabled) {
     const target = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, floorY, plot.houseLength / 2));
     planCtl.target.copy(target);
     planCam.position.set(target.x, target.y + 18, target.z);
-    planCam.up.set(0, 0, -1);
     planCam.lookAt(planCtl.target);
     planCtl.update();
     document.getElementById('hint').textContent =
@@ -205,6 +238,28 @@ document.getElementById('bFP').onclick = () => {
 };
 document.getElementById('b3D').onclick = () => setPlanMode(false);
 document.getElementById('b2D').onclick = () => setPlanMode(true);
+const menuToggle = document.getElementById('menuToggle');
+const settingsPanel = document.getElementById('ui');
+menuToggle.onclick = () => {
+  settingsPanel.hidden = !settingsPanel.hidden;
+  const expanded = !settingsPanel.hidden;
+  menuToggle.setAttribute('aria-expanded', String(expanded));
+  menuToggle.setAttribute(
+    'aria-label',
+    expanded ? 'Einstellungen ausblenden' : 'Einstellungen einblenden'
+  );
+};
+const variantSelect = document.getElementById('houseVariant');
+config.variants.forEach(variant => {
+  variantSelect.add(new Option(variant.label, variant.id));
+});
+variantSelect.value = activeVariant.id;
+variantSelect.addEventListener('change', () => {
+  applyHouseVariant(variantSelect.value);
+  if (state.plan) focusPlanFloor();
+  if (state.firstPerson) updateFirstPersonView();
+  view();
+});
 
 document.getElementById('fpRoom').onchange = event => {
   enterFirstPerson(event.target.value);

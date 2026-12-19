@@ -82,8 +82,9 @@ window.HAUS_KONFIGURATION = (() => {
       eavesHeight: 3,
       heightIncrease: 3,
       roofRise: 1.9,
-      rearBoundaryWallHeight: 2,
+      rearBoundaryWallHeight: 4,
       rearBoundaryWallThickness: 0.2,
+      drivewaySideBoundaryWallHeight: 1,
       houses: {
         terraceSide: { wallColor: '#e5c747', roofColor: '#5e625e' },
         drivewaySide: { wallColor: '#d98245', roofColor: '#685e58' },
@@ -92,6 +93,14 @@ window.HAUS_KONFIGURATION = (() => {
     garden: {
       tree: { x: -6.8, z: 8.2 },
       hedge: { x: -9.25, startZ: 2.5, spacing: 2.25, count: 6 },
+      streetHedge: {
+        z: 0.55,
+        inset: 1,
+        spacing: 0.9,
+        scale: 2,
+        baseHeight: 0.18,
+        drivewayOpeningWidth: 3.5,
+      },
       frontBorder: { x: -8.8, z: 8, width: 1.6, length: 13.6, flowerCount: 9 },
       terraceBed: { width: 1.1, length: 6.1, offset: 0.35, grassCount: 9, flowerCount: 5 },
       bench: { x: -4.85, z: 8.2 },
@@ -120,6 +129,20 @@ window.HAUS_KONFIGURATION = (() => {
       houseLength: 10.07,
     },
     siteFeatures,
+    variants: [
+      {
+        id: "garage",
+        label: "Mit Garage",
+        garageEnabled: true,
+        houseShiftZ: 0,
+      },
+      {
+        id: "without-garage",
+        label: "Ohne Garage",
+        garageEnabled: false,
+        houseShiftZ: 0.5,
+      },
+    ],
     floors: {
       ground: [
         { x: 75, y: 158, width: groundBathroomWidth, depth: 327, color: tile },

@@ -140,6 +140,60 @@ function renderDimensions(group, factor, labels, o) {
   dimLine(group, factor, o[0] - 35, o[1], o[0] - 35, o[3], 0);
 }
 
+function renderGarageDimensions() {
+  const { width, depth, height } = config.siteFeatures.garage;
+  const dimensions = new THREE.Group();
+  dimensions.name = 'garageDimensions';
+  garageGroup.add(dimensions);
+
+  function addDimension(from, to, label, labelPosition) {
+    const direction = to.clone().sub(from).normalize();
+    const tick = Math.abs(direction.y) > .9
+      ? new THREE.Vector3(.08, 0, 0)
+      : new THREE.Vector3(0, .08, 0);
+    const line = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints([
+        from,
+        to,
+        from.clone().sub(tick),
+        from.clone().add(tick),
+        to.clone().sub(tick),
+        to.clone().add(tick)
+      ]),
+      dimMaterial
+    );
+    line.renderOrder = 8;
+    line.userData.dim = true;
+    dimensions.add(line);
+
+    const labelSprite = textSprite(label, null, 512, 160, 2.1, '#b3360b');
+    labelSprite.position.copy(labelPosition);
+    labelSprite.userData.dim = true;
+    dimensions.add(labelSprite);
+  }
+
+  addDimension(
+    new THREE.Vector3(-width / 2, height + .35, depth + .35),
+    new THREE.Vector3(width / 2, height + .35, depth + .35),
+    `Breite ${fmt(width)} m`,
+    new THREE.Vector3(0, height + .55, depth + .75)
+  );
+  addDimension(
+    new THREE.Vector3(width / 2 + .35, height + .35, 0),
+    new THREE.Vector3(width / 2 + .35, height + .35, depth),
+    `Tiefe ${fmt(depth)} m`,
+    new THREE.Vector3(width / 2 + .75, height + .55, depth / 2)
+  );
+  addDimension(
+    new THREE.Vector3(width / 2 + .55, 0, depth + .35),
+    new THREE.Vector3(width / 2 + .55, height, depth + .35),
+    `Höhe ${fmt(height)} m`,
+    new THREE.Vector3(width / 2 + .95, height / 2, depth + .35)
+  );
+}
+
+renderGarageDimensions();
+
 function renderFloors(group, factor, rows, thickness) {
   rows.forEach(row => box(
     group, factor, row.x, row.y, row.x + row.width, row.y + row.depth,
@@ -787,26 +841,28 @@ function renderDoorSymbols(group, factor, doors, elevation) {
     elevation,
     (z - factor.oy) / factor.s
   );
-  const addLine = points => {
-    for (let index = 0; index < points.length - 1; index++) {
-      const start = toWorld(points[index]);
-      const end = toWorld(points[index + 1]);
-      const dx = end.x - start.x;
-      const dz = end.z - start.z;
-      const length = Math.hypot(dx, dz);
-      const thickness = .04;
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(length + thickness / 2, .008, thickness),
-        doorSymbolMaterial
-      );
-      mesh.position.set((start.x + end.x) / 2, elevation, (start.z + end.z) / 2);
-      mesh.rotation.y = -Math.atan2(dz, dx);
-      mesh.renderOrder = 10;
-      symbols.add(mesh);
-    }
-  };
-
   doors.forEach(door => {
+    const doorSymbol = new THREE.Group();
+    doorSymbol.userData.garageAccess = Boolean(door.garageAccess);
+    symbols.add(doorSymbol);
+    const addLine = points => {
+      for (let index = 0; index < points.length - 1; index++) {
+        const start = toWorld(points[index]);
+        const end = toWorld(points[index + 1]);
+        const dx = end.x - start.x;
+        const dz = end.z - start.z;
+        const length = Math.hypot(dx, dz);
+        const thickness = .04;
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(length + thickness / 2, .008, thickness),
+          doorSymbolMaterial
+        );
+        mesh.position.set((start.x + end.x) / 2, elevation, (start.z + end.z) / 2);
+        mesh.rotation.y = -Math.atan2(dz, dx);
+        mesh.renderOrder = 10;
+        doorSymbol.add(mesh);
+      }
+    };
     const horizontal = door.axis === 'horizontal';
     const { start, width } = door;
     if (door.sliding) {
@@ -882,6 +938,7 @@ function renderDoors(parentGroup, factor, doors) {
       const panelWidth = openingWidth / 2;
       const frameWidth = .035;
       const track = new THREE.Group();
+      track.userData.garageAccess = Boolean(door.garageAccess);
       track.position.set(toWorldX(door.start), 0, toWorldZ(door.fixed));
       doorLeaves.add(track);
 
@@ -925,6 +982,7 @@ function renderDoors(parentGroup, factor, doors) {
       ? door.fixed
       : (hingeAtStart ? door.start : door.start + door.width);
     const pivot = new THREE.Group();
+    pivot.userData.garageAccess = Boolean(door.garageAccess);
     pivot.position.set(toWorldX(hingeX), 0, toWorldZ(hingeZ));
     doorLeaves.add(pivot);
 
@@ -1007,6 +1065,28 @@ renderWallFloors(groundGroup, F.ground, config.walls.ground, config.floors.groun
 renderFurniture(groundGroup, F.ground, config.furniture.ground);
 config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, F.ground, item.x, item.y, item.sub)));
 config.walls.ground.forEach(spec => renderWall(groundGroup, F.ground, spec));
+const garageAccessDoorConfig = config.doors.ground.find(door => door.garageAccess);
+if (!garageAccessDoorConfig) throw new Error('Die Garagentür zum HWR ist nicht konfiguriert.');
+const garageAccessWall = config.walls.ground.find(spec =>
+  spec.openings && spec.openings.some(opening =>
+    opening.start === garageAccessDoorConfig.start && opening.width === garageAccessDoorConfig.width
+  )
+);
+if (!garageAccessWall) throw new Error('Die Wandöffnung der Garagentür zum HWR ist nicht konfiguriert.');
+const garageAccessWallClosure = box(
+  groundGroup,
+  F.ground,
+  garageAccessDoorConfig.start,
+  garageAccessWall.y,
+  garageAccessDoorConfig.start + garageAccessDoorConfig.width,
+  garageAccessWall.y + garageAccessWall.depth,
+  0,
+  garageAccessDoorConfig.height,
+  outerWallMaterial
+);
+garageAccessWallClosure.name = 'garageAccessWallClosure';
+garageAccessWallClosure.userData.garageClosure = true;
+garageAccessWallClosure.visible = !activeVariant.garageEnabled;
 renderWindows(groundGroup, F.ground, config.windows.ground);
 renderWindowPlanMarks(groundGroup, F.ground, config.windows.ground, outlines.ground, .12);
 renderDimensions(groundGroup, F.ground, config.labels.ground, outlines.ground);
