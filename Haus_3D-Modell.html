@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Haus 3D-Modell</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="haus-3d.css">
+</head>
+<body>
+  <div id="ui">
+    <b>Ansicht</b><br>
+    <button id="b3D" class="on">3D-Modell</button>
+    <button id="b2D">2D-Grundriss</button><br>
+    <button id="bA" class="on">Alles</button>
+    <button id="bE">EG</button>
+    <button id="bO">OG</button><br>
+    <button id="bR" class="on">Dach</button>
+    <button id="bL" class="on">Beschriftung</button>
+    <button id="bD" class="on">Maße</button>
+    <button id="bM">Messen</button>
+    <button id="bFP">Innenansicht</button>
+    <label id="doorOpeningControl">Türöffnungsgrad (alle Türen): <span id="doorOpeningValue">0</span>°
+      <input id="doorOpening" type="range" min="0" max="90" step="1" value="0">
+    </label>
+    <div id="fpPanel" hidden>
+      <label>Raum
+        <select id="fpRoom">
+          <option value="wohnen">Wohnen / Essen</option>
+          <option value="kueche">Küche</option>
+          <option value="badEg">Bad EG</option>
+          <option value="flurEg">Flur EG</option>
+          <option value="hwr">HWR</option>
+          <option value="schlafzimmer">Schlafzimmer</option>
+          <option value="badOg">Bad OG</option>
+          <option value="kind1">Kind 1</option>
+          <option value="kind2">Kind 2</option>
+          <option value="ankleide">Ankleide</option>
+        </select>
+      </label>
+      <label>X-Position (m)
+        <div class="fp-control">
+          <input id="fpXRange" type="range" min="0" max="8.5" step="0.05">
+          <input id="fpX" type="number" min="0" max="8.5" step="0.05">
+        </div>
+      </label>
+      <label>Y-Position (m)
+        <div class="fp-control">
+          <input id="fpYRange" type="range" min="0" max="10.1" step="0.05">
+          <input id="fpY" type="number" min="0" max="10.1" step="0.05">
+        </div>
+      </label>
+      <label>Blickrichtung: <span id="fpYawValue">0</span>°
+        <div class="fp-control">
+          <input id="fpYawRange" type="range" min="-180" max="180" step="1">
+          <input id="fpYaw" type="number" min="-180" max="180" step="1">
+        </div>
+      </label>
+      <label>Zoom: <span id="fpZoomValue">1,0</span>×
+        <input id="fpZoom" type="range" min="0.5" max="3" step="0.1" value="1">
+      </label>
+      <button id="bShot">Bild speichern</button>
+    </div>
+    <!-- <label>Kniestock: <span id="kv">2,2</span> m -->
+      <input id="k" type="hidden" min="0.5" max="2.5" step="0.1" value="2.2">
+    <!-- </label> -->
+    <!-- <label>Dachneigung: <span id="pv">25</span>° -->
+      <input id="p" type="hidden" min="15" max="50" step="1" value="25">
+    <!-- </label> -->
+    <details id="lighting">
+      <summary>Licht &amp; Kontrast</summary>
+      <label>Sonnenrichtung: <span id="sunAzimuthValue">60</span>°
+        <input id="sunAzimuth" type="range" min="0" max="360" step="5" value="60">
+      </label>
+      <label>Sonnenhöhe: <span id="sunElevationValue">70</span>°
+        <input id="sunElevation" type="range" min="10" max="85" step="1" value="70">
+      </label>
+      <label>Sonnenstärke: <span id="sunStrengthValue">0,85</span>
+        <input id="sunStrength" type="range" min="0" max="2" step="0.05" value="0.85">
+      </label>
+      <label>Umgebungslicht: <span id="ambientStrengthValue">0,60</span>
+        <input id="ambientStrength" type="range" min="0" max="1.5" step="0.05" value="0.6">
+      </label>
+      <label>Belichtung: <span id="exposureValue">0,90</span>
+        <input id="exposure" type="range" min="0.5" max="1.2" step="0.02" value="0.9">
+      </label>
+    </details>
+  </div>
+  <div id="tip" hidden></div>
+  <div id="hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben</div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="haus-konfiguration.js"></script>
+  <script src="haus-3d.js"></script>
+</body>
+</html>
