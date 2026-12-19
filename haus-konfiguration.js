@@ -53,9 +53,9 @@ window.HAUS_KONFIGURATION = (() => {
       length: 29.1,
       widthAtStreet: 21.1,
       widthAtRear: 20.5,
-      roadDepth: 3.5,
+      roadWidth: 3.5,
       slope: .07,
-      rotation: 180,
+      rotation: 0,
       houseRotation: 180,
       houseWidth: 8.5,
       houseLength: 10.07

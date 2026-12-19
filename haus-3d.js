@@ -1,15 +1,15 @@
 const config = window.HAUS_KONFIGURATION;
 const plot = config.plot;
-const houseStartX = plot.roadDepth + (plot.length - plot.roadDepth - plot.houseLength) / 2;
-const houseBaseY = plot.slope * (houseStartX + plot.houseLength) + .15;
-const houseCenterX = houseStartX + plot.houseLength / 2;
+const houseStartZ = plot.roadWidth + (plot.length - plot.roadWidth - plot.houseLength) / 2;
+const houseBaseY = plot.slope * (houseStartZ + plot.houseLength) + .15;
+const houseCenterZ = houseStartZ + plot.houseLength / 2;
 const plotCenterY = plot.slope * plot.length / 2;
 const siteGroup = new THREE.Group();
 siteGroup.rotation.y = THREE.MathUtils.degToRad(plot.rotation);
 siteGroup.position.set(
-  plot.length * (1 - Math.cos(siteGroup.rotation.y)) / 2,
+  -plot.length * Math.sin(siteGroup.rotation.y) / 2,
   0,
-  plot.length * Math.sin(siteGroup.rotation.y) / 2
+  plot.length * (1 - Math.cos(siteGroup.rotation.y)) / 2
 );
 const siteAxesGroup = new THREE.Group();
 siteAxesGroup.name = 'siteAxes';
@@ -19,8 +19,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(dark ? 0x1b2026 : 0xdfe9f2).convertSRGBToLinear();
 
 const cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 200);
-const sceneTarget = siteGroup.localToWorld(new THREE.Vector3(plot.length / 2, plotCenterY, 0));
-cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z + 24);
+const sceneTarget = siteGroup.localToWorld(new THREE.Vector3(0, plotCenterY, plot.length / 2));
+cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z - 24);
 const ren = new THREE.WebGLRenderer({ antialias: true });
 ren.shadowMap.enabled = true;
 ren.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -36,7 +36,7 @@ ctl.target.copy(sceneTarget);
 ctl.update();
 const planCam = new THREE.OrthographicCamera(-6, 6, 6, -6, .1, 100);
 planCam.up.set(0, 0, -1);
-const housePlanTarget = siteGroup.localToWorld(new THREE.Vector3(houseCenterX, houseBaseY, 0));
+const housePlanTarget = siteGroup.localToWorld(new THREE.Vector3(0, houseBaseY, houseCenterZ));
 planCam.position.set(housePlanTarget.x, housePlanTarget.y + 18, housePlanTarget.z);
 planCam.lookAt(housePlanTarget);
 const planCtl = new THREE.OrbitControls(planCam, ren.domElement);
@@ -48,7 +48,7 @@ planCtl.enabled = false;
 planCtl.update();
 function resizePlanCamera() {
   const aspect = innerWidth / innerHeight;
-  const height = Math.max(10.8, (plot.houseLength + 1) / aspect, plot.houseWidth + 1);
+  const height = Math.max(10.8, plot.houseLength + 1, (plot.houseWidth + 1) / aspect);
   const width = height * aspect;
   planCam.left = -width / 2;
   planCam.right = width / 2;
@@ -68,7 +68,7 @@ sun.shadow.camera.top = 16;
 sun.shadow.camera.bottom = -12;
 scene.add(sun);
 const sunTarget = new THREE.Object3D();
-sunTarget.position.copy(siteGroup.localToWorld(new THREE.Vector3(houseCenterX, houseBaseY + 1.2, 0)));
+sunTarget.position.copy(siteGroup.localToWorld(new THREE.Vector3(0, houseBaseY + 1.2, houseCenterZ)));
 scene.add(sunTarget);
 sun.target = sunTarget;
 
@@ -103,7 +103,7 @@ const ground = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ color: new THREE.Color(dark ? '#2c3a2c' : '#a9c79a').convertSRGBToLinear(), roughness: 1 })
 );
 ground.rotation.x = -Math.PI / 2;
-ground.position.set(plot.length / 2, -1.5, 0);
+ground.position.set(0, -1.5, plot.length / 2);
 ground.receiveShadow = true;
 scene.add(ground);
 
@@ -126,54 +126,54 @@ function addPlotQuad(points, meshMaterial) {
   mesh.receiveShadow = true;
   plotGroup.add(mesh);
 }
-function plotWidthAt(x) {
-  const progress = x / plot.length;
+function plotWidthAt(z) {
+  const progress = z / plot.length;
   return plot.widthAtStreet + (plot.widthAtRear - plot.widthAtStreet) * progress;
 }
-function plotSection(x, elevationOffset = 0) {
-  const halfWidth = plotWidthAt(x) / 2;
-  const y = plot.slope * x + elevationOffset;
-  return [[x, y, -halfWidth], [x, y, halfWidth]];
+function plotSection(z, elevationOffset = 0) {
+  const halfWidth = plotWidthAt(z) / 2;
+  const y = plot.slope * z + elevationOffset;
+  return [[-halfWidth, y, z], [halfWidth, y, z]];
 }
 const plotFront = plotSection(0);
 const plotRear = plotSection(plot.length);
-const plotStreetEnd = plotSection(plot.roadDepth, .025);
+const plotStreetEnd = plotSection(plot.roadWidth, .025);
 const plotBottomY = -1.5;
 addPlotQuad([
-  plotFront[0],
   plotFront[1],
-  plotRear[1],
-  plotRear[0]
+  plotFront[0],
+  plotRear[0],
+  plotRear[1]
 ], plotGrassMaterial);
 addPlotQuad([
-  plotFront[0],
   plotFront[1],
-  plotStreetEnd[1],
-  plotStreetEnd[0]
+  plotFront[0],
+  plotStreetEnd[0],
+  plotStreetEnd[1]
 ], roadMaterial);
 addPlotQuad([
   plotFront[0],
   plotRear[0],
-  [plot.length, plotBottomY, plotRear[0][2]],
-  [0, plotBottomY, plotFront[0][2]]
+  [plotRear[0][0], plotBottomY, plot.length],
+  [plotFront[0][0], plotBottomY, 0]
 ], plotSideMaterial);
 addPlotQuad([
   plotFront[1],
   plotRear[1],
-  [plot.length, plotBottomY, plotRear[1][2]],
-  [0, plotBottomY, plotFront[1][2]]
+  [plotRear[1][0], plotBottomY, plot.length],
+  [plotFront[1][0], plotBottomY, 0]
 ], plotSideMaterial);
 addPlotQuad([
   plotFront[0],
   plotFront[1],
-  [0, plotBottomY, plotFront[1][2]],
-  [0, plotBottomY, plotFront[0][2]]
+  [plotFront[1][0], plotBottomY, 0],
+  [plotFront[0][0], plotBottomY, 0]
 ], plotSideMaterial);
 addPlotQuad([
   plotRear[0],
   plotRear[1],
-  [plot.length, plotBottomY, plotRear[1][2]],
-  [plot.length, plotBottomY, plotRear[0][2]]
+  [plotRear[1][0], plotBottomY, plot.length],
+  [plotRear[0][0], plotBottomY, plot.length]
 ], plotSideMaterial);
 siteGroup.add(plotGroup);
 const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 });
@@ -229,13 +229,13 @@ const groundGroup = new THREE.Group();
 const upperGroup = new THREE.Group();
 const stairGroup = new THREE.Group();
 const houseRoot = new THREE.Group();
-const houseYaw = Math.PI / 2 + THREE.MathUtils.degToRad(plot.houseRotation);
+const houseYaw = THREE.MathUtils.degToRad(plot.houseRotation);
 const houseLocalCenter = new THREE.Vector3(plot.houseWidth / 2, 0, plot.houseLength / 2)
   .applyAxisAngle(new THREE.Vector3(0, 1, 0), houseYaw);
 houseRoot.position.set(
-  houseStartX + plot.houseLength / 2 - houseLocalCenter.x,
+  -houseLocalCenter.x,
   houseBaseY,
-  -houseLocalCenter.z
+  houseCenterZ - houseLocalCenter.z
 );
 houseRoot.rotation.y = houseYaw;
 const houseWorldYaw = siteGroup.rotation.y + houseRoot.rotation.y;
@@ -249,9 +249,9 @@ const foundationMaterial = new THREE.MeshStandardMaterial({
   roughness: .9,
   side: THREE.DoubleSide
 });
-const foundationBottomAtLocalZ0 = plot.slope * houseRoot.position.x - houseBaseY - .02;
+const foundationBottomAtLocalZ0 = plot.slope * houseRoot.position.z - houseBaseY - .02;
 const foundationBottomAtLocalZEnd = plot.slope * (
-  houseRoot.position.x + Math.sin(houseRoot.rotation.y) * plot.houseLength
+  houseRoot.position.z + Math.cos(houseRoot.rotation.y) * plot.houseLength
 ) - houseBaseY - .02;
 const foundationVertices = [
   [0, -.1, 0],
@@ -351,7 +351,7 @@ function makeLabel(text, factor, x, y, sub) {
   s.position.set((x - factor.ox) / factor.s, 1.4, (y - factor.oy) / factor.s); s.userData.label = true; return s;
 }
 
-const axisOrigin = new THREE.Vector3(0, .08, -plot.widthAtStreet / 2 - 1.2);
+const axisOrigin = new THREE.Vector3(-plot.widthAtStreet / 2 - 1.2, .08, 0);
 const coordinateAxes = new THREE.AxesHelper(2.5);
 coordinateAxes.position.copy(axisOrigin);
 siteAxesGroup.add(coordinateAxes);
@@ -366,7 +366,7 @@ siteAxesGroup.add(coordinateAxes);
 });
 
 const streetStart = new THREE.Vector3(0, .06, 0);
-const streetRise = new THREE.Vector3(plot.roadDepth, plot.slope * plot.roadDepth, 0);
+const streetRise = new THREE.Vector3(0, plot.slope * plot.roadWidth, plot.roadWidth);
 siteAxesGroup.add(new THREE.ArrowHelper(
   streetRise.clone().normalize(),
   streetStart,
@@ -377,23 +377,23 @@ siteAxesGroup.add(new THREE.ArrowHelper(
 ));
 const streetGradeLabel = textSprite('+7% bergauf', null, 512, 160, 1.8, '#765500');
 streetGradeLabel.position.set(
-  plot.roadDepth / 2,
-  plot.slope * plot.roadDepth / 2 + .75,
-  0
+  0,
+  plot.slope * plot.roadWidth / 2 + .75,
+  plot.roadWidth / 2
 );
 siteAxesGroup.add(streetGradeLabel);
 const streetStartLabel = textSprite('0,00 m', null, 512, 160, 1.25, '#765500');
-streetStartLabel.position.set(0, .28, 1.2);
+streetStartLabel.position.set(0, .28, .5);
 siteAxesGroup.add(streetStartLabel);
 const streetEndLabel = textSprite('+0,25 m', null, 512, 160, 1.25, '#765500');
-streetEndLabel.position.set(plot.roadDepth, plot.slope * plot.roadDepth + .28, 1.2);
+streetEndLabel.position.set(0, plot.slope * plot.roadWidth + .28, plot.roadWidth);
 siteAxesGroup.add(streetEndLabel);
 
-const gradeStart = new THREE.Vector3(0, .06, -plot.widthAtStreet / 2 - .45);
+const gradeStart = new THREE.Vector3(-plot.widthAtStreet / 2 - .45, .06, 0);
 const gradeEnd = new THREE.Vector3(
-  plot.length,
+  -plot.widthAtRear / 2 - .45,
   plot.slope * plot.length + .06,
-  -plot.widthAtRear / 2 - .45
+  plot.length
 );
 const gradeVector = gradeEnd.clone().sub(gradeStart);
 siteAxesGroup.add(new THREE.ArrowHelper(
@@ -404,10 +404,10 @@ siteAxesGroup.add(new THREE.ArrowHelper(
   .7,
   .32
 ));
-const gradeLabel = textSprite('X+ bergauf · 7% · +2,04 m', null, 512, 160, 2.2, '#a5362b');
+const gradeLabel = textSprite('Z+ bergauf · 7% · +2,04 m', null, 512, 160, 2.2, '#a5362b');
 gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
 gradeLabel.position.y += .5;
-gradeLabel.position.z -= 1.1;
+gradeLabel.position.x -= 1.1;
 siteAxesGroup.add(gradeLabel);
 
 const dimMaterial = new THREE.LineBasicMaterial({ color: 0xd9480f, depthTest: false });
@@ -1500,7 +1500,7 @@ function exitFirstPerson() {
   ren.shadowMap.enabled = true;
   state.mode = 'A';
   state.roof = true;
-  cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z + 24);
+  cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z - 24);
   ctl.target.copy(sceneTarget);
   ctl.enabled = true;
   ctl.update();
