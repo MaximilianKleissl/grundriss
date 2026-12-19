@@ -74,6 +74,29 @@ window.HAUS_KONFIGURATION = (() => {
       accessDoorWidth: garageAccessDoorWidth,
     },
     terrace: { width: 3.5, length: 6.5 },
+    neighbors: {
+      propertyWidth: 12,
+      houseWidth: 8.5,
+      houseLength: 10.07,
+      streetSetback: 3,
+      eavesHeight: 3,
+      heightIncrease: 3,
+      roofRise: 1.9,
+      rearBoundaryWallHeight: 2,
+      rearBoundaryWallThickness: 0.2,
+      houses: {
+        terraceSide: { wallColor: '#e5c747', roofColor: '#5e625e' },
+        drivewaySide: { wallColor: '#d98245', roofColor: '#685e58' },
+      },
+    },
+    garden: {
+      tree: { x: -6.8, z: 8.2 },
+      hedge: { x: -9.25, startZ: 2.5, spacing: 2.25, count: 6 },
+      frontBorder: { x: -8.8, z: 8, width: 1.6, length: 13.6, flowerCount: 9 },
+      terraceBed: { width: 1.1, length: 6.1, offset: 0.35, grassCount: 9, flowerCount: 5 },
+      bench: { x: -4.85, z: 8.2 },
+      pathLights: [3, 7, 11, 15, 24.5],
+    },
   };
 
   return {
@@ -81,6 +104,7 @@ window.HAUS_KONFIGURATION = (() => {
       ground: { ox: 28, oy: 112, s: groundScale, y: 0 },
       upper: { ox: 143, oy: 154, s: upperScale, y: 2.7 },
     },
+    solarSite: { latitude: 51, longitude: 10, timeOffsetHours: -3 },
     plot: {
       length: 29.1,
       widthAtStreet: 21.1,
@@ -90,7 +114,7 @@ window.HAUS_KONFIGURATION = (() => {
       walkwayWidth: 3.5,
       frontRoadLength: 6,
       slope: 0.07,
-      rotation: 0,
+      rotation: 45,
       houseRotation: 180,
       houseWidth: 8.5,
       houseLength: 10.07,

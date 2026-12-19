@@ -274,7 +274,7 @@ document.getElementById('p').oninput = event => {
   view();
 };
 
-['sunAzimuth', 'sunElevation', 'sunStrength', 'ambientStrength', 'exposure'].forEach(id => {
+['seasonDay', 'dayTime', 'sunStrength', 'ambientStrength', 'exposure'].forEach(id => {
   document.getElementById(id).addEventListener('input', updateLighting);
 });
 updateLighting();
