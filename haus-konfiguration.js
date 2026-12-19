@@ -30,6 +30,7 @@ window.HAUS_KONFIGURATION = (() => {
   const upperBathroomWidth = 2.11 * upperScale;
   const upperBathroomRight = 190 + upperBathroomWidth;
   const upperBathroomShift = upperBathroomRight - 445;
+  const upperBathroomDividerX = 343 + upperBathroomShift;
   const upperStairLeftX = upperBathroomRight + upperInnerWallThickness;
   const upperStairRightX = upperStairLeftX + 2.28 * upperScale;
   const upperRoomStartX = upperStairRightX + upperInnerWallThickness;
@@ -58,6 +59,7 @@ window.HAUS_KONFIGURATION = (() => {
       ],
       upper: [
         { x: 190, y: 200, width: upperBathroomWidth, depth: 253, color: tile },
+        { x: 190, y: 453, width: upperBathroomDividerX - 190, depth: 20, color: tile },
         { x: 190, y: 473, width: 375, depth: 262, color: tile },
         { x: 585, y: 453, width: upperStairRightX - 585, depth: 522, color: tile },
         { x: upperRoomStartX, y: 200, width: 1173 - upperRoomStartX, depth: 482, color: wood },
@@ -229,7 +231,6 @@ window.HAUS_KONFIGURATION = (() => {
         { x: 28, y: 348, width: 47, depth: 109, sill: .9, height: 1.38 },
         { x: 193, y: 1375, width: 230, depth: 47, sill: 0, height: 2.2 }, // Hohe Festverglasung, keine Tür
         { x: 715, y: 1375, width: 230, depth: 47, sill: .9, height: 1.38 },
-        { x: groundStairDividerX, y: 597, width: groundInnerWallThickness, depth: 115, sill: 0, height: 2.05 }, // Hohes Fenster in der Treppentrennwand
         { x: 1088, y: 592, width: 47, depth: 113, sill: 0, height: 2.2 },
         { x: 1088, y: 1003, width: 47, depth: 252, sill: 0, height: 2.2 }
       ],
@@ -262,7 +263,7 @@ window.HAUS_KONFIGURATION = (() => {
       ],
       upperInner: [
         { x: upperBathroomRight, y: 200, width: upperInnerWallThickness, depth: 255, openings: [] },
-        { x: 343 + upperBathroomShift, y: 453, width: 272, depth: upperInnerWallThickness, openings: [] },
+        { x: upperBathroomDividerX, y: 453, width: 272, depth: upperInnerWallThickness, openings: [] },
         { x: 565, y: 473, width: upperInnerWallThickness, depth: 909, openings: [opening(595, 115), opening(843, 114)] },
         { x: 190, y: 735, width: 375, depth: upperInnerWallThickness, openings: [] },
         { x: upperStairRightX, y: 200, width: upperInnerWallThickness, depth: 775, openings: [opening(555, 113), opening(upperDressingDoorStart, upperDressingDoorWidth)] },
@@ -274,6 +275,7 @@ window.HAUS_KONFIGURATION = (() => {
       ground: [
         { axis: 'vertical', fixed: 28 + groundOuterWallThickness, start: 595, width: 115, hinge: 'start', swing: 1 },
         { axis: 'horizontal', fixed: 485, start: 95, width: 115, hinge: 'start', swing: -1 },
+        { axis: 'vertical', fixed: groundStairDividerX + groundInnerWallThickness / 2, start: 597, width: 115, hinge: 'start', swing: 1 },
         { axis: 'horizontal', fixed: 485, start: hwrPassageStart, width: hwrPassageWidth, hinge: 'end', swing: -1 }
       ],
       upper: [
