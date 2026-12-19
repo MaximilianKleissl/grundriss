@@ -1,6 +1,6 @@
 const config = window.HAUS_KONFIGURATION;
 const plot = config.plot;
-const houseStartZ = plot.roadWidth + (plot.length - plot.roadWidth - plot.houseLength) / 2;
+const houseStartZ = plot.length - plot.rearSetback - plot.houseLength;
 const houseBaseY = plot.slope * (houseStartZ + plot.houseLength) + .15;
 const houseCenterZ = houseStartZ + plot.houseLength / 2;
 const plotCenterY = plot.slope * plot.length / 2;
@@ -111,7 +111,8 @@ const material = (color, roughness = .78, metalness = 0) => new THREE.MeshStanda
 const plotGroup = new THREE.Group();
 plotGroup.name = 'plot';
 const plotGrassMaterial = material('#899f6e', .95);
-const roadMaterial = material('#44484a', .98);
+const walkwayMaterial = material('#565246', .92);
+const roadMaterial = material('#36393a', .95);
 const plotSideMaterial = new THREE.MeshStandardMaterial({
   color: new THREE.Color('#8a7257').convertSRGBToLinear(),
   roughness: .95,
@@ -130,14 +131,13 @@ function plotWidthAt(z) {
   const progress = z / plot.length;
   return plot.widthAtStreet + (plot.widthAtRear - plot.widthAtStreet) * progress;
 }
-function plotSection(z, elevationOffset = 0) {
+function plotSection(z) {
   const halfWidth = plotWidthAt(z) / 2;
-  const y = plot.slope * z + elevationOffset;
+  const y = plot.slope * z;
   return [[-halfWidth, y, z], [halfWidth, y, z]];
 }
 const plotFront = plotSection(0);
 const plotRear = plotSection(plot.length);
-const plotStreetEnd = plotSection(plot.roadWidth, .025);
 const plotBottomY = -1.5;
 addPlotQuad([
   plotFront[1],
@@ -145,12 +145,6 @@ addPlotQuad([
   plotRear[0],
   plotRear[1]
 ], plotGrassMaterial);
-addPlotQuad([
-  plotFront[1],
-  plotFront[0],
-  plotStreetEnd[0],
-  plotStreetEnd[1]
-], roadMaterial);
 addPlotQuad([
   plotFront[0],
   plotRear[0],
@@ -175,6 +169,13 @@ addPlotQuad([
   [plotRear[1][0], plotBottomY, plot.length],
   [plotRear[0][0], plotBottomY, plot.length]
 ], plotSideMaterial);
+const frontRoadEndZ = -plot.frontRoadLength;
+addPlotQuad([
+  [-plot.widthAtStreet / 2, .02, 0],
+  [plot.widthAtStreet / 2, .02, 0],
+  [plot.widthAtStreet / 2, plot.slope * frontRoadEndZ + .02, frontRoadEndZ],
+  [-plot.widthAtStreet / 2, plot.slope * frontRoadEndZ + .02, frontRoadEndZ]
+], roadMaterial);
 siteGroup.add(plotGroup);
 const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 });
 const tint = (c, a) => '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), a).getHexString();
@@ -233,7 +234,7 @@ const houseYaw = THREE.MathUtils.degToRad(plot.houseRotation);
 const houseLocalCenter = new THREE.Vector3(plot.houseWidth / 2, 0, plot.houseLength / 2)
   .applyAxisAngle(new THREE.Vector3(0, 1, 0), houseYaw);
 houseRoot.position.set(
-  -houseLocalCenter.x,
+  plotWidthAt(houseStartZ + plot.houseLength) / 2 - plot.sideSetback,
   houseBaseY,
   houseCenterZ - houseLocalCenter.z
 );
@@ -242,6 +243,12 @@ const houseWorldYaw = siteGroup.rotation.y + houseRoot.rotation.y;
 upperGroup.position.y = F.upper.y;
 houseRoot.add(groundGroup, upperGroup, stairGroup);
 siteGroup.add(houseRoot);
+addPlotQuad([
+  [plot.widthAtStreet / 2, .02, 0],
+  [plot.widthAtStreet / 2 - plot.walkwayWidth, .02, 0],
+  [plot.widthAtRear / 2 - plot.walkwayWidth, plot.slope * plot.length + .02, plot.length],
+  [plot.widthAtRear / 2, plot.slope * plot.length + .02, plot.length]
+], walkwayMaterial);
 scene.add(siteGroup);
 
 const foundationMaterial = new THREE.MeshStandardMaterial({
@@ -364,30 +371,6 @@ siteAxesGroup.add(coordinateAxes);
   label.position.copy(axisOrigin).add(offset);
   siteAxesGroup.add(label);
 });
-
-const streetStart = new THREE.Vector3(0, .06, 0);
-const streetRise = new THREE.Vector3(0, plot.slope * plot.roadWidth, plot.roadWidth);
-siteAxesGroup.add(new THREE.ArrowHelper(
-  streetRise.clone().normalize(),
-  streetStart,
-  streetRise.length(),
-  0xffc857,
-  .42,
-  .22
-));
-const streetGradeLabel = textSprite('+7% bergauf', null, 512, 160, 1.8, '#765500');
-streetGradeLabel.position.set(
-  0,
-  plot.slope * plot.roadWidth / 2 + .75,
-  plot.roadWidth / 2
-);
-siteAxesGroup.add(streetGradeLabel);
-const streetStartLabel = textSprite('0,00 m', null, 512, 160, 1.25, '#765500');
-streetStartLabel.position.set(0, .28, .5);
-siteAxesGroup.add(streetStartLabel);
-const streetEndLabel = textSprite('+0,25 m', null, 512, 160, 1.25, '#765500');
-streetEndLabel.position.set(0, plot.slope * plot.roadWidth + .28, plot.roadWidth);
-siteAxesGroup.add(streetEndLabel);
 
 const gradeStart = new THREE.Vector3(-plot.widthAtStreet / 2 - .45, .06, 0);
 const gradeEnd = new THREE.Vector3(
