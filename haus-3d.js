@@ -228,6 +228,9 @@ const windowPlanMaterial = new THREE.MeshBasicMaterial({
   depthTest: false,
   depthWrite: false
 });
+const wardrobeLedMaterial = new THREE.MeshBasicMaterial({
+  color: new THREE.Color('#ffe0a6').convertSRGBToLinear()
+});
 const outlines = { ground: [28, 112, 1135, 1422], upper: [143, 154, 1219, 1428] };
 const fmt = v => v.toFixed(2).replace('.', ',');
 function dimLine(group, factor, x0, y0, x1, y1, z) {
@@ -538,6 +541,52 @@ function renderFurniture(parentGroup, factor, rows) {
         put(moduleX + moduleWidth / 2 - 5, y + depth - 4, 10, 3, .56, .59, '#8b877f');
         moduleX += moduleWidth;
       });
+      return;
+    }
+
+    if (type === 'hallNiche') {
+      const benchDepth = Math.min(.46 * factor.s, depth);
+      const benchY = y + depth - benchDepth;
+      const benchHeight = .42;
+      put(x + 2, benchY, width - 4, benchDepth, 0, benchHeight, '#c8c1b6');
+
+      const drawerGap = 4;
+      const drawerWidth = (width - drawerGap * 4) / 3;
+      for (let drawer = 0; drawer < 3; drawer++) {
+        const drawerX = x + drawerGap + drawer * (drawerWidth + drawerGap);
+        put(drawerX, benchY - 2, drawerWidth, 4, .06, .37, '#d7d0c6');
+      }
+      rawPut(x + 5, benchY + 4, width - 10, benchDepth - 8, benchHeight, .52, '#d8c4a8');
+
+      const panelY = y + depth - 7;
+      put(x, panelY, width, 7, .52, 2.05, '#71513a');
+      const slatCount = 22;
+      const slatWidth = 4;
+      const slatStep = (width - slatWidth) / (slatCount - 1);
+      for (let slat = 0; slat < slatCount; slat++) {
+        rawPut(
+          x + slat * slatStep,
+          panelY - 3,
+          slatWidth,
+          4,
+          .52,
+          2.05,
+          slat % 2 ? '#a77a4f' : '#b18459'
+        );
+      }
+
+      const hookCount = 5;
+      for (let hook = 0; hook < hookCount; hook++) {
+        const hookX = x + (hook + 1) * width / (hookCount + 1);
+        put(hookX - 3, panelY - 2, 6, 3, 1.64, 1.73, '#252525');
+        put(hookX - 1, panelY - 13, 2, 12, 1.65, 1.69, '#252525');
+        put(hookX - 1, panelY - 13, 2, 3, 1.68, 1.77, '#252525');
+      }
+
+      const shelfDepth = .24 * factor.s;
+      const shelfY = y + depth - shelfDepth;
+      put(x, shelfY, width, shelfDepth, 2.05, 2.15, '#ad7b4d');
+      box(group, factor, x + 8, shelfY - 2, x + width - 8, shelfY, 2.02, 2.04, wardrobeLedMaterial);
       return;
     }
 

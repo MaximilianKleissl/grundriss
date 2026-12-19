@@ -14,6 +14,14 @@ window.HAUS_KONFIGURATION = (() => {
   const groundStairDividerX = groundStairLeftX + groundStairRunWidth;
   const groundStairRightX = groundStairDividerX + groundInnerWallThickness;
   const groundStairEndX = groundStairRightX + groundStairRunWidth;
+  const hallwayWardrobeX = 75;
+  const hallwayWardrobeLeftWidth = .9 * groundScale;
+  const hallwayWardrobeNicheWidth = 1.53 * groundScale;
+  const hallwayWardrobeRightWidth = .9 * groundScale;
+  const hallwayWardrobeDepth = .6 * groundScale;
+  const hallwayWardrobeY = 820 - hallwayWardrobeDepth;
+  const hallwayWardrobeNicheX = hallwayWardrobeX + hallwayWardrobeLeftWidth;
+  const hallwayWardrobeRightX = hallwayWardrobeNicheX + hallwayWardrobeNicheWidth;
   const kitchenUnit60 = .6 * groundScale;
   const kitchenUnit90 = .9 * groundScale;
   const hwrPassageStart = groundStairRightX + 5.5 * kitchenUnit60 + 5;
@@ -89,8 +97,10 @@ window.HAUS_KONFIGURATION = (() => {
       { x: 193, y: 1353, width: 230, depth: 22, height: 2.35, color: '#e7dfd1', type: 'curtain' },
       { x: 715, y: 1353, width: 230, depth: 22, height: 2.35, color: '#e7dfd1', type: 'curtain' },
 
-    // Breiter, raumhoher Garderobenschrank im Flur an der Wohnzimmerwand.
-      { x: 75, y: 762, width: 420, depth: 58, height: 2.5, color: '#aaa398', type: 'tallCabinet', rotation: 180, name: 'Garderobe' },
+    // Garderobe im Flur: 90-cm-Schrank, Sitznische und 90-cm-Schrank.
+      { x: hallwayWardrobeX, y: hallwayWardrobeY, width: hallwayWardrobeLeftWidth, depth: hallwayWardrobeDepth, height: 2.5, color: '#c8c1b6', type: 'tallCabinet', rotation: 180, name: 'Garderobe links' },
+      { x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeNicheWidth, depth: hallwayWardrobeDepth, height: 2.5, color: '#c8c1b6', type: 'hallNiche', name: 'Garderobe mit Sitznische' },
+      { x: hallwayWardrobeRightX, y: hallwayWardrobeY, width: hallwayWardrobeRightWidth, depth: hallwayWardrobeDepth, height: 2.5, color: '#c8c1b6', type: 'tallCabinet', rotation: 180, name: 'Garderobe rechts' },
 
     // Kücheninsel
       { x: kitchenIslandStartX, y: 708, width: kitchenIslandWidth, depth: 130, height: .9, color: '#e8e3da', type: 'island', moduleWidths: kitchenIslandModules, name: 'Kücheninsel (90+90+60+60 cm)' },
