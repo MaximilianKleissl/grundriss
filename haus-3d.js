@@ -223,6 +223,11 @@ const doorSymbolMaterial = new THREE.MeshBasicMaterial({
   depthTest: false,
   depthWrite: false
 });
+const windowPlanMaterial = new THREE.MeshBasicMaterial({
+  color: 0x121517,
+  depthTest: false,
+  depthWrite: false
+});
 const outlines = { ground: [28, 112, 1135, 1422], upper: [143, 154, 1219, 1428] };
 const fmt = v => v.toFixed(2).replace('.', ',');
 function dimLine(group, factor, x0, y0, x1, y1, z) {
@@ -724,6 +729,68 @@ function renderWindows(group, factor, windows) {
   });
 }
 
+function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
+  const marks = new THREE.Group();
+  marks.name = 'windowPlanMarks';
+  marks.visible = false;
+  const planMidX = (planOutline[0] + planOutline[2]) / 2;
+  const planMidY = (planOutline[1] + planOutline[3]) / 2;
+  const labelScale = 1.1;
+  const labelWidth = labelScale * factor.s;
+  const labelHeight = labelScale * 160 / 512 * factor.s;
+
+  const addStroke = (x, y, length, horizontal) => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(horizontal ? length / factor.s : .025, .012, horizontal ? .025 : length / factor.s),
+      windowPlanMaterial
+    );
+    mesh.position.set((x - factor.ox) / factor.s, elevation, (y - factor.oy) / factor.s);
+    mesh.renderOrder = 10;
+    marks.add(mesh);
+  };
+
+  windows.forEach(window => {
+    const horizontal = window.width >= window.depth;
+    const centerX = window.x + window.width / 2;
+    const centerY = window.y + window.depth / 2;
+    const span = horizontal ? window.width : window.depth;
+    if (horizontal) {
+      addStroke(centerX, window.y + 15, span, true);
+      addStroke(centerX, window.y + window.depth - 15, span, true);
+    } else {
+      addStroke(window.x + 15, centerY, span, false);
+      addStroke(window.x + window.width - 15, centerY, span, false);
+    }
+
+    const heightText = Number.isFinite(window.height) ? `${fmt(window.height)} m` : '?';
+    const label = textSprite(
+      `B ${fmt(span / factor.s)} m`,
+      `H ${heightText}`,
+      512,
+      160,
+      labelScale,
+      '#b3360b'
+    );
+    const outside = horizontal
+      ? (centerY < planMidY ? -1 : 1)
+      : (centerX < planMidX ? -1 : 1);
+    const labelX = horizontal
+      ? centerX
+      : centerX + outside * (window.width / 2 + labelWidth / 2 + 14);
+    const labelY = horizontal
+      ? centerY + outside * (window.depth / 2 + labelHeight / 2 + 14)
+      : centerY;
+    label.position.set(
+      (labelX - factor.ox) / factor.s,
+      elevation,
+      (labelY - factor.oy) / factor.s
+    );
+    label.userData.dim = true;
+    marks.add(label);
+  });
+  group.add(marks);
+}
+
 function renderDoorSymbols(group, factor, doors, elevation) {
   const symbols = new THREE.Group();
   symbols.name = 'doorSymbols';
@@ -934,6 +1001,7 @@ renderFurniture(groundGroup, F.ground, config.furniture.ground);
 config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, F.ground, item.x, item.y, item.sub)));
 config.walls.ground.forEach(spec => renderWall(groundGroup, F.ground, spec));
 renderWindows(groundGroup, F.ground, config.windows.ground);
+renderWindowPlanMarks(groundGroup, F.ground, config.windows.ground, outlines.ground, .12);
 renderDimensions(groundGroup, F.ground, config.labels.ground, outlines.ground);
 renderDoorSymbols(groundGroup, F.ground, config.doors.ground, .12);
 groundDoorActuators = renderDoors(groundGroup, F.ground, config.doors.ground);
@@ -948,6 +1016,7 @@ function buildUpper() {
   config.walls.upperOuter.forEach(spec => renderWall(upperGroup, F.upper, spec));
   config.walls.upperInner.forEach(spec => renderWall(upperGroup, F.upper, spec));
   renderWindows(upperGroup, F.upper, config.windows.upper);
+  renderWindowPlanMarks(upperGroup, F.upper, config.windows.upper, outlines.upper, .22);
   renderDimensions(upperGroup, F.upper, config.labels.upper, outlines.upper);
   renderDoorSymbols(upperGroup, F.upper, config.doors.upper, .22);
   upperDoorActuators = renderDoors(upperGroup, F.upper, config.doors.upper);
@@ -1021,6 +1090,8 @@ function view() {
   [groundGroup, upperGroup].forEach(group => {
     const doorSymbols = group.getObjectByName('doorSymbols');
     if (doorSymbols) doorSymbols.visible = state.plan;
+    const windowPlanMarks = group.getObjectByName('windowPlanMarks');
+    if (windowPlanMarks) windowPlanMarks.visible = state.plan;
     const doorLeaves = group.getObjectByName('doorLeaves');
     if (doorLeaves) doorLeaves.visible = !state.plan;
   });

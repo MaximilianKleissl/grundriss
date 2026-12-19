@@ -87,7 +87,7 @@ window.HAUS_KONFIGURATION = (() => {
       { x: 715, y: 1353, width: 230, depth: 22, height: 2.35, color: '#e7dfd1', type: 'curtain' },
 
     // Breiter, raumhoher Garderobenschrank im Flur an der Wohnzimmerwand.
-      { x: 75, y: 742, width: 420, depth: 78, height: 2.5, color: '#aaa398', type: 'tallCabinet', rotation: 180, name: 'Garderobe' },
+      { x: 75, y: 762, width: 420, depth: 58, height: 2.5, color: '#aaa398', type: 'tallCabinet', rotation: 180, name: 'Garderobe' },
 
     // Kücheninsel
       { x: kitchenIslandStartX, y: 708, width: kitchenIslandWidth, depth: 130, height: .9, color: '#e8e3da', type: 'island', moduleWidths: kitchenIslandModules, name: 'Kücheninsel (90+90+60+60 cm)' },
@@ -229,6 +229,7 @@ window.HAUS_KONFIGURATION = (() => {
         { x: 28, y: 348, width: 47, depth: 109, sill: .9, height: 1.38 },
         { x: 193, y: 1375, width: 230, depth: 47, sill: 0, height: 2.2 }, // Hohe Festverglasung, keine Tür
         { x: 715, y: 1375, width: 230, depth: 47, sill: .9, height: 1.38 },
+        { x: groundStairDividerX, y: 597, width: groundInnerWallThickness, depth: 115, sill: 0, height: 2.05 }, // Hohes Fenster in der Treppentrennwand
         { x: 1088, y: 592, width: 47, depth: 113, sill: 0, height: 2.2 },
         { x: 1088, y: 1003, width: 47, depth: 252, sill: 0, height: 2.2 }
       ],
@@ -249,7 +250,7 @@ window.HAUS_KONFIGURATION = (() => {
         { x: 1088, y: 158, width: groundOuterWallThickness, depth: 1217, openings: [opening(592, 113, 0, 2.2), opening(1003, 252, 0, 2.2)], outer: true },
         { x: groundBathroomRight, y: 158, width: groundInnerWallThickness, depth: 345, openings: [] },
         { x: 75, y: 485, width: groundStairLeftX - 75, depth: groundInnerWallThickness, openings: [opening(95, 115)] },
-        { x: groundStairDividerX, y: 290, width: groundInnerWallThickness, depth: 548, openings: [opening(597, 115)] },
+        { x: groundStairDividerX, y: 290, width: groundInnerWallThickness, depth: 548, openings: [opening(597, 115, 0, 2.05)] },
         { x: groundStairRightX, y: 485, width: 1088 - groundStairRightX, depth: groundInnerWallThickness, openings: [opening(hwrPassageStart, hwrPassageWidth)] },
         { x: 75, y: 820, width: groundStairRightX - 75, depth: groundInnerWallThickness, openings: [] }
       ],
@@ -273,7 +274,6 @@ window.HAUS_KONFIGURATION = (() => {
       ground: [
         { axis: 'vertical', fixed: 28 + groundOuterWallThickness, start: 595, width: 115, hinge: 'start', swing: 1 },
         { axis: 'horizontal', fixed: 485, start: 95, width: 115, hinge: 'start', swing: -1 },
-        { axis: 'vertical', fixed: groundStairDividerX + groundInnerWallThickness / 2, start: 597, width: 115, hinge: 'start', swing: 1 },
         { axis: 'horizontal', fixed: 485, start: hwrPassageStart, width: hwrPassageWidth, hinge: 'end', swing: -1 }
       ],
       upper: [
