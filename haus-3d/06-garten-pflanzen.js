@@ -93,3 +93,89 @@ function addOrnamentalGrass(x, z, baseHeight = .2, scale = 1) {
     grass.add(leaf);
   }
 }
+
+const fenceConfig = config.siteFeatures.fence;
+const fenceGroup = new THREE.Group();
+fenceGroup.name = 'rearFence';
+gardenGroup.add(fenceGroup);
+const fenceBaseY = plot.slope * plot.length + .02;
+const fenceMinX = -plotWidthAt(plot.length) / 2;
+const fenceMaxX = plotWidthAt(plot.length) / 2 - plot.walkwayWidth;
+const fenceSpan = fenceMaxX - fenceMinX;
+const fenceCenterX = (fenceMinX + fenceMaxX) / 2;
+const fenceZ = plot.length - .08;
+const fencePostSize = .12;
+const fenceWoodMaterial = material(fenceConfig.color, .88);
+const fencePostMaterial = material('#6f5a44', .9);
+const fencePostCount = Math.ceil(fenceSpan / fenceConfig.postSpacing);
+const fencePostStep = (fenceSpan - fencePostSize) / fencePostCount;
+for (let index = 0; index <= fencePostCount; index++) {
+  const x = fenceMinX + fencePostSize / 2 + index * fencePostStep;
+  addSiteBox(
+    fenceGroup,
+    fencePostSize,
+    fenceConfig.height + .06,
+    fencePostSize,
+    fencePostMaterial,
+    x,
+    fenceBaseY + (fenceConfig.height + .06) / 2,
+    fenceZ
+  );
+}
+const fenceBoardCount = 9;
+const fenceBoardGap = .03;
+const fenceBoardHeight =
+  (fenceConfig.height - fenceBoardGap * (fenceBoardCount - 1)) / fenceBoardCount;
+for (let index = 0; index < fenceBoardCount; index++) {
+  addSiteBox(
+    fenceGroup,
+    fenceSpan - fencePostSize,
+    fenceBoardHeight,
+    .035,
+    fenceWoodMaterial,
+    fenceCenterX,
+    fenceBaseY + index * (fenceBoardHeight + fenceBoardGap) + fenceBoardHeight / 2,
+    fenceZ + .04
+  );
+}
+
+const rearHedgeConfig = gardenConfig.rearHedge;
+const rearHedgeGroup = new THREE.Group();
+rearHedgeGroup.name = 'rearHedge';
+gardenGroup.add(rearHedgeGroup);
+const rearHedgeZ = plot.length + rearHedgeConfig.zOffset;
+const rearHedgeBaseY = plot.slope * rearHedgeZ + .02;
+const rearHedgeCenterX = rearHedgeConfig.startX + rearHedgeConfig.width / 2;
+const rearHedgeCoreMaterial = material('#4d6b3f', .96);
+const rearHedgeMaterials = [
+  material('#4d6b3f', .96),
+  material('#58784a', .96),
+  material('#42603a', .96),
+];
+addSiteBox(
+  rearHedgeGroup,
+  rearHedgeConfig.width,
+  rearHedgeConfig.height * .8,
+  rearHedgeConfig.depth * .88,
+  rearHedgeCoreMaterial,
+  rearHedgeCenterX,
+  rearHedgeBaseY + rearHedgeConfig.height * .4,
+  rearHedgeZ
+);
+const rearHedgeModuleCount = Math.ceil(rearHedgeConfig.width / .65);
+const rearHedgeModuleWidth = rearHedgeConfig.width / rearHedgeModuleCount;
+for (let index = 0; index < rearHedgeModuleCount; index++) {
+  const x = rearHedgeConfig.startX + (index + .5) * rearHedgeModuleWidth;
+  addGardenSphere(
+    rearHedgeGroup,
+    x,
+    rearHedgeBaseY + rearHedgeConfig.height / 2,
+    rearHedgeZ,
+    [
+      rearHedgeModuleWidth * .72,
+      rearHedgeConfig.height / 2,
+      rearHedgeConfig.depth * .58,
+    ],
+    rearHedgeMaterials[index % rearHedgeMaterials.length]
+  );
+}

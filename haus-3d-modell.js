@@ -117,6 +117,11 @@ const windowPlanMaterial = new THREE.MeshBasicMaterial({
   depthTest: false,
   depthWrite: false
 });
+const fixedWindowPlanMaterial = new THREE.MeshBasicMaterial({
+  color: 0x1f5f8b,
+  depthTest: false,
+  depthWrite: false
+});
 const wardrobeLedMaterial = new THREE.MeshBasicMaterial({
   color: new THREE.Color('#ffe0a6').convertSRGBToLinear()
 });
@@ -283,9 +288,9 @@ function renderFurniture(parentGroup, factor, rows) {
     const base = row.baseHeight || 0;
     const rotation = [90, 180, 270].includes(row.rotation) ? row.rotation : 0;
     const put = (...args) => { const mesh = rawPut(...args); if (mesh) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), edgeMaterial)); return mesh; };
-    const rawPut = (px, py, w, d, bottom, top, shade = color) => {
+    const rawPut = (px, py, w, d, bottom, top, shade = color, meshMaterial) => {
       if (!rotation) {
-        return box(group, factor, px, py, px + w, py + d, bottom, top, furnitureMaterial(shade));
+        return box(group, factor, px, py, px + w, py + d, bottom, top, meshMaterial || furnitureMaterial(shade));
       }
 
       const centerX = x + width / 2;
@@ -293,7 +298,7 @@ function renderFurniture(parentGroup, factor, rows) {
       const offsetX = px + w / 2 - centerX;
       const offsetY = py + d / 2 - centerY;
       const [rx, ry, rw, rd] = rotation === 90 ? [-offsetY, offsetX, d, w] : rotation === 270 ? [offsetY, -offsetX, d, w] : [-offsetX, -offsetY, w, d];
-      return box(group, factor, centerX + rx - rw / 2, centerY + ry - rd / 2, centerX + rx + rw / 2, centerY + ry + rd / 2, bottom, top, furnitureMaterial(shade));
+      return box(group, factor, centerX + rx - rw / 2, centerY + ry - rd / 2, centerX + rx + rw / 2, centerY + ry + rd / 2, bottom, top, meshMaterial || furnitureMaterial(shade));
     };
 
     if (type === 'tvFeatureWall') {
@@ -683,10 +688,73 @@ function renderFurniture(parentGroup, factor, rows) {
       put(x + 3, y + 3, width - 6, depth - 6, .08, .24, '#8b7661');
       put(x, y, width, depth, .24, height - .06, '#f4f1eb');
       const headDepth = Math.min(28, depth * .18);
-      put(x - 2, y - 2, width + 4, headDepth, height - .12, height + .12, '#a99a88');
+      if (!row.oakHeadboard) {
+        put(x - 2, y - 2, width + 4, headDepth, height - .12, height + .12, '#a99a88');
+      }
       put(x + width * .08, y + headDepth, width * .38, depth * .16, height - .05, height + .03, '#fffdf8');
       put(x + width * .54, y + headDepth, width * .38, depth * .16, height - .05, height + .03, '#fffdf8');
       put(x + 6, y + depth * .42, width - 12, depth * .48, height - .04, height + .015, color);
+
+      if (row.oakHeadboard) {
+        const wing = 54;
+        const totalWidth = width + wing * 2;
+        const panelX = x - wing;
+        const backY = y - 12;
+        const panelDepth = 7;
+        const slatDepth = 5;
+        const slatFrontY = backY + panelDepth + slatDepth;
+        const panelTop = 1.34;
+
+        put(panelX, backY, totalWidth, panelDepth, .12, panelTop - .02, '#7d5d40');
+        const slatCount = 31;
+        const slatWidth = 7;
+        const slatStep = (totalWidth - slatWidth) / (slatCount - 1);
+        for (let slat = 0; slat < slatCount; slat++) {
+          rawPut(panelX + slat * slatStep, backY + panelDepth, slatWidth, slatDepth, .18, 1.30, slat % 2 ? '#b38a5e' : '#a87f55');
+        }
+        put(panelX - 2, backY, totalWidth + 4, panelDepth + slatDepth + 5, 1.30, panelTop, '#99724c');
+        rawPut(panelX + 8, slatFrontY + 3, totalWidth - 16, 2, 1.275, 1.295, null, wardrobeLedMaterial);
+
+        const localPoint = (px, py) => {
+          const centerX = x + width / 2;
+          const centerY = y + depth / 2;
+          if (rotation === 90) return [centerX - (py - centerY), centerY + (px - centerX)];
+          if (rotation === 270) return [centerX + (py - centerY), centerY - (px - centerX)];
+          if (rotation === 180) return [2 * centerX - px, 2 * centerY - py];
+          return [px, py];
+        };
+
+        [x - wing, x + width].forEach(nx => {
+          const nsDepth = 55;
+          const nsFrontY = backY + nsDepth;
+          const nsTop = .53;
+          const center = nx + wing / 2;
+
+          put(nx, backY, wing, nsDepth, .17, nsTop - .025, '#9c754f');
+          rawPut(nx - 2, backY, wing + 4, nsDepth + 4, nsTop - .025, nsTop, '#b28a60');
+          rawPut(nx + 3, nsFrontY, wing - 6, 2.5, .215, .345, '#b28a60');
+          rawPut(nx + 3, nsFrontY, wing - 6, 2.5, .365, .505, '#b28a60');
+          rawPut(nx + 11, nsFrontY + 2, wing - 22, 1.2, .326, .337, '#5f452d');
+          rawPut(nx + 11, nsFrontY + 2, wing - 22, 1.2, .476, .487, '#5f452d');
+          rawPut(nx + 6, nsFrontY - 10, wing - 12, 2.5, .155, .175, null, wardrobeLedMaterial);
+
+          rawPut(center - 10, slatFrontY, 20, 2.5, .84, .93, '#2c2a27');
+          rawPut(center - 7, slatFrontY + 2.3, 5, 1.2, .858, .912, '#0f0f0e');
+          rawPut(center + 2, slatFrontY + 2.3, 5, 1.2, .858, .912, '#0f0f0e');
+
+          rawPut(center - 16, slatFrontY, 32, 5, 1.13, 1.17, '#3b352d');
+          rawPut(center - 14, slatFrontY + 1, 28, 3, 1.11, 1.128, null, wardrobeLedMaterial);
+
+          const [lightX, lightY] = localPoint(center, slatFrontY + 6);
+          const light = new THREE.PointLight(0xffd6a0, .35, 1.8, 2);
+          light.position.set((lightX - factor.ox) / factor.s, 1.04, (lightY - factor.oy) / factor.s);
+          group.add(light);
+        });
+
+        put(x + 4, y + depth * .76, width - 8, depth * .15, height - .025, height + .04, '#b39b78');
+        put(x + width * .16, y + headDepth + depth * .09, width * .27, depth * .09, height - .015, height + .07, '#c6ab82');
+        put(x + width * .57, y + headDepth + depth * .09, width * .27, depth * .09, height - .015, height + .07, '#aab2a1');
+      }
       return;
     }
 
@@ -785,41 +853,93 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
   marks.visible = false;
   const planMidX = (planOutline[0] + planOutline[2]) / 2;
   const planMidY = (planOutline[1] + planOutline[3]) / 2;
-  const labelScale = 1.1;
+  const labelScale = 2.5;
+  const labelCanvasWidth = 896;
+  const labelCanvasHeight = 384;
   const labelWidth = labelScale * factor.s;
-  const labelHeight = labelScale * 160 / 512 * factor.s;
+  const labelHeight = labelScale * labelCanvasHeight / labelCanvasWidth * factor.s;
 
-  const addStroke = (x, y, length, horizontal) => {
+  const addStroke = (x, y, length, horizontal, meshMaterial) => {
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(horizontal ? length / factor.s : .025, .012, horizontal ? .025 : length / factor.s),
-      windowPlanMaterial
+      meshMaterial
     );
     mesh.position.set((x - factor.ox) / factor.s, elevation, (y - factor.oy) / factor.s);
     mesh.renderOrder = 10;
     marks.add(mesh);
   };
 
+  const createLabel = (width, height, sill, fixed) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = labelCanvasWidth;
+    canvas.height = labelCanvasHeight;
+    const c = canvas.getContext('2d');
+    c.lineJoin = 'round';
+    c.lineWidth = 9;
+    c.strokeStyle = 'rgba(255,255,255,.94)';
+    const format = value => Number.isFinite(value) ? fmt(value) : '?';
+    const centerX = labelCanvasWidth / 2;
+
+    c.textAlign = 'center';
+    c.font = 'bold 78px system-ui,sans-serif';
+    const widthLine = `Breite ${format(width)} m`;
+    c.strokeText(widthLine, centerX, 100);
+    c.fillStyle = '#b3360b';
+    c.fillText(widthLine, centerX, 100);
+
+    c.font = '78px system-ui,sans-serif';
+    const heightLine = `Höhe ${format(height)} m`;
+    c.strokeText(heightLine, centerX, 202);
+    c.fillStyle = '#b3360b';
+    c.fillText(heightLine, centerX, 202);
+
+    const sillText = `Brüstung ${format(sill)} m · `;
+    const statusText = fixed ? 'FV' : '';
+    c.font = '78px system-ui,sans-serif';
+    c.textAlign = 'left';
+    const sillWidth = c.measureText(sillText).width;
+    const statusWidth = c.measureText(statusText).width;
+    const startX = (labelCanvasWidth - sillWidth - statusWidth) / 2;
+    const drawStatus = (text, x, color) => {
+      c.strokeText(text, x, 306);
+      c.fillStyle = color;
+      c.fillText(text, x, 306);
+    };
+    drawStatus(sillText, startX, '#b3360b');
+    drawStatus(statusText, startX + sillWidth, fixed ? '#1f5f8b' : '#2f6b45');
+
+    const map = new THREE.CanvasTexture(canvas);
+    map.encoding = THREE.sRGBEncoding;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map,
+      depthTest: false,
+      transparent: true
+    }));
+    sprite.scale.set(labelScale, labelScale * labelCanvasHeight / labelCanvasWidth, 1);
+    sprite.renderOrder = 9;
+    return sprite;
+  };
+
   windows.forEach(window => {
     const horizontal = window.width >= window.depth;
+    const fixed = window.fixed === true;
+    const planMaterial = fixed ? fixedWindowPlanMaterial : windowPlanMaterial;
     const centerX = window.x + window.width / 2;
     const centerY = window.y + window.depth / 2;
     const span = horizontal ? window.width : window.depth;
     if (horizontal) {
-      addStroke(centerX, window.y + 15, span, true);
-      addStroke(centerX, window.y + window.depth - 15, span, true);
+      addStroke(centerX, window.y + 15, span, true, planMaterial);
+      addStroke(centerX, window.y + window.depth - 15, span, true, planMaterial);
     } else {
-      addStroke(window.x + 15, centerY, span, false);
-      addStroke(window.x + window.width - 15, centerY, span, false);
+      addStroke(window.x + 15, centerY, span, false, planMaterial);
+      addStroke(window.x + window.width - 15, centerY, span, false, planMaterial);
     }
 
-    const heightText = Number.isFinite(window.height) ? `${fmt(window.height)} m` : '?';
-    const label = textSprite(
-      `B ${fmt(span / factor.s)} m`,
-      `H ${heightText}`,
-      512,
-      160,
-      labelScale,
-      '#b3360b'
+    const label = createLabel(
+      span / factor.s,
+      window.height,
+      window.sill,
+      fixed
     );
     const outside = horizontal
       ? (centerY < planMidY ? -1 : 1)
@@ -835,7 +955,6 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
       elevation,
       (labelY - factor.oy) / factor.s
     );
-    label.userData.dim = true;
     marks.add(label);
   });
   group.add(marks);

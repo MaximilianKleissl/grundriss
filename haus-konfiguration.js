@@ -58,9 +58,9 @@ const kitchenIslandSeatStartY = 708 +
 const kitchenHobWidth = 0.5 * groundScale;
 const upperBathroomWidth = 2.11 * upperScale;
 const upperBathroomRight = 190 + upperBathroomWidth;
-const upperBathroomShift = upperBathroomRight - 445;
-const upperBathroomDividerX = 343 + upperBathroomShift;
+const upperBathroomDoorStart = 500;
 const upperStairLeftX = upperBathroomRight + upperInnerWallThickness;
+const upperStairDividerX = upperStairLeftX + 1.06 * upperScale;
 const upperStairRightX = upperStairLeftX + 2.28 * upperScale;
 const upperRoomStartX = upperStairRightX + upperInnerWallThickness;
 const upperDressingDoorWidth = 113;
@@ -109,12 +109,12 @@ const siteFeatures = {
     depth: 2.5,
     floorThickness: 0.18,
     windows: [
-      { x: 200, y: 112, width: 150, depth: 47, sill: 1.6, height: 0.6 },
-      { x: 800, y: 112, width: 150, depth: 47, sill: 1.6, height: 0.6 },
-      { x: 350, y: 1375, width: 150, depth: 47, sill: 1.6, height: 0.6 },
-      { x: 800, y: 1375, width: 150, depth: 47, sill: 1.6, height: 0.6 },
-      { x: 28, y: 600, width: 47, depth: 150, sill: 1.6, height: 0.6 },
-      { x: 1088, y: 900, width: 47, depth: 150, sill: 1.6, height: 0.6 },
+      { x: 200, y: 112, width: 150, depth: 47, sill: 1.6, height: 0.6, fixed: false },
+      { x: 800, y: 112, width: 150, depth: 47, sill: 1.6, height: 0.6, fixed: false },
+      { x: 350, y: 1375, width: 150, depth: 47, sill: 1.6, height: 0.6, fixed: false },
+      { x: 800, y: 1375, width: 150, depth: 47, sill: 1.6, height: 0.6, fixed: false },
+      { x: 28, y: 600, width: 47, depth: 150, sill: 1.6, height: 0.6, fixed: false },
+      { x: 1088, y: 900, width: 47, depth: 150, sill: 1.6, height: 0.6, fixed: false },
     ],
   },
   neighbors: {
@@ -147,7 +147,9 @@ const siteFeatures = {
     frontBorder: { x: -8.8, z: 8, width: 1.6, length: 13.6, flowerCount: 9 },
     terraceBed: { width: 1.1, length: 6.1, offset: 0.35, grassCount: 9, flowerCount: 5 },
     pathLights: [3, 7, 11, 15, 24.5],
+    rearHedge: { startX: -1.75, width: 8.5, depth: 0.9, height: 2, zOffset: 0.7 },
   },
+  fence: { height: 1.8, postSpacing: 2.05, color: "#8a7359" },
 };
 
 window.HAUS_KONFIGURATION = {
@@ -190,3 +192,9 @@ window.HAUS_KONFIGURATION = {
     ],
   },
 };
+window.HAUS_KONFIGURATION.floors = { ground: [], upper: [] };
+window.HAUS_KONFIGURATION.furniture = { ground: [], upper: [] };
+window.HAUS_KONFIGURATION.labels = { ground: [], upper: [] };
+window.HAUS_KONFIGURATION.windows = { ground: [], upper: [] };
+window.HAUS_KONFIGURATION.doors = { ground: [], upper: [] };
+window.HAUS_KONFIGURATION.interiorViews = {};

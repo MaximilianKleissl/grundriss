@@ -74,7 +74,7 @@ planCtl.enabled = false;
 planCtl.update();
 function resizePlanCamera() {
   const aspect = innerWidth / innerHeight;
-  const height = Math.max(10.8, plot.houseLength + 1, (plot.houseWidth + 1) / aspect);
+  const height = Math.max(10.8, plot.houseLength + 2.9, (plot.houseWidth + 5.4) / aspect);
   const width = height * aspect;
   planCam.left = -width / 2;
   planCam.right = width / 2;

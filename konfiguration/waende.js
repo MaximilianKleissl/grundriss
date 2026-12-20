@@ -131,19 +131,14 @@ window.HAUS_KONFIGURATION.walls = {
       depth: 255,
       openings: [],
     },
-    {
-      x: upperBathroomDividerX,
-      y: 453,
-      width: 272,
-      depth: upperInnerWallThickness,
-      openings: [],
-    },
+    { x: upperBathroomRight, y: 453, width: upperStairDividerX + upperInnerWallThickness - upperBathroomRight, depth: upperInnerWallThickness, openings: [] },
+    { x: upperStairDividerX, y: 327.08, width: upperInnerWallThickness, depth: 125.92, openings: [] },
     {
       x: 565,
       y: 473,
       width: upperInnerWallThickness,
       depth: 909,
-      openings: [opening(595, 115), opening(843, 114)],
+      openings: [opening(upperBathroomDoorStart, 115), opening(843, 114)],
     },
     {
       x: 190,
