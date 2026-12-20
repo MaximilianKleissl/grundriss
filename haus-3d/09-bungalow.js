@@ -1,0 +1,163 @@
+const bungalowConfig = config.siteFeatures.bungalow;
+const bungalowCorners = [
+  [0, 0],
+  [plot.houseWidth, 0],
+  [plot.houseWidth, plot.houseLength],
+  [0, plot.houseLength],
+];
+let bungalowMainRearZ = -Infinity;
+bungalowCorners.forEach(([x, z]) => {
+  const point = new THREE.Vector3(x, 0, z)
+    .applyAxisAngle(new THREE.Vector3(0, 1, 0), houseYaw)
+    .add(new THREE.Vector3(houseRoot.position.x, 0, houseRoot.position.z));
+  bungalowMainRearZ = Math.max(bungalowMainRearZ, point.z);
+});
+const bungalowStartZ = bungalowMainRearZ + bungalowConfig.gapBehind;
+const bungalowEndZ = bungalowStartZ + bungalowConfig.length;
+const bungalowCenterZ = (bungalowStartZ + bungalowEndZ) / 2;
+const bungalowCenterX = -plotWidthAt(bungalowCenterZ) / 2 +
+  bungalowConfig.boundaryGap + bungalowConfig.width / 2;
+const bungalowLawnEndZ = bungalowEndZ + 8;
+const bungalowLawnStart = plotSection(plot.length);
+const bungalowLawnEnd = plotSection(bungalowLawnEndZ);
+addPlotQuad([
+  bungalowLawnStart[1],
+  bungalowLawnStart[0],
+  bungalowLawnEnd[0],
+  bungalowLawnEnd[1],
+], plotGrassMaterial);
+addPlotQuad([
+  bungalowLawnStart[0],
+  bungalowLawnEnd[0],
+  [bungalowLawnEnd[0][0], -1.5, bungalowLawnEndZ],
+  [bungalowLawnStart[0][0], -1.5, plot.length],
+], plotSideMaterial);
+addPlotQuad([
+  bungalowLawnStart[1],
+  bungalowLawnEnd[1],
+  [bungalowLawnEnd[1][0], -1.5, bungalowLawnEndZ],
+  [bungalowLawnStart[1][0], -1.5, plot.length],
+], plotSideMaterial);
+addPlotQuad([
+  bungalowLawnEnd[0],
+  bungalowLawnEnd[1],
+  [bungalowLawnEnd[1][0], -1.5, bungalowLawnEndZ],
+  [bungalowLawnEnd[0][0], -1.5, bungalowLawnEndZ],
+], plotSideMaterial);
+
+const bungalowGroup = new THREE.Group();
+bungalowGroup.name = 'bungalow';
+bungalowGroup.position.set(
+  bungalowCenterX,
+  plot.slope * bungalowStartZ + .02,
+  bungalowStartZ
+);
+bungalowGroup.rotation.x = -Math.atan(plot.slope);
+siteGroup.add(bungalowGroup);
+
+const bungalowWallMaterial = material(bungalowConfig.wallColor, .9);
+const bungalowGableMaterial = material(bungalowConfig.wallColor, .9);
+bungalowGableMaterial.side = THREE.DoubleSide;
+const bungalowRoofMaterial = material(bungalowConfig.roofColor, .86);
+const bungalowBaseMaterial = material('#9d9a92', .92);
+const bungalowDoorFrameMaterial = material('#f4f1e9', .5);
+const bungalowDoorMaterial = material('#76614d', .76);
+const bungalowHandleMaterial = material('#8d9290', .35, .55);
+const bungalowWidth = bungalowConfig.width;
+const bungalowLength = bungalowConfig.length;
+const bungalowEavesHeight = bungalowConfig.eavesHeight;
+const bungalowRoofRise = bungalowConfig.roofRise;
+const bungalowHalfWidth = bungalowWidth / 2;
+
+addSiteBox(bungalowGroup, bungalowWidth, bungalowEavesHeight, bungalowLength, bungalowWallMaterial, 0, bungalowEavesHeight / 2, bungalowLength / 2);
+addSiteBox(bungalowGroup, bungalowWidth + .12, .2, bungalowLength + .12, bungalowBaseMaterial, 0, .1, bungalowLength / 2);
+
+const bungalowGableShape = new THREE.Shape();
+bungalowGableShape.moveTo(-bungalowHalfWidth, bungalowEavesHeight);
+bungalowGableShape.lineTo(bungalowHalfWidth, bungalowEavesHeight);
+bungalowGableShape.lineTo(0, bungalowEavesHeight + bungalowRoofRise);
+bungalowGableShape.closePath();
+const bungalowGableGeometry = new THREE.ShapeGeometry(bungalowGableShape);
+[0, bungalowLength].forEach(z => {
+  const gable = new THREE.Mesh(bungalowGableGeometry, bungalowGableMaterial);
+  gable.position.set(0, 0, z);
+  gable.castShadow = true;
+  gable.receiveShadow = true;
+  bungalowGroup.add(gable);
+});
+
+const bungalowRoofAngle = Math.atan(bungalowRoofRise / bungalowHalfWidth);
+const bungalowRoofOverhang = .45;
+const bungalowRoofLength = (bungalowHalfWidth + bungalowRoofOverhang) / Math.cos(bungalowRoofAngle);
+const bungalowRoofCenterX = (bungalowHalfWidth + bungalowRoofOverhang) / 2;
+const bungalowRoofCenterY = bungalowEavesHeight + bungalowRoofRise / 2 -
+  bungalowRoofOverhang * Math.tan(bungalowRoofAngle) / 2;
+[
+  [bungalowRoofCenterX, -bungalowRoofAngle],
+  [-bungalowRoofCenterX, bungalowRoofAngle],
+].forEach(([x, rotation]) => {
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(bungalowRoofLength, .16, bungalowLength + bungalowRoofOverhang * 2),
+    bungalowRoofMaterial
+  );
+  roof.position.set(x, bungalowRoofCenterY, bungalowLength / 2);
+  roof.rotation.z = rotation;
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  bungalowGroup.add(roof);
+});
+
+function addBungalowZWindow(x, y, windowWidth, windowHeight, z, direction) {
+  addSiteBox(bungalowGroup, windowWidth + .14, windowHeight + .14, .08, windowFrameMaterial, x, y, z + direction * .02);
+  addSiteBox(bungalowGroup, windowWidth, windowHeight, .035, windowGlassMaterial, x, y, z + direction * .065);
+  addSiteBox(bungalowGroup, .04, windowHeight, .05, windowFrameMaterial, x, y, z + direction * .09);
+}
+
+function addBungalowSideWindow(side, z, y, windowWidth, windowHeight) {
+  const frameX = side * (bungalowHalfWidth + .02);
+  addSiteBox(bungalowGroup, .08, windowHeight + .14, windowWidth + .14, windowFrameMaterial, frameX, y, z);
+  addSiteBox(bungalowGroup, .035, windowHeight, windowWidth, windowGlassMaterial, side * (bungalowHalfWidth + .065), y, z);
+  addSiteBox(bungalowGroup, .05, windowHeight, .04, windowFrameMaterial, side * (bungalowHalfWidth + .09), y, z);
+}
+
+addSiteBox(bungalowGroup, 1.16, 2.2, .08, bungalowDoorFrameMaterial, 0, 1.1, bungalowLength + .02);
+addSiteBox(bungalowGroup, 1, 2.05, .06, bungalowDoorMaterial, 0, 1.025, bungalowLength + .065);
+addSiteBox(bungalowGroup, .06, .06, .08, bungalowHandleMaterial, .34, 1.02, bungalowLength + .11);
+[-2.5, 2.5].forEach(x => addBungalowZWindow(x, 1.65, 1.5, 1.2, 0, -1));
+[-2.5, 2.5].forEach(x => addBungalowZWindow(x, 1.65, 1.5, 1.2, bungalowLength, 1));
+[4, 8.5, 13].forEach(z => {
+  addBungalowSideWindow(-1, z, 1.65, 1.4, 1.2);
+  addBungalowSideWindow(1, z, 1.65, 1.4, 1.2);
+});
+
+const bungalowTerraceWidth = bungalowConfig.terraceWidth;
+const bungalowTerraceDepth = bungalowConfig.terraceDepth;
+const bungalowTerraceBaseMaterial = material('#967044', .82);
+const bungalowTerraceBoardMaterials = [
+  material('#ad8050', .72),
+  material('#b58a59', .72),
+  material('#a77b4c', .72),
+];
+addSiteBox(
+  bungalowGroup,
+  bungalowTerraceWidth,
+  .16,
+  bungalowTerraceDepth,
+  bungalowTerraceBaseMaterial,
+  0,
+  -.08,
+  -bungalowTerraceDepth / 2
+);
+for (let z = -bungalowTerraceDepth + .06; z < 0; z += .14) {
+  const bungalowBoardIndex = Math.round((z + bungalowTerraceDepth) / .14);
+  addSiteBox(
+    bungalowGroup,
+    bungalowTerraceWidth - .04,
+    .025,
+    .12,
+    bungalowTerraceBoardMaterials[bungalowBoardIndex % bungalowTerraceBoardMaterials.length],
+    0,
+    .0125,
+    z
+  );
+}

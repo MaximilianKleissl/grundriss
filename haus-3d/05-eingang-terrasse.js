@@ -1,0 +1,169 @@
+
+const entranceDoor = config.doors.ground.find(door => door.entrance);
+if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
+const entrancePoint = housePlanPoint(
+  F.ground.ox,
+  entranceDoor.start + entranceDoor.width / 2
+);
+const entranceGroup = new THREE.Group();
+entranceGroup.name = 'entrance';
+entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
+entranceGroup.rotation.y = houseYaw;
+const stepCount = 1;
+const stepDepth = 0.5;
+const stepWidth = 1.9;
+const entranceGroundY = plot.slope * entrancePoint.z + .02;
+const stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
+const stepMaterial = material('#85847f', .88);
+const stepTreadMaterial = material('#c5c1b6', .78);
+const stepTreadThickness = .045;
+const entranceStepMeshes = [];
+for (let step = 0; step < stepCount; step++) {
+  const stepX = -(step + .5) * stepDepth;
+  const stepMesh = addSiteBox(
+    entranceGroup,
+    stepDepth,
+    stepRise,
+    stepWidth,
+    stepMaterial,
+    stepX,
+    -(step + .5) * stepRise,
+    0
+  );
+  const treadMesh = addSiteBox(
+    entranceGroup,
+    stepDepth + .03,
+    stepTreadThickness,
+    stepWidth + .1,
+    stepTreadMaterial,
+    stepX - .015,
+    -step * stepRise - stepTreadThickness / 2 + .005,
+    0
+  );
+  entranceStepMeshes.push({ stepMesh, treadMesh, index: step });
+}
+const canopyMaterial = outerWallMaterial;
+addSiteBox(entranceGroup, 1.05, .08, 1.55, canopyMaterial, -.48, 2.38, 0);
+addSiteBox(entranceGroup, .9, .025, 1.4, canopyMaterial, -.48, 2.325, 0);
+[-.62, .62].forEach(z => {
+  const brace = addSiteBox(entranceGroup, .9, .035, .035, canopyMaterial, -.43, 2.18, z);
+  brace.rotation.z = Math.atan2(.32, -.8);
+});
+siteGroup.add(entranceGroup);
+
+const terraceConfig = config.siteFeatures.terrace;
+const terraceAccessDoors = config.doors.ground.filter(door => door.terraceAccess);
+if (terraceAccessDoors.length !== 2) {
+  throw new Error('Für die Terrasse müssen genau zwei Zugänge konfiguriert sein.');
+}
+const terraceAccessPoints = terraceAccessDoors.map(door => housePlanPoint(
+  door.fixed + F.ground.s * .18,
+  door.start + door.width / 2
+));
+const terraceAnchor = new THREE.Vector3(
+  terraceAccessPoints[0].x,
+  0,
+  terraceAccessPoints.reduce((total, point) => total + point.z, 0) / terraceAccessPoints.length
+);
+const terraceGroup = new THREE.Group();
+terraceGroup.name = 'terrace';
+terraceGroup.position.set(terraceAnchor.x, houseBaseY, terraceAnchor.z);
+terraceGroup.rotation.y = houseYaw;
+const terraceBaseMaterial = material('#967044', .82);
+const terraceBoardMaterials = [
+  material('#ad8050', .72),
+  material('#b58a59', .72),
+  material('#a77b4c', .72),
+];
+addSiteBox(
+  terraceGroup,
+  terraceConfig.width,
+  .14,
+  terraceConfig.length,
+  terraceBaseMaterial,
+  terraceConfig.width / 2,
+  -.07,
+  0
+);
+const terraceBoardDepth = .12;
+for (let z = -terraceConfig.length / 2 + terraceBoardDepth / 2;
+  z < terraceConfig.length / 2;
+  z += .14) {
+  const boardIndex = Math.round((z + terraceConfig.length / 2) / .14);
+  addSiteBox(
+    terraceGroup,
+    terraceConfig.width - .04,
+    .025,
+    terraceBoardDepth,
+    terraceBoardMaterials[boardIndex % terraceBoardMaterials.length],
+    terraceConfig.width / 2,
+    .0125,
+    z
+  );
+}
+const terraceDeckBottom = houseBaseY - .14;
+const terracePosts = [];
+[.14, terraceConfig.width - .14].forEach(x => {
+  [-terraceConfig.length / 2 + .14, terraceConfig.length / 2 - .14].forEach(z => {
+    const siteZ = terraceAnchor.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
+    const groundY = plot.slope * siteZ + .02;
+    const postHeight = terraceDeckBottom - groundY;
+    if (postHeight > .05) {
+      const post = addSiteBox(
+        terraceGroup,
+        .14,
+        postHeight,
+        .14,
+        garageFloorMaterial,
+        x,
+        (groundY + terraceDeckBottom) / 2 - houseBaseY,
+        z
+      );
+      terracePosts.push({ mesh: post, x, z, initialHeight: postHeight });
+    }
+  });
+});
+const terraceStepConfig = terraceConfig.steps;
+const terraceStepCount = terraceStepConfig.count;
+const terraceStepDepth = terraceStepConfig.depth;
+const terraceStepWidth = terraceStepConfig.width;
+const terraceStepTreadThickness = .035;
+const terraceStepMidLocalZ =
+  terraceConfig.length / 2 + terraceStepCount * terraceStepDepth / 2;
+const terraceStepMidSiteZ =
+  terraceGroup.position.z -
+  Math.sin(houseYaw) * terraceConfig.width / 2 +
+  Math.cos(houseYaw) * terraceStepMidLocalZ;
+const terraceStepGroundY = plot.slope * terraceStepMidSiteZ + .02;
+const terraceDeckTopY = houseBaseY + .025;
+const terraceStepRise = Math.max(
+  0,
+  (terraceDeckTopY - terraceStepGroundY) / terraceStepCount
+);
+const terraceStepMeshes = [];
+for (let step = 0; step < terraceStepCount; step++) {
+  const stepTop = .025 - step * terraceStepRise;
+  const stepZ = terraceConfig.length / 2 + (step + .5) * terraceStepDepth;
+  const stepMesh = addSiteBox(
+    terraceGroup,
+    terraceStepWidth,
+    terraceStepRise,
+    terraceStepDepth,
+    terraceBaseMaterial,
+    terraceConfig.width / 2,
+    stepTop - terraceStepRise / 2,
+    stepZ
+  );
+  const treadMesh = addSiteBox(
+    terraceGroup,
+    terraceStepWidth + .1,
+    terraceStepTreadThickness,
+    terraceStepDepth + .03,
+    terraceBoardMaterials[step % terraceBoardMaterials.length],
+    terraceConfig.width / 2,
+    stepTop - terraceStepTreadThickness / 2 + .005,
+    stepZ + .015
+  );
+  terraceStepMeshes.push({ stepMesh, treadMesh, index: step });
+}
+siteGroup.add(terraceGroup);

@@ -30,7 +30,7 @@ function applyHouseVariant(type, variantId) {
   const nextVariant = options.find(variant => variant.id === variantId);
   if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
   if (nextVariant.id === activeVariant[type].id) return;
-  if (type === 'kitchenIsland') {
+  if (type === 'kitchenIsland' || type === 'beachVolleyball') {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
   }
@@ -66,6 +66,18 @@ function applyHouseVariant(type, variantId) {
     const postHeight = deckBottom - groundHeight;
     mesh.scale.y = postHeight / initialHeight;
     mesh.position.y = (groundHeight + deckBottom) / 2 - houseRoot.position.y;
+  });
+  terraceStepMeshes.forEach(({ stepMesh, treadMesh, index }) => {
+    const siteZ = terraceGroup.position.z -
+      Math.sin(houseYaw) * terraceConfig.width / 2 +
+      Math.cos(houseYaw) * terraceStepMidLocalZ;
+    const groundHeight = plot.slope * siteZ + .02;
+    const deckTop = terraceGroup.position.y + .025;
+    const updatedStepRise = Math.max(0, (deckTop - groundHeight) / terraceStepCount);
+    stepMesh.scale.y = terraceStepRise > 0 ? updatedStepRise / terraceStepRise : 1;
+    stepMesh.position.y = .025 - (index + .5) * updatedStepRise;
+    treadMesh.position.y = .025 - index * updatedStepRise -
+      terraceStepTreadThickness / 2 + .005;
   });
   if (garageDrivewayGroup && garageDrivewaySurface) {
     const centerZ = garageDrivewayGroup.position.z;
@@ -140,6 +152,7 @@ function view() {
   document.getElementById('doorOpeningControl').hidden = state.plan || cellarOnly;
   garageGroup.visible = activeVariant.garage.enabled && !cellarOnly;
   if (garageDrivewayGroup) garageDrivewayGroup.visible = activeVariant.garage.enabled && !cellarOnly;
+  beachVolleyballGroup.visible = activeVariant.beachVolleyball.enabled && !cellarOnly;
   [entranceGroup, terraceGroup, gardenGroup, neighborPropertiesGroup].forEach(group => {
     group.visible = !cellarOnly;
   });
@@ -176,6 +189,8 @@ function view() {
   document.getElementById('garageVariant').checked = activeVariant.garage.enabled;
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
+  document.getElementById('beachVolleyballVariant').checked =
+    activeVariant.beachVolleyball.enabled;
   document.getElementById('bR').classList.toggle('on', state.roof);
   document.getElementById('bL').classList.toggle('off', state.lab);
   document.getElementById('bD').classList.toggle('off', state.dim);
@@ -360,6 +375,9 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});
+document.getElementById('beachVolleyballVariant').addEventListener('change', event => {
+  setVariantEnabled('beachVolleyball', event.currentTarget.checked);
 });
 
 document.getElementById('fpRoom').onchange = event => {

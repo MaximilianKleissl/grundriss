@@ -873,7 +873,8 @@ function renderDoorSymbols(group, factor, doors, elevation) {
       }
     };
     const horizontal = door.axis === 'horizontal';
-    const { start, width } = door;
+    const { start } = door;
+    const width = door.leafWidth || door.width;
     if (door.sliding) {
       const middle = start + width / 2;
       if (horizontal) {
@@ -941,6 +942,8 @@ function renderDoors(parentGroup, factor, doors) {
   doors.forEach(door => {
     const horizontal = door.axis === 'horizontal';
     const openingWidth = door.width / factor.s;
+    const leafWidth = (door.leafWidth || door.width) / factor.s;
+    const sidePanelWidth = door.sideGlassPanel ? openingWidth - leafWidth : 0;
     const doorHeight = door.height || (door.sliding ? 2.2 : 2.05);
 
     if (door.sliding) {
@@ -996,37 +999,57 @@ function renderDoors(parentGroup, factor, doors) {
     doorLeaves.add(pivot);
 
     const thickness = .045;
-    const leafCenterX = hingeSign * openingWidth / 2;
+    const leafCenterX = hingeSign * leafWidth / 2;
     if (door.glazed) {
       const frameWidth = .045;
       const frameDepth = .04;
       addMesh(pivot, new THREE.BoxGeometry(
-        openingWidth - frameWidth * 2,
+        leafWidth - frameWidth * 2,
         doorHeight - frameWidth * 2,
         .012
       ), windowGlassMaterial, [leafCenterX, doorHeight / 2, 0]);
       [-1, 1].forEach(side => {
         addMesh(pivot, new THREE.BoxGeometry(frameWidth, doorHeight, frameDepth),
-          windowFrameMaterial, [leafCenterX + side * (openingWidth / 2 - frameWidth / 2), doorHeight / 2, 0]);
+          windowFrameMaterial, [leafCenterX + side * (leafWidth / 2 - frameWidth / 2), doorHeight / 2, 0]);
       });
       [frameWidth / 2, doorHeight - frameWidth / 2].forEach(frameY => {
-        addMesh(pivot, new THREE.BoxGeometry(openingWidth, frameWidth, frameDepth),
+        addMesh(pivot, new THREE.BoxGeometry(leafWidth, frameWidth, frameDepth),
           windowFrameMaterial, [leafCenterX, frameY, 0]);
       });
     } else {
-      addMesh(pivot, new THREE.BoxGeometry(openingWidth, doorHeight, thickness),
+      addMesh(pivot, new THREE.BoxGeometry(leafWidth, doorHeight, thickness),
         doorLeafMaterial, [leafCenterX, doorHeight / 2, 0]);
+    }
+
+    if (sidePanelWidth > .02) {
+      const frameWidth = .05;
+      const frameDepth = .045;
+      const panelCenterX = hingeSign * (leafWidth + sidePanelWidth / 2);
+      const glassWidth = Math.max(.02, sidePanelWidth - frameWidth * 2);
+      addMesh(pivot, new THREE.BoxGeometry(
+        glassWidth,
+        doorHeight - frameWidth * 2,
+        .012
+      ), windowGlassMaterial, [panelCenterX, doorHeight / 2, 0]);
+      [leafWidth + frameWidth / 2, openingWidth - frameWidth / 2].forEach(x => {
+        addMesh(pivot, new THREE.BoxGeometry(frameWidth, doorHeight, frameDepth),
+          windowFrameMaterial, [hingeSign * x, doorHeight / 2, 0]);
+      });
+      [frameWidth / 2, doorHeight - frameWidth / 2].forEach(frameY => {
+        addMesh(pivot, new THREE.BoxGeometry(glassWidth, frameWidth, frameDepth),
+          windowFrameMaterial, [panelCenterX, frameY, 0]);
+      });
     }
 
     [-1, 1].forEach(face => {
       if (!door.glazed) {
         [0.52, 1.32].forEach(panelY => {
-          addMesh(pivot, new THREE.BoxGeometry(openingWidth * .66, .46, .008),
+          addMesh(pivot, new THREE.BoxGeometry(leafWidth * .66, .46, .008),
             doorPanelMaterial, [leafCenterX, panelY, face * (thickness / 2 + .004)]);
         });
       }
       const knob = new THREE.Mesh(new THREE.SphereGeometry(.022, 10, 8), doorHandleMaterial);
-      knob.position.set(hingeSign * (openingWidth - .085), .96, face * (thickness / 2 + .02));
+      knob.position.set(hingeSign * (leafWidth - .085), .96, face * (thickness / 2 + .02));
       pivot.add(knob);
     });
 
@@ -1197,6 +1220,7 @@ function buildUpper() {
 
   const ceilingConfig = config.ceiling;
   const roofConfig = config.roof;
+  const roofLength = plot.houseLength + roofConfig.overhang * 2;
   const angle = Math.atan(roofTan);
   const halfWidth = roofConfig.width / 2;
   const ceilingLength = halfWidth / Math.cos(angle);
@@ -1213,7 +1237,7 @@ function buildUpper() {
       new THREE.BoxGeometry(
         ceilingLength,
         ceilingConfig.thickness,
-        roofConfig.lengthZ - 2 * roofConfig.overhang
+        roofLength - 2 * roofConfig.overhang
       ),
       wallMaterial
     );
@@ -1245,7 +1269,7 @@ function buildUpper() {
   roof.name = 'roof';
   [[centerX, angle], [roofConfig.width - centerX, -angle]].forEach(([x, rotation]) => {
     const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(length, roofConfig.thickness, roofConfig.lengthZ),
+      new THREE.BoxGeometry(length, roofConfig.thickness, roofLength),
       roofMaterial
     );
     mesh.position.set(x, centerY, plot.houseLength / 2);
