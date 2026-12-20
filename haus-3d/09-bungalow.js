@@ -59,10 +59,10 @@ const bungalowWallMaterial = material(bungalowConfig.wallColor, .9);
 const bungalowGableMaterial = material(bungalowConfig.wallColor, .9);
 bungalowGableMaterial.side = THREE.DoubleSide;
 const bungalowRoofMaterial = material(bungalowConfig.roofColor, .86);
-const bungalowBaseMaterial = material('#9d9a92', .92);
-const bungalowDoorFrameMaterial = material('#f4f1e9', .5);
-const bungalowDoorMaterial = material('#76614d', .76);
-const bungalowHandleMaterial = material('#8d9290', .35, .55);
+const bungalowBaseMaterial = material(HAUS_THEME.neutrals.stone, .92);
+const bungalowDoorFrameMaterial = material(HAUS_THEME.neutrals.white, .5);
+const bungalowDoorMaterial = material(HAUS_THEME.oak.dark, .76);
+const bungalowHandleMaterial = material(HAUS_THEME.neutrals.metal, .35, .55);
 const bungalowWidth = bungalowConfig.width;
 const bungalowLength = bungalowConfig.length;
 const bungalowEavesHeight = bungalowConfig.eavesHeight;
@@ -132,11 +132,11 @@ addSiteBox(bungalowGroup, .06, .06, .08, bungalowHandleMaterial, .34, 1.02, bung
 
 const bungalowTerraceWidth = bungalowConfig.terraceWidth;
 const bungalowTerraceDepth = bungalowConfig.terraceDepth;
-const bungalowTerraceBaseMaterial = material('#967044', .82);
+const bungalowTerraceBaseMaterial = material(HAUS_THEME.oak.dark, .82);
 const bungalowTerraceBoardMaterials = [
-  material('#ad8050', .72),
-  material('#b58a59', .72),
-  material('#a77b4c', .72),
+  material(HAUS_THEME.oak.surface, .72),
+  material(HAUS_THEME.oak.surface, .72),
+  material(HAUS_THEME.oak.surface, .72),
 ];
 addSiteBox(
   bungalowGroup,

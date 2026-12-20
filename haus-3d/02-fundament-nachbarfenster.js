@@ -1,6 +1,6 @@
 
 const foundationMaterial = new THREE.MeshStandardMaterial({
-  color: new THREE.Color('#a9a69e').convertSRGBToLinear(),
+  color: new THREE.Color(HAUS_THEME.neutrals.stone).convertSRGBToLinear(),
   roughness: .9,
   side: THREE.DoubleSide
 });
@@ -61,8 +61,8 @@ function addSiteBox(parent, width, height, depth, meshMaterial, x, y, z) {
 const neighborPropertiesGroup = new THREE.Group();
 neighborPropertiesGroup.name = 'neighborProperties';
 siteGroup.add(neighborPropertiesGroup);
-const neighborWindowFrameMaterial = material('#f4f1e9', .4, .08);
-const neighborDoorMaterial = material('#76614d', .76);
+const neighborWindowFrameMaterial = material(HAUS_THEME.neutrals.white, .4, .08);
+const neighborDoorMaterial = material(HAUS_THEME.oak.dark, .76);
 
 function addNeighborWindow(
   parent,

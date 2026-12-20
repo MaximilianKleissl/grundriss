@@ -5,30 +5,30 @@ gardenGroup.name = 'garden';
 siteGroup.add(gardenGroup);
 const gardenSphereGeometry = new THREE.SphereGeometry(1, 10, 8);
 const shrubMaterials = [
-  material('#668052', .94),
-  material('#789260', .94),
-  material('#58734a', .94),
+  material(HAUS_THEME.garden.green, .94),
+  material(HAUS_THEME.garden.greenLight, .94),
+  material(HAUS_THEME.garden.greenDark, .94),
 ];
 const treeLeafMaterials = [
-  material('#607c4c', .92),
-  material('#718b58', .92),
-  material('#526e43', .92),
+  material(HAUS_THEME.garden.green, .92),
+  material(HAUS_THEME.garden.greenLight, .92),
+  material(HAUS_THEME.garden.greenDark, .92),
 ];
-const barkMaterial = material('#76583e', .96);
-const mulchMaterial = material('#594a3b', .98);
-const gardenEdgeMaterial = material('#aaa69b', .9);
-const gardenSoilMaterial = material('#5b4b3b', .98);
+const barkMaterial = material(HAUS_THEME.oak.dark, .96);
+const mulchMaterial = material(HAUS_THEME.garden.soil, .98);
+const gardenEdgeMaterial = material(HAUS_THEME.neutrals.stone, .9);
+const gardenSoilMaterial = material(HAUS_THEME.garden.soil, .98);
 const grassMaterials = [
-  material('#728b54', .92),
-  material('#8c9a5b', .92),
-  material('#657d4b', .92),
+  material(HAUS_THEME.garden.green, .92),
+  material(HAUS_THEME.garden.greenLight, .92),
+  material(HAUS_THEME.garden.green, .92),
 ];
 const grassBladeGeometry = new THREE.ConeGeometry(.075, .58, 5);
-const flowerStemMaterial = material('#667d4a', .9);
+const flowerStemMaterial = material(HAUS_THEME.garden.greenDark, .9);
 const flowerMaterials = [
-  material('#d8c8d8', .78),
-  material('#e4d7b8', .78),
-  material('#c7d4d7', .78),
+  material(HAUS_THEME.neutrals.linen, .78),
+  material(HAUS_THEME.garden.sand, .78),
+  material(HAUS_THEME.scene.glass, .78),
 ];
 function addGardenSphere(parent, x, y, z, scale, meshMaterial) {
   const mesh = new THREE.Mesh(gardenSphereGeometry, meshMaterial);
@@ -106,7 +106,7 @@ const fenceCenterX = (fenceMinX + fenceMaxX) / 2;
 const fenceZ = plot.length - .08;
 const fencePostSize = .12;
 const fenceWoodMaterial = material(fenceConfig.color, .88);
-const fencePostMaterial = material('#6f5a44', .9);
+const fencePostMaterial = material(HAUS_THEME.oak.dark, .9);
 const fencePostCount = Math.ceil(fenceSpan / fenceConfig.postSpacing);
 const fencePostStep = (fenceSpan - fencePostSize) / fencePostCount;
 for (let index = 0; index <= fencePostCount; index++) {
@@ -146,11 +146,11 @@ gardenGroup.add(rearHedgeGroup);
 const rearHedgeZ = plot.length + rearHedgeConfig.zOffset;
 const rearHedgeBaseY = plot.slope * rearHedgeZ + .02;
 const rearHedgeCenterX = rearHedgeConfig.startX + rearHedgeConfig.width / 2;
-const rearHedgeCoreMaterial = material('#4d6b3f', .96);
+const rearHedgeCoreMaterial = material(HAUS_THEME.garden.greenDark, .96);
 const rearHedgeMaterials = [
-  material('#4d6b3f', .96),
-  material('#58784a', .96),
-  material('#42603a', .96),
+  material(HAUS_THEME.garden.greenDark, .96),
+  material(HAUS_THEME.garden.green, .96),
+  material(HAUS_THEME.garden.greenDark, .96),
 ];
 addSiteBox(
   rearHedgeGroup,

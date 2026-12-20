@@ -14,19 +14,19 @@ beachCourtGroup.rotation.y = THREE.MathUtils.degToRad(
   beachVolleyballConfig.rotation || 0
 );
 beachVolleyballGroup.add(beachCourtGroup);
-const beachSandMaterial = material('#e7d3a3', .96);
-const beachLineMaterial = material('#f7f3e8', .85);
+const beachSandMaterial = material(HAUS_THEME.garden.sand, .96);
+const beachLineMaterial = material(HAUS_THEME.neutrals.white, .85);
 const beachNetMaterial = new THREE.MeshStandardMaterial({
-  color: new THREE.Color('#ecebe4').convertSRGBToLinear(),
+  color: new THREE.Color(HAUS_THEME.neutrals.white).convertSRGBToLinear(),
   roughness: .9,
   transparent: true,
   opacity: .6,
   side: THREE.DoubleSide,
   depthWrite: false,
 });
-const beachNetTapeMaterial = material('#f8f7f1', .7);
-const beachPoleMaterial = material('#4f5a5e', .48, .32);
-const beachBallMaterial = material('#f1c84a', .62);
+const beachNetTapeMaterial = material(HAUS_THEME.neutrals.white, .7);
+const beachPoleMaterial = material(HAUS_THEME.neutrals.dark, .48, .32);
+const beachBallMaterial = material(HAUS_THEME.scene.led, .62);
 const beachWidth = beachVolleyballConfig.width;
 const beachLength = beachVolleyballConfig.length;
 const beachHalfWidth = beachWidth / 2;
@@ -125,10 +125,10 @@ beachBall.castShadow = true;
 beachBall.receiveShadow = true;
 beachCourtGroup.add(beachBall);
 
-const pathLightBodyMaterial = material('#3e4848', .42, .3);
+const pathLightBodyMaterial = material(HAUS_THEME.neutrals.dark, .42, .3);
 const pathLightLensMaterial = new THREE.MeshStandardMaterial({
-  color: new THREE.Color('#f2e7c9').convertSRGBToLinear(),
-  emissive: new THREE.Color('#d7b76b').convertSRGBToLinear(),
+  color: new THREE.Color(HAUS_THEME.garden.pathLight).convertSRGBToLinear(),
+  emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
   emissiveIntensity: .38,
   roughness: .38,
 });

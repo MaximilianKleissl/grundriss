@@ -20,12 +20,33 @@ let roofTan = Math.tan(Math.PI / 7.2);
 const upperRoofHeight = x =>
   knee + Math.min(x, config.roof.width - x) * roofTan;
 
+function exteriorWallSurfaces(spec) {
+  const bounds = spec.upper ? outlines.upper : outlines.ground;
+  const horizontal = spec.width > spec.depth;
+  const exteriorFace = horizontal
+    ? (spec.y + spec.depth / 2 < (bounds[1] + bounds[3]) / 2 ? 5 : 4)
+    : (spec.x + spec.width / 2 < (bounds[0] + bounds[2]) / 2 ? 1 : 0);
+  const surfaces = Array(6).fill(wallMaterial);
+  surfaces[exteriorFace] = outerWallMaterial;
+  surfaces[2] = outerWallMaterial;
+  surfaces[3] = outerWallMaterial;
+  if (horizontal) {
+    surfaces[0] = outerWallMaterial;
+    surfaces[1] = outerWallMaterial;
+  } else {
+    surfaces[4] = outerWallMaterial;
+    surfaces[5] = outerWallMaterial;
+  }
+  return surfaces;
+}
+
 function renderWall(group, factor, spec) {
   const { x, y, width, depth } = spec;
   const horizontal = width > depth;
   const start = horizontal ? x : y;
   const end = start + (horizontal ? width : depth);
   const openings = spec.openings || [];
+  const surfaces = spec.outer ? exteriorWallSurfaces(spec) : wallMaterial;
   let points = [start, end];
   openings.forEach(opening => points.push(opening.start, opening.start + opening.width));
   if (spec.upper) {
@@ -46,8 +67,8 @@ function renderWall(group, factor, spec) {
       height = spec.outer ? upperRoofHeight(xm) : Math.min(2.5, upperRoofHeight(xm));
     }
     const segment = (bottom, top) => horizontal
-      ? box(group, factor, from, y, to, y + depth, bottom, top, spec.outer ? outerWallMaterial : wallMaterial)
-      : box(group, factor, x, from, x + width, to, bottom, top, spec.outer ? outerWallMaterial : wallMaterial);
+      ? box(group, factor, from, y, to, y + depth, bottom, top, surfaces)
+      : box(group, factor, x, from, x + width, to, bottom, top, surfaces);
     if (opening) {
       segment(0, Math.min(opening.bottom, height));
       if (height > opening.top) segment(opening.top, height);
@@ -123,7 +144,7 @@ const fixedWindowPlanMaterial = new THREE.MeshBasicMaterial({
   depthWrite: false
 });
 const wardrobeLedMaterial = new THREE.MeshBasicMaterial({
-  color: new THREE.Color('#ffe0a6').convertSRGBToLinear()
+  color: new THREE.Color(HAUS_THEME.scene.led).convertSRGBToLinear()
 });
 const outlines = { ground: [28, 112, 1135, 1422], upper: [143, 154, 1219, 1428] };
 const fmt = v => v.toFixed(2).replace('.', ',');
@@ -308,11 +329,11 @@ function renderFurniture(parentGroup, factor, rows) {
       const slatGap = 5;
       const edgeInset = 8;
       for (let slatX = x + edgeInset; slatX + slatWidth <= x + width - edgeInset; slatX += slatWidth + slatGap) {
-        rawPut(slatX, y + 1, slatWidth, depth, base, height, accentColor || '#b08d65');
+        rawPut(slatX, y + 1, slatWidth, depth, base, height, accentColor || HAUS_THEME.oak.surface);
       }
 
-      rawPut(x + 3, y + depth - 1, 2, 2, base + .12, height - .12, '#f0cf8b');
-      rawPut(x + width - 5, y + depth - 1, 2, 2, base + .12, height - .12, '#f0cf8b');
+      rawPut(x + 3, y + depth - 1, 2, 2, base + .12, height - .12, HAUS_THEME.scene.led);
+      rawPut(x + width - 5, y + depth - 1, 2, 2, base + .12, height - .12, HAUS_THEME.scene.led);
       return;
     }
 
@@ -322,13 +343,13 @@ function renderFurniture(parentGroup, factor, rows) {
       const frameY = y + depth - frameDepth;
       const frameHeight = row.windowHead;
       const sillHeight = row.windowSill;
-      const woodColor = color || '#b08d65';
-      const cushionColor = accentColor || '#e7ddd0';
+      const woodColor = color || HAUS_THEME.oak.surface;
+      const cushionColor = accentColor || HAUS_THEME.neutrals.linen;
       const cushionThickness = .08;
       const carcassTop = height - cushionThickness;
       const drawerHeight = carcassTop - .06;
 
-      rawPut(x + 6, y + 7, width - 12, depth - 14, .05, carcassTop, '#98734f');
+      rawPut(x + 6, y + 7, width - 12, depth - 14, .05, carcassTop, HAUS_THEME.oak.dark);
       rawPut(x, y + 6, 10, depth - 12, .05, carcassTop, woodColor);
       rawPut(x + width - 10, y + 6, 10, depth - 12, .05, carcassTop, woodColor);
 
@@ -336,13 +357,13 @@ function renderFurniture(parentGroup, factor, rows) {
       const drawerWidth = (width - 12 - drawerGap) / 2;
       [x + 4, x + 4 + drawerWidth + drawerGap].forEach(drawerX => {
         rawPut(drawerX, y + 1, drawerWidth, 6, .08, drawerHeight, woodColor);
-        rawPut(drawerX + drawerWidth / 2 - 8, y, 16, 2, drawerHeight * .52, drawerHeight * .52 + .018, '#6d5339');
+        rawPut(drawerX + drawerWidth / 2 - 8, y, 16, 2, drawerHeight * .52, drawerHeight * .52 + .018, HAUS_THEME.oak.dark);
       });
 
       rawPut(x + 5, y + 6, width - 10, depth - 12, carcassTop, carcassTop + .025, woodColor);
       rawPut(x + 7, y + 7, width - 14, depth - 19, carcassTop + .025, height, cushionColor);
-      rawPut(x + 22, y + depth - 42, 42, 22, height, height + .2, '#e8e1d7');
-      rawPut(x + width - 64, y + depth - 42, 42, 22, height, height + .2, '#d6c9b8');
+      rawPut(x + 22, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
+      rawPut(x + width - 64, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
 
       rawPut(x, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
       rawPut(x + width - frameWidth, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
@@ -360,10 +381,10 @@ function renderFurniture(parentGroup, factor, rows) {
       const cushionWidth = (usableWidth - cushionGap * 2) / 3;
       const cushionDepth = depth - frontInset - backDepth - cushionGap;
 
-      rawPut(x + 6, y + 5, width - 12, depth - 10, .15, .34, '#8e8a84');
+      rawPut(x + 6, y + 5, width - 12, depth - 10, .15, .34, HAUS_THEME.neutrals.stone);
       [[x + 14, y + 12], [x + width - 26, y + 12],
         [x + 14, y + depth - 24], [x + width - 26, y + depth - 24]]
-        .forEach(([legX, legY]) => rawPut(legX, legY, 12, 12, .04, .18, '#76624c'));
+        .forEach(([legX, legY]) => rawPut(legX, legY, 12, 12, .04, .18, HAUS_THEME.oak.dark));
 
       rawPut(x, y + 5, arm, depth - 10, .28, height - .04, color);
       rawPut(x + width - arm, y + 5, arm, depth - 10, .28, height - .04, color);
@@ -371,8 +392,8 @@ function renderFurniture(parentGroup, factor, rows) {
 
       for (let index = 0; index < 3; index++) {
         const cushionX = x + arm + index * (cushionWidth + cushionGap);
-        rawPut(cushionX, y + frontInset, cushionWidth, cushionDepth, .32, .52, '#d0cbc3');
-        rawPut(cushionX, y + depth - backDepth + 4, cushionWidth, backDepth - 8, .42, height - .08, '#d0cbc3');
+        rawPut(cushionX, y + frontInset, cushionWidth, cushionDepth, .32, .52, HAUS_THEME.neutrals.linen);
+        rawPut(cushionX, y + depth - backDepth + 4, cushionWidth, backDepth - 8, .42, height - .08, HAUS_THEME.neutrals.linen);
       }
       return;
     }
@@ -392,7 +413,7 @@ function renderFurniture(parentGroup, factor, rows) {
 
     if (type === 'armchair') {
       const arm = Math.min(13, width * .12, depth * .14);
-      put(x + arm, y + 8, width - arm * 2, depth - 22, .1, .32, '#8a7868');
+      put(x + arm, y + 8, width - arm * 2, depth - 22, .1, .32, HAUS_THEME.oak.dark);
       put(x + arm + 5, y + 12, width - arm * 2 - 10, depth - 34, .32, .5, color);
       put(x + arm, y + depth - 24, width - arm * 2, 18, .28, height, color);
       put(x, y + 14, arm, depth - 22, .15, height, color);
@@ -410,8 +431,8 @@ function renderFurniture(parentGroup, factor, rows) {
     if (type === 'roundCoffeeTable') {
       const radius = Math.min(width, depth) / factor.s * .46;
       cylinder(x, y, width, depth, height - .06, height, radius, radius, color);
-      cylinder(x + width * .4, y + depth * .4, width * .2, depth * .2, .08, height - .06, .045, .055, '#76624c');
-      cylinder(x + width * .28, y + depth * .28, width * .44, depth * .44, .04, .09, .2, .2, '#76624c');
+      cylinder(x + width * .4, y + depth * .4, width * .2, depth * .2, .08, height - .06, .045, .055, HAUS_THEME.oak.dark);
+      cylinder(x + width * .28, y + depth * .28, width * .44, depth * .44, .04, .09, .2, .2, HAUS_THEME.oak.dark);
       return;
     }
 
@@ -423,10 +444,10 @@ function renderFurniture(parentGroup, factor, rows) {
       put(x, y + depth - side, width, side, .04, height, tint(color, .08));
       for (let shelf = 1; shelf <= 3; shelf++) {
         const level = height * shelf / 4;
-        put(x + back, y + side, width - back, depth - side * 2, level, level + .045, '#b08d65');
+        put(x + back, y + side, width - back, depth - side * 2, level, level + .045, HAUS_THEME.oak.surface);
         const bookCount = 4;
         const bookDepth = (depth - side * 2) / bookCount;
-        ['#8c9e8e', '#c08f73', '#d2bd9e', '#71879a'].forEach((bookColor, index) => {
+        [HAUS_THEME.textiles.sage, HAUS_THEME.neutrals.linen, HAUS_THEME.neutrals.linen, HAUS_THEME.textiles.blue].forEach((bookColor, index) => {
           put(x + back, y + side + index * bookDepth + 2, width - back - 3, bookDepth - 4,
             level + .05, Math.min(height, level + .35), bookColor);
         });
@@ -437,8 +458,8 @@ function renderFurniture(parentGroup, factor, rows) {
     if (type === 'floorLamp') {
       const centerX = x + width / 2;
       const centerY = y + depth / 2;
-      cylinder(x + width * .2, y + depth * .2, width * .6, depth * .6, .02, .07, .13, .16, '#83745f');
-      cylinder(centerX - 2, centerY - 2, 4, 4, .06, height - .3, .022, .022, '#796a54');
+      cylinder(x + width * .2, y + depth * .2, width * .6, depth * .6, .02, .07, .13, .16, HAUS_THEME.oak.dark);
+      cylinder(centerX - 2, centerY - 2, 4, 4, .06, height - .3, .022, .022, HAUS_THEME.oak.dark);
       cylinder(x, y, width, depth, height - .34, height, .14, .23, color);
       return;
     }
@@ -446,11 +467,11 @@ function renderFurniture(parentGroup, factor, rows) {
     if (type === 'plant') {
       const centerX = (x + width / 2 - factor.ox) / factor.s;
       const centerZ = (y + depth / 2 - factor.oy) / factor.s;
-      cylinder(x + width * .1, y + depth * .1, width * .8, depth * .8, .02, .28, .13, .16, '#b08d65');
+      cylinder(x + width * .1, y + depth * .1, width * .8, depth * .8, .02, .28, .13, .16, HAUS_THEME.oak.surface);
       const stemHeight = height * .55;
       const stem = new THREE.Mesh(
         new THREE.CylinderGeometry(.015, .02, stemHeight, 8),
-        furnitureMaterial('#637c60')
+        furnitureMaterial(HAUS_THEME.garden.green)
       );
       stem.position.set(centerX, .28 + stemHeight / 2, centerZ);
       group.add(stem);
@@ -461,7 +482,7 @@ function renderFurniture(parentGroup, factor, rows) {
       ].forEach(([offsetX, leafY, offsetZ, rotation]) => {
         const leaf = new THREE.Mesh(
           new THREE.SphereGeometry(1, 10, 8),
-          furnitureMaterial(leafY > 1 ? '#799171' : '#668267')
+          furnitureMaterial(leafY > 1 ? HAUS_THEME.garden.greenLight : HAUS_THEME.garden.green)
         );
         leaf.position.set(centerX + offsetX, Math.min(leafY, height - .08), centerZ + offsetZ);
         leaf.scale.set(.12, .25, .1);
@@ -476,13 +497,13 @@ function renderFurniture(parentGroup, factor, rows) {
       const panelWidth = Math.max(14, width * .16);
       put(x, y, panelWidth, depth, 0, height - .08, color);
       put(x + width - panelWidth, y, panelWidth, depth, 0, height - .08, color);
-      put(x - 3, y + depth / 2 - 2, width + 6, 4, height - .08, height, '#9a866a');
+      put(x - 3, y + depth / 2 - 2, width + 6, 4, height - .08, height, HAUS_THEME.oak.surface);
       return;
     }
 
     if (type === 'tv') {
-      put(x, y, width, depth, base, height, '#171b1e');
-      rawPut(x + 4, y + depth, width - 8, 1, base + .05, height - .05, '#323a3e');
+      put(x, y, width, depth, base, height, HAUS_THEME.neutrals.black);
+      rawPut(x + 4, y + depth, width - 8, 1, base + .05, height - .05, HAUS_THEME.neutrals.dark);
       return;
     }
 
@@ -500,10 +521,10 @@ function renderFurniture(parentGroup, factor, rows) {
       put(x, y, width, depth, height - topThickness, height, color);
       [[x + insetX, y + insetY], [x + width - insetX - legWidth, y + insetY],
         [x + insetX, y + depth - insetY - legWidth], [x + width - insetX - legWidth, y + depth - insetY - legWidth]]
-        .forEach(([legX, legY]) => put(legX, legY, legWidth, legWidth, .04, height - topThickness, '#514b45'));
+        .forEach(([legX, legY]) => put(legX, legY, legWidth, legWidth, .04, height - topThickness, HAUS_THEME.oak.dark));
       if (type === 'desk') {
-        put(x + 9, y + depth - 10, width * .36, 7, .48, .64, '#b08d65');
-        put(x + width * .18, y + depth - 2, 12, 2, .54, .57, '#77736d');
+        put(x + 9, y + depth - 10, width * .36, 7, .48, .64, HAUS_THEME.oak.surface);
+        put(x + width * .18, y + depth - 2, 12, 2, .54, .57, HAUS_THEME.neutrals.metal);
       }
       if (type === 'diningTable') {
         const chairWidth = 24;
@@ -515,9 +536,9 @@ function renderFurniture(parentGroup, factor, rows) {
           [x + width + 8, y + depth * .68]
         ];
         chairPositions.forEach(([chairX, chairY]) => {
-          put(chairX + 3, chairY + 3, chairWidth - 6, chairDepth - 6, .05, .43, '#514b45');
-          put(chairX, chairY, chairWidth, chairDepth, .43, .5, '#d7d1c7');
-          put(chairX + (chairX < x ? 0 : chairWidth - 5), chairY, 5, chairDepth, .5, .86, '#7b766e');
+          put(chairX + 3, chairY + 3, chairWidth - 6, chairDepth - 6, .05, .43, HAUS_THEME.oak.dark);
+          put(chairX, chairY, chairWidth, chairDepth, .43, .5, HAUS_THEME.neutrals.linen);
+          put(chairX + (chairX < x ? 0 : chairWidth - 5), chairY, 5, chairDepth, .5, .86, HAUS_THEME.neutrals.metal);
         });
       }
       return;
@@ -527,21 +548,21 @@ function renderFurniture(parentGroup, factor, rows) {
       const legWidth = 4;
       [[x + 4, y + 4], [x + width - legWidth - 4, y + 4],
         [x + 4, y + depth - legWidth - 4], [x + width - legWidth - 4, y + depth - legWidth - 4]]
-        .forEach(([legX, legY]) => put(legX, legY, legWidth, legWidth, .04, .45, '#514b45'));
+        .forEach(([legX, legY]) => put(legX, legY, legWidth, legWidth, .04, .45, HAUS_THEME.oak.dark));
       put(x + 3, y + 3, width - 6, depth - 6, .45, .52, color);
-      put(x + 3, y + 3, width - 6, 5, .51, height, '#77736d');
+      put(x + 3, y + 3, width - 6, 5, .51, height, HAUS_THEME.neutrals.metal);
       return;
     }
 
     if (type === 'island') {
       const countertopWidth = width + (row.countertopOverhang || 0);
-      put(x + 5, y + 5, width - 10, depth - 10, .05, height - .08, '#d1ccc3');
-      put(x, y, countertopWidth, depth + 40, height - .08, height, '#f4f1eb');
+      put(x + 5, y + 5, width - 10, depth - 10, .05, height - .08, HAUS_THEME.neutrals.linen);
+      put(x, y, countertopWidth, depth + 40, height - .08, height, HAUS_THEME.neutrals.white);
       const moduleWidths = row.moduleWidths || Array(3).fill(width / 3);
       let moduleX = x;
       moduleWidths.forEach(moduleWidth => {
-        put(moduleX + 3, y + depth - 9, moduleWidth - 6, 4, .45, .68, '#e6e1d8');
-        put(moduleX + moduleWidth / 2 - 5, y + depth - 4, 10, 3, .56, .59, '#8b877f');
+        put(moduleX + 3, y + depth - 9, moduleWidth - 6, 4, .45, .68, HAUS_THEME.neutrals.linen);
+        put(moduleX + moduleWidth / 2 - 5, y + depth - 4, 10, 3, .56, .59, HAUS_THEME.neutrals.metal);
         moduleX += moduleWidth;
       });
       return;
@@ -551,18 +572,18 @@ function renderFurniture(parentGroup, factor, rows) {
       const benchDepth = Math.min(.46 * factor.s, depth);
       const benchY = y + depth - benchDepth;
       const benchHeight = .42;
-      put(x + 2, benchY, width - 4, benchDepth, 0, benchHeight, '#c8c1b6');
+      put(x + 2, benchY, width - 4, benchDepth, 0, benchHeight, HAUS_THEME.neutrals.linen);
 
       const drawerGap = 4;
       const drawerWidth = (width - drawerGap * 4) / 3;
       for (let drawer = 0; drawer < 3; drawer++) {
         const drawerX = x + drawerGap + drawer * (drawerWidth + drawerGap);
-        put(drawerX, benchY - 2, drawerWidth, 4, .06, .37, '#d7d0c6');
+        put(drawerX, benchY - 2, drawerWidth, 4, .06, .37, HAUS_THEME.neutrals.linen);
       }
-      rawPut(x + 5, benchY + 4, width - 10, benchDepth - 8, benchHeight, .52, '#d8c4a8');
+      rawPut(x + 5, benchY + 4, width - 10, benchDepth - 8, benchHeight, .52, HAUS_THEME.neutrals.linen);
 
       const panelY = y + depth - 7;
-      put(x, panelY, width, 7, .52, 2.05, '#71513a');
+      put(x, panelY, width, 7, .52, 2.05, HAUS_THEME.oak.dark);
       const panelFrontY = panelY + 6;
       const slatCount = 22;
       const slatWidth = 4;
@@ -575,21 +596,21 @@ function renderFurniture(parentGroup, factor, rows) {
           4,
           .52,
           2.05,
-          slat % 2 ? '#a77a4f' : '#b18459'
+          slat % 2 ? HAUS_THEME.oak.surface : HAUS_THEME.oak.surface
         );
       }
 
       const hookCount = 5;
       for (let hook = 0; hook < hookCount; hook++) {
         const hookX = x + (hook + 1) * width / (hookCount + 1);
-        put(hookX - 3, panelFrontY, 6, 3, 1.64, 1.73, '#252525');
-        put(hookX - 1, panelFrontY, 2, 12, 1.65, 1.69, '#252525');
-        put(hookX - 1, panelFrontY, 2, 3, 1.68, 1.77, '#252525');
+        put(hookX - 3, panelFrontY, 6, 3, 1.64, 1.73, HAUS_THEME.neutrals.black);
+        put(hookX - 1, panelFrontY, 2, 12, 1.65, 1.69, HAUS_THEME.neutrals.black);
+        put(hookX - 1, panelFrontY, 2, 3, 1.68, 1.77, HAUS_THEME.neutrals.black);
       }
 
       const shelfDepth = .24 * factor.s;
       const shelfY = y + depth - shelfDepth;
-      put(x, shelfY, width, shelfDepth, 2.05, 2.15, '#ad7b4d');
+      put(x, shelfY, width, shelfDepth, 2.05, 2.15, HAUS_THEME.oak.surface);
       box(group, factor, x + 8, shelfY - 2, x + width - 8, shelfY, 2.02, 2.04, wardrobeLedMaterial);
       return;
     }
@@ -606,11 +627,11 @@ function renderFurniture(parentGroup, factor, rows) {
         const panelX = x + i * panelWidth;
         put(panelX + 3, frontY, panelWidth - 6, panelDepth, bottom + .05, height - .05, tint(color, .16));
         if (panelCount > 1) {
-          put(panelX + panelWidth - 8, y + depth + 1, 3, 2, bottom + .65, Math.min(height - .15, bottom + 1.05), '#716b61');
+          put(panelX + panelWidth - 8, y + depth + 1, 3, 2, bottom + .65, Math.min(height - .15, bottom + 1.05), HAUS_THEME.neutrals.metal);
         }
       }
       if (type === 'baseCabinet') {
-        put(x, y, width, depth, .08, .15, '#766f65');
+        put(x, y, width, depth, .08, .15, HAUS_THEME.neutrals.metal);
       }
       return;
     }
@@ -621,27 +642,27 @@ function renderFurniture(parentGroup, factor, rows) {
     }
 
     if (type === 'countertop') {
-      put(x, y, width, depth, height - .045, height, '#f4f1eb');
+      put(x, y, width, depth, height - .045, height, HAUS_THEME.neutrals.white);
       return;
     }
 
     if (type === 'sink') {
-      put(x, y, width, depth, height - .025, height, '#aebfc2');
-      put(x + 5, y + 5, width - 10, depth - 10, height - .02, height + .003, '#738d93');
-      put(x + 9, y + 9, width - 18, depth - 18, height + .004, height + .009, '#b8cbd0');
+      put(x, y, width, depth, height - .025, height, HAUS_THEME.neutrals.metal);
+      put(x + 5, y + 5, width - 10, depth - 10, height - .02, height + .003, HAUS_THEME.neutrals.metal);
+      put(x + 9, y + 9, width - 18, depth - 18, height + .004, height + .009, HAUS_THEME.neutrals.tile);
       return;
     }
 
     if (type === 'faucet') {
-      cylinder(x + width * .35, y, width * .3, depth * .3, base, height, .018, .018, '#68777b');
-      put(x + width * .2, y + depth * .25, width * .65, depth * .25, height - .06, height - .035, '#68777b');
+      cylinder(x + width * .35, y, width * .3, depth * .3, base, height, .018, .018, HAUS_THEME.neutrals.metal);
+      put(x + width * .2, y + depth * .25, width * .65, depth * .25, height - .06, height - .035, HAUS_THEME.neutrals.metal);
       return;
     }
 
     if (type === 'coffeeMachine' || type === 'appliance') {
       put(x, y, width, depth, base, height, color);
-      put(x + 4, y + depth - 4, width - 8, 3, base + .12, Math.min(height - .08, base + .25), '#323b3e');
-      put(x + width * .28, y + depth - 5, width * .44, 3, base + .32, Math.min(height - .06, base + .39), '#d4e5e8');
+      put(x + 4, y + depth - 4, width - 8, 3, base + .12, Math.min(height - .08, base + .25), HAUS_THEME.neutrals.dark);
+      put(x + width * .28, y + depth - 5, width * .44, 3, base + .32, Math.min(height - .06, base + .39), HAUS_THEME.neutrals.white);
       return;
     }
 
@@ -652,47 +673,47 @@ function renderFurniture(parentGroup, factor, rows) {
 
     if (type === 'oven') {
       put(x, y, width, depth, base, height, color);
-      rawPut(x + 5, y + depth - 1, width - 10, 2, base + .08, height - .08, '#202629');
-      rawPut(x + 9, y + depth, width - 18, 1, base + .16, height - .2, '#353e41');
-      rawPut(x + 12, y + depth + 1, width * .4, 2, height - .12, height - .08, '#bdc6c3');
-      rawPut(x + width * .62, y + depth + 1, width * .25, 2, height - .1, height - .06, '#b8d0d2');
+      rawPut(x + 5, y + depth - 1, width - 10, 2, base + .08, height - .08, HAUS_THEME.neutrals.black);
+      rawPut(x + 9, y + depth, width - 18, 1, base + .16, height - .2, HAUS_THEME.neutrals.dark);
+      rawPut(x + 12, y + depth + 1, width * .4, 2, height - .12, height - .08, HAUS_THEME.neutrals.metal);
+      rawPut(x + width * .62, y + depth + 1, width * .25, 2, height - .1, height - .06, HAUS_THEME.scene.glass);
       return;
     }
 
     if (type === 'microwave') {
       put(x, y, width, depth, base, height, color);
-      rawPut(x + 4, y + depth - 1, width * .67, 2, base + .06, height - .06, '#202629');
-      rawPut(x + 8, y + depth, width * .55, 1, base + .11, height - .11, '#394447');
-      rawPut(x + width * .74, y + depth - 1, width * .19, 2, base + .05, height - .05, '#4d5555');
-      rawPut(x + width * .76, y + depth + 1, width * .15, 2, height - .12, height - .08, '#b8d0d2');
-      rawPut(x + width * .78, y + depth + 1, width * .1, 2, base + .13, base + .17, '#d6d8d2');
+      rawPut(x + 4, y + depth - 1, width * .67, 2, base + .06, height - .06, HAUS_THEME.neutrals.black);
+      rawPut(x + 8, y + depth, width * .55, 1, base + .11, height - .11, HAUS_THEME.neutrals.dark);
+      rawPut(x + width * .74, y + depth - 1, width * .19, 2, base + .05, height - .05, HAUS_THEME.neutrals.dark);
+      rawPut(x + width * .76, y + depth + 1, width * .15, 2, height - .12, height - .08, HAUS_THEME.scene.glass);
+      rawPut(x + width * .78, y + depth + 1, width * .1, 2, base + .13, base + .17, HAUS_THEME.neutrals.white);
       return;
     }
 
     if (type === 'cuttingBoard') {
       put(x, y, width, depth, height - .025, height, color);
-      put(x + width * .72, y + depth * .25, width * .07, depth * .48, height + .005, height + .009, '#ece4d7');
+      put(x + width * .72, y + depth * .25, width * .07, depth * .48, height + .005, height + .009, HAUS_THEME.neutrals.white);
       return;
     }
 
     if (type === 'washer') {
       put(x, y, width, depth, 0, height, color);
-      put(x + 3, y + depth - 6, width - 6, 4, height - .15, height - .04, '#d3d9d9');
-      put(x + width * .12, y + depth - 7, width * .18, 3, height - .1, height - .065, '#58666b');
-      frontCylinder(row, .13, .56, Math.min(width, depth) / factor.s * .31, '#566368');
-      frontCylinder(row, .16, .51, Math.min(width, depth) / factor.s * .24, '#c5d5d8');
+      put(x + 3, y + depth - 6, width - 6, 4, height - .15, height - .04, HAUS_THEME.neutrals.white);
+      put(x + width * .12, y + depth - 7, width * .18, 3, height - .1, height - .065, HAUS_THEME.neutrals.dark);
+      frontCylinder(row, .13, .56, Math.min(width, depth) / factor.s * .31, HAUS_THEME.neutrals.dark);
+      frontCylinder(row, .16, .51, Math.min(width, depth) / factor.s * .24, HAUS_THEME.neutrals.tile);
       return;
     }
 
     if (type === 'bed') {
-      put(x + 3, y + 3, width - 6, depth - 6, .08, .24, '#8b7661');
-      put(x, y, width, depth, .24, height - .06, '#f4f1eb');
+      put(x + 3, y + 3, width - 6, depth - 6, .08, .24, HAUS_THEME.oak.surface);
+      put(x, y, width, depth, .24, height - .06, HAUS_THEME.neutrals.white);
       const headDepth = Math.min(28, depth * .18);
       if (!row.oakHeadboard) {
-        put(x - 2, y - 2, width + 4, headDepth, height - .12, height + .12, '#a99a88');
+        put(x - 2, y - 2, width + 4, headDepth, height - .12, height + .12, HAUS_THEME.oak.surface);
       }
-      put(x + width * .08, y + headDepth, width * .38, depth * .16, height - .05, height + .03, '#fffdf8');
-      put(x + width * .54, y + headDepth, width * .38, depth * .16, height - .05, height + .03, '#fffdf8');
+      put(x + width * .08, y + headDepth, width * .38, depth * .16, height - .05, height + .03, HAUS_THEME.neutrals.white);
+      put(x + width * .54, y + headDepth, width * .38, depth * .16, height - .05, height + .03, HAUS_THEME.neutrals.white);
       put(x + 6, y + depth * .42, width - 12, depth * .48, height - .04, height + .015, color);
 
       if (row.oakHeadboard) {
@@ -705,14 +726,14 @@ function renderFurniture(parentGroup, factor, rows) {
         const slatFrontY = backY + panelDepth + slatDepth;
         const panelTop = 1.34;
 
-        put(panelX, backY, totalWidth, panelDepth, .12, panelTop - .02, '#7d5d40');
+        put(panelX, backY, totalWidth, panelDepth, .12, panelTop - .02, HAUS_THEME.oak.dark);
         const slatCount = 31;
         const slatWidth = 7;
         const slatStep = (totalWidth - slatWidth) / (slatCount - 1);
         for (let slat = 0; slat < slatCount; slat++) {
-          rawPut(panelX + slat * slatStep, backY + panelDepth, slatWidth, slatDepth, .18, 1.30, slat % 2 ? '#b38a5e' : '#a87f55');
+          rawPut(panelX + slat * slatStep, backY + panelDepth, slatWidth, slatDepth, .18, 1.30, slat % 2 ? HAUS_THEME.oak.surface : HAUS_THEME.oak.surface);
         }
-        put(panelX - 2, backY, totalWidth + 4, panelDepth + slatDepth + 5, 1.30, panelTop, '#99724c');
+        put(panelX - 2, backY, totalWidth + 4, panelDepth + slatDepth + 5, 1.30, panelTop, HAUS_THEME.oak.surface);
         rawPut(panelX + 8, slatFrontY + 3, totalWidth - 16, 2, 1.275, 1.295, null, wardrobeLedMaterial);
 
         const localPoint = (px, py) => {
@@ -730,88 +751,88 @@ function renderFurniture(parentGroup, factor, rows) {
           const nsTop = .53;
           const center = nx + wing / 2;
 
-          put(nx, backY, wing, nsDepth, .17, nsTop - .025, '#9c754f');
-          rawPut(nx - 2, backY, wing + 4, nsDepth + 4, nsTop - .025, nsTop, '#b28a60');
-          rawPut(nx + 3, nsFrontY, wing - 6, 2.5, .215, .345, '#b28a60');
-          rawPut(nx + 3, nsFrontY, wing - 6, 2.5, .365, .505, '#b28a60');
-          rawPut(nx + 11, nsFrontY + 2, wing - 22, 1.2, .326, .337, '#5f452d');
-          rawPut(nx + 11, nsFrontY + 2, wing - 22, 1.2, .476, .487, '#5f452d');
+          put(nx, backY, wing, nsDepth, .17, nsTop - .025, HAUS_THEME.oak.surface);
+          rawPut(nx - 2, backY, wing + 4, nsDepth + 4, nsTop - .025, nsTop, HAUS_THEME.oak.surface);
+          rawPut(nx + 3, nsFrontY, wing - 6, 2.5, .215, .345, HAUS_THEME.oak.surface);
+          rawPut(nx + 3, nsFrontY, wing - 6, 2.5, .365, .505, HAUS_THEME.oak.surface);
+          rawPut(nx + 11, nsFrontY + 2, wing - 22, 1.2, .326, .337, HAUS_THEME.oak.dark);
+          rawPut(nx + 11, nsFrontY + 2, wing - 22, 1.2, .476, .487, HAUS_THEME.oak.dark);
           rawPut(nx + 6, nsFrontY - 10, wing - 12, 2.5, .155, .175, null, wardrobeLedMaterial);
 
-          rawPut(center - 10, slatFrontY, 20, 2.5, .84, .93, '#2c2a27');
-          rawPut(center - 7, slatFrontY + 2.3, 5, 1.2, .858, .912, '#0f0f0e');
-          rawPut(center + 2, slatFrontY + 2.3, 5, 1.2, .858, .912, '#0f0f0e');
+          rawPut(center - 10, slatFrontY, 20, 2.5, .84, .93, HAUS_THEME.neutrals.black);
+          rawPut(center - 7, slatFrontY + 2.3, 5, 1.2, .858, .912, HAUS_THEME.neutrals.black);
+          rawPut(center + 2, slatFrontY + 2.3, 5, 1.2, .858, .912, HAUS_THEME.neutrals.black);
 
-          rawPut(center - 16, slatFrontY, 32, 5, 1.13, 1.17, '#3b352d');
+          rawPut(center - 16, slatFrontY, 32, 5, 1.13, 1.17, HAUS_THEME.neutrals.dark);
           rawPut(center - 14, slatFrontY + 1, 28, 3, 1.11, 1.128, null, wardrobeLedMaterial);
 
           const [lightX, lightY] = localPoint(center, slatFrontY + 6);
-          const light = new THREE.PointLight(0xffd6a0, .35, 1.8, 2);
+          const light = new THREE.PointLight(new THREE.Color(HAUS_THEME.scene.warmLight), .35, 1.8, 2);
           light.position.set((lightX - factor.ox) / factor.s, 1.04, (lightY - factor.oy) / factor.s);
           group.add(light);
         });
 
-        put(x + 4, y + depth * .76, width - 8, depth * .15, height - .025, height + .04, '#b39b78');
-        put(x + width * .16, y + headDepth + depth * .09, width * .27, depth * .09, height - .015, height + .07, '#c6ab82');
-        put(x + width * .57, y + headDepth + depth * .09, width * .27, depth * .09, height - .015, height + .07, '#aab2a1');
+        put(x + 4, y + depth * .76, width - 8, depth * .15, height - .025, height + .04, HAUS_THEME.neutrals.linen);
+        put(x + width * .16, y + headDepth + depth * .09, width * .27, depth * .09, height - .015, height + .07, HAUS_THEME.neutrals.linen);
+        put(x + width * .57, y + headDepth + depth * .09, width * .27, depth * .09, height - .015, height + .07, HAUS_THEME.textiles.sage);
       }
       return;
     }
 
     if (type === 'shower') {
-      put(x, y, width, depth, 0, .06, '#dcecf1');
-      put(x + width * .62, y + depth * .3, 6, 6, .06, .075, '#8f9a9d');
+      put(x, y, width, depth, 0, .06, HAUS_THEME.bath.water);
+      put(x + width * .62, y + depth * .3, 6, 6, .06, .075, HAUS_THEME.neutrals.metal);
       box(group, factor, x + width - 2, y + 4, x + width, y + depth, .06, 2, windowGlassMaterial);
       box(group, factor, x + 4, y + depth - 2, x + width * .62, y + depth, .06, 2, windowGlassMaterial);
-      put(x + 8, y + 3, 4, 4, 1, 2.05, '#9da9aa');
-      put(x + 4, y + 3, 14, 6, 1.95, 2.02, '#9da9aa');
+      put(x + 8, y + 3, 4, 4, 1, 2.05, HAUS_THEME.neutrals.metal);
+      put(x + 4, y + 3, 14, 6, 1.95, 2.02, HAUS_THEME.neutrals.metal);
       return;
     }
 
     if (type === 'hob') {
-      put(x, y, width, depth, height, height + .012, '#1d2124');
-      [[.3, .3], [.7, .3], [.3, .7], [.7, .7]].forEach(([fx, fy]) => cylinder(x + width * fx - 4, y + depth * fy - 4, 8, 8, height + .012, height + .02, .06, .06, '#3a4044'));
+      put(x, y, width, depth, height, height + .012, HAUS_THEME.neutrals.black);
+      [[.3, .3], [.7, .3], [.3, .7], [.7, .7]].forEach(([fx, fy]) => cylinder(x + width * fx - 4, y + depth * fy - 4, 8, 8, height + .012, height + .02, .06, .06, HAUS_THEME.neutrals.dark));
       return;
     }
 
     if (type === 'stool') {
       cylinder(x, y, width, depth, .64, .7, .17, .17, color);
-      cylinder(x + width / 2 - 2, y + depth / 2 - 2, 4, 4, .05, .64, .02, .02, '#6b6f72');
-      cylinder(x, y, width, depth, .02, .05, .14, .14, '#6b6f72');
+      cylinder(x + width / 2 - 2, y + depth / 2 - 2, 4, 4, .05, .64, .02, .02, HAUS_THEME.neutrals.metal);
+      cylinder(x, y, width, depth, .02, .05, .14, .14, HAUS_THEME.neutrals.metal);
       return;
     }
 
     if (type === 'bathtub') {
       const rim = 8;
-      put(x + rim, y + rim, width - rim * 2, depth - rim * 2, .06, .22, '#f5f4ef');
-      put(x + rim, y + rim, width - rim * 2, depth - rim * 2, .22, .24, '#cfe8ed');
+      put(x + rim, y + rim, width - rim * 2, depth - rim * 2, .06, .22, HAUS_THEME.neutrals.white);
+      put(x + rim, y + rim, width - rim * 2, depth - rim * 2, .22, .24, HAUS_THEME.bath.water);
       put(x, y, rim, depth, .06, height - .04, color);
       put(x + width - rim, y, rim, depth, .06, height - .04, color);
       put(x + rim, y, width - rim * 2, rim, .06, height - .04, color);
       put(x + rim, y + depth - rim, width - rim * 2, rim, .06, height - .04, color);
-      put(x, y, width, rim, height - .06, height, '#fffdf8');
-      put(x, y + depth - rim, width, rim, height - .06, height, '#fffdf8');
-      put(x, y + rim, rim, depth - rim * 2, height - .06, height, '#fffdf8');
-      put(x + width - rim, y + rim, rim, depth - rim * 2, height - .06, height, '#fffdf8');
+      put(x, y, width, rim, height - .06, height, HAUS_THEME.neutrals.white);
+      put(x, y + depth - rim, width, rim, height - .06, height, HAUS_THEME.neutrals.white);
+      put(x, y + rim, rim, depth - rim * 2, height - .06, height, HAUS_THEME.neutrals.white);
+      put(x + width - rim, y + rim, rim, depth - rim * 2, height - .06, height, HAUS_THEME.neutrals.white);
       return;
     }
 
     if (type === 'toilet') {
       const cx = x + width * .5;
       const cy = y + depth * .6;
-      put(cx - width * .32, y + depth * .04, width * .64, depth * .26, .04, .85, '#f8f8f4');
-      cylinder(cx - width * .32, cy - depth * .2, width * .64, depth * .48, .34, .47, width / factor.s * .24, width / factor.s * .3, '#f4f5f2');
-      cylinder(cx - width * .34, cy - depth * .2, width * .68, depth * .5, .47, .51, width / factor.s * .31, width / factor.s * .31, '#dfe4e2');
+      put(cx - width * .32, y + depth * .04, width * .64, depth * .26, .04, .85, HAUS_THEME.neutrals.white);
+      cylinder(cx - width * .32, cy - depth * .2, width * .64, depth * .48, .34, .47, width / factor.s * .24, width / factor.s * .3, HAUS_THEME.neutrals.white);
+      cylinder(cx - width * .34, cy - depth * .2, width * .68, depth * .5, .47, .51, width / factor.s * .31, width / factor.s * .31, HAUS_THEME.neutrals.white);
       return;
     }
 
     if (type === 'vanity') {
-      put(x, y, width, depth, 0, height - .08, '#b9aa97');
-      put(x - 3, y - 3, width + 6, depth + 6, height - .08, height, '#f1eee8');
-      put(x, y + depth - 5, width, 3, .16, height - .16, '#8e877d');
+      put(x, y, width, depth, 0, height - .08, HAUS_THEME.oak.surface);
+      put(x - 3, y - 3, width + 6, depth + 6, height - .08, height, HAUS_THEME.neutrals.white);
+      put(x, y + depth - 5, width, 3, .16, height - .16, HAUS_THEME.neutrals.metal);
       const basinW = width * .55;
       const basinD = depth * .42;
-      put(x + (width - basinW) / 2, y + (depth - basinD) / 2, basinW, basinD, height, height + .025, '#c4d4d7');
+      put(x + (width - basinW) / 2, y + (depth - basinD) / 2, basinW, basinD, height, height + .025, HAUS_THEME.neutrals.tile);
       return;
     }
 
@@ -1183,8 +1204,8 @@ function renderDoors(parentGroup, factor, doors) {
 }
 
 function renderStairs() {
-  const stairMaterial = material('#b98952');
-  const riserMaterial = material('#f7f6f1');
+  const stairMaterial = material(HAUS_THEME.oak.surface);
+  const riserMaterial = material(HAUS_THEME.walls.interior);
   const treadThickness = config.stairs.treadThickness;
   const count = config.stairs.steps;
   const { leftStartX, runWidth, rightStartX, endX } = config.stairs;
@@ -1233,7 +1254,7 @@ const garageAccessWallClosure = box(
   garageAccessWall.y + garageAccessWall.depth,
   0,
   garageAccessDoorConfig.height,
-  outerWallMaterial
+  exteriorWallSurfaces({ ...garageAccessWall, outer: true })
 );
 garageAccessWallClosure.name = 'garageAccessWallClosure';
 garageAccessWallClosure.userData.garageClosure = true;
@@ -1283,7 +1304,7 @@ const cellarGroup = new THREE.Group();
 cellarGroup.name = 'cellar';
 cellarGroup.position.y = -cellarConfig.depth;
 houseRoot.add(cellarGroup);
-const cellarFloorMaterial = material('#96928a', .94);
+const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
 box(
   cellarGroup,
   F.ground,

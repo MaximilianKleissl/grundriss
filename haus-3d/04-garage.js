@@ -8,11 +8,11 @@ const garageAnchor = housePlanPoint(
 const garageGroup = new THREE.Group();
 garageGroup.name = 'garage';
 garageGroup.position.set(garageAnchor.x, houseBaseY, houseRoot.position.z);
-const garageWallMaterial = material('#e4dfd5', .88);
-const garageRoofMaterial = material('#777a78', .82);
-const garageFloorMaterial = material('#85847f', .92);
-const garageDoorMaterial = material('#d7d6d1', .75);
-const garageTrackMaterial = material('#777b7a', .72, .12);
+const garageWallMaterial = material(HAUS_THEME.walls.exterior, .88);
+const garageRoofMaterial = material(HAUS_THEME.neutrals.metal, .82);
+const garageFloorMaterial = material(HAUS_THEME.neutrals.stone, .92);
+const garageDoorMaterial = material(HAUS_THEME.neutrals.linen, .75);
+const garageTrackMaterial = material(HAUS_THEME.neutrals.metal, .72, .12);
 const garageAccessWidth = garageConfig.accessDoorWidth / F.ground.s;
 const garageAccessHeight = garageConfig.accessDoorHeight;
 const garageDoorWidth = Math.min(garageConfig.doorWidth, garageConfig.depth - .4);
@@ -173,7 +173,7 @@ if (drivewayLength > .05) {
     drivewayLength,
     .12,
     garageDoorWidth,
-    material('#777570', .9),
+    material(HAUS_THEME.neutrals.metal, .9),
     drivewayLength / 2,
     0,
     0

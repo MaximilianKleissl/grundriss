@@ -37,7 +37,7 @@ siteAxesGroup.name = 'siteAxes';
 siteGroup.add(siteAxesGroup);
 const dark = matchMedia('(prefers-color-scheme:dark)').matches;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(dark ? 0x1b2026 : 0xdfe9f2).convertSRGBToLinear();
+scene.background = new THREE.Color(dark ? HAUS_THEME.scene.skyDark : HAUS_THEME.scene.sky).convertSRGBToLinear();
 
 const cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 200);
 const sceneTarget = siteGroup.localToWorld(new THREE.Vector3(0, plotCenterY, plot.length / 2));
@@ -83,9 +83,9 @@ function resizePlanCamera() {
   planCam.updateProjectionMatrix();
 }
 resizePlanCamera();
-const ambientLight = new THREE.HemisphereLight(0xc9d5e0, 0x51483e, .35);
+const ambientLight = new THREE.HemisphereLight(HAUS_THEME.scene.ambient, HAUS_THEME.scene.groundTint, .35);
 scene.add(ambientLight);
-const sun = new THREE.DirectionalLight(0xfff5e8, .55);
+const sun = new THREE.DirectionalLight(HAUS_THEME.scene.sun, .55);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -40;

@@ -2,11 +2,11 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: 75, y: 503, width: groundStairDividerX - 75, depth: 317, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { x: hallwayWardrobeX, y: hallwayWardrobeY, width: hallwayWardrobeLeftWidth, depth: hallwayWardrobeDepth, height: 2.5, color: "#c8c1b6", type: "tallCabinet", rotation: 180, name: "Garderobe links" },
-  { x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeNicheWidth, depth: hallwayWardrobeDepth, height: 2.5, color: "#c8c1b6", type: "hallNiche", name: "Garderobe mit Sitznische" },
-  { x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: "#c8c1b6", type: "wallCabinet", name: "Hochschrank über Sitznische links" },
-  { x: hallwayWardrobeNicheX + hallwayWardrobeUpperWidth + hallwayWardrobeUpperGap, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: "#c8c1b6", type: "wallCabinet", name: "Hochschrank über Sitznische rechts" },
-  { x: hallwayWardrobeRightX, y: hallwayWardrobeY, width: hallwayWardrobeRightWidth, depth: hallwayWardrobeDepth, height: 2.5, color: "#c8c1b6", type: "tallCabinet", rotation: 180, name: "Garderobe rechts" },
+  { x: hallwayWardrobeX, y: hallwayWardrobeY, width: hallwayWardrobeLeftWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe links" },
+  { x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeNicheWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "hallNiche", name: "Garderobe mit Sitznische" },
+  { x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "Hochschrank über Sitznische links" },
+  { x: hallwayWardrobeNicheX + hallwayWardrobeUpperWidth + hallwayWardrobeUpperGap, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "Hochschrank über Sitznische rechts" },
+  { x: hallwayWardrobeRightX, y: hallwayWardrobeY, width: hallwayWardrobeRightWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe rechts" },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Flur", x: 280, y: 660, sub: "8,5 m²" },

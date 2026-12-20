@@ -14,8 +14,8 @@ const stepDepth = 0.5;
 const stepWidth = 1.9;
 const entranceGroundY = plot.slope * entrancePoint.z + .02;
 const stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
-const stepMaterial = material('#85847f', .88);
-const stepTreadMaterial = material('#c5c1b6', .78);
+const stepMaterial = material(HAUS_THEME.neutrals.stone, .88);
+const stepTreadMaterial = material(HAUS_THEME.neutrals.linen, .78);
 const stepTreadThickness = .045;
 const entranceStepMeshes = [];
 for (let step = 0; step < stepCount; step++) {
@@ -69,11 +69,11 @@ const terraceGroup = new THREE.Group();
 terraceGroup.name = 'terrace';
 terraceGroup.position.set(terraceAnchor.x, houseBaseY, terraceAnchor.z);
 terraceGroup.rotation.y = houseYaw;
-const terraceBaseMaterial = material('#967044', .82);
+const terraceBaseMaterial = material(HAUS_THEME.oak.dark, .82);
 const terraceBoardMaterials = [
-  material('#ad8050', .72),
-  material('#b58a59', .72),
-  material('#a77b4c', .72),
+  material(HAUS_THEME.oak.surface, .72),
+  material(HAUS_THEME.oak.surface, .72),
+  material(HAUS_THEME.oak.surface, .72),
 ];
 addSiteBox(
   terraceGroup,

@@ -98,7 +98,7 @@ const terraceSideWallStartZ = neighborConfig.streetSetback + neighborConfig.hous
 const terraceSideWallEndZ = plot.length;
 const terraceSideWallStartX = -plotWidthAt(terraceSideWallStartZ) / 2;
 const terraceSideWallEndX = -plotWidthAt(terraceSideWallEndZ) / 2;
-const terraceSideWallMaterial = material('#938f86', .92);
+const terraceSideWallMaterial = material(HAUS_THEME.neutrals.stone, .92);
 terraceSideWallMaterial.side = THREE.DoubleSide;
 function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, meshMaterial, name) {
   const dx = endX - startX;

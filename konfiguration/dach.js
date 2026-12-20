@@ -3,7 +3,7 @@ window.HAUS_KONFIGURATION.roof = {
   overhang: 0.6,
   thickness: 0.14,
   ridgeHeightOffset: 0.05,
-  material: "#b5543a",
+  material: HAUS_THEME.walls.roof,
 };
 window.HAUS_KONFIGURATION.ceiling = {
   x: 143 + upperOuterWallThickness,

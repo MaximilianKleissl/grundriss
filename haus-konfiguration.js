@@ -1,5 +1,5 @@
-const tile = "#cfd8dc";
-const oakVinyl = "#d9bf93";
+const tile = HAUS_THEME.neutrals.tile;
+const oakVinyl = HAUS_THEME.oak.floor;
 const groundScale = 130.2;
 const upperScale = 126.6;
 const groundOuterWallThickness = 0.36 * groundScale;
@@ -104,7 +104,7 @@ const siteFeatures = {
     rotation: 90,
     netHeight: 2.2,
   },
-  bungalow: { width: 8, length: 17, eavesHeight: 3, roofRise: 1.8, gapBehind: 20, boundaryGap: 2, terraceWidth: 5, terraceDepth: 3, wallColor: "#e5c747", roofColor: "#a33b32" },
+  bungalow: { width: 8, length: 17, eavesHeight: 3, roofRise: 1.8, gapBehind: 20, boundaryGap: 2, terraceWidth: 5, terraceDepth: 3, wallColor: HAUS_THEME.walls.exterior, roofColor: HAUS_THEME.walls.roof },
   cellar: {
     depth: 2.5,
     floorThickness: 0.18,
@@ -129,8 +129,8 @@ const siteFeatures = {
     rearBoundaryWallThickness: 0.2,
     drivewaySideBoundaryWallHeight: 1,
     houses: {
-      terraceSide: { wallColor: '#e5c747', roofColor: '#5e625e' },
-      drivewaySide: { wallColor: '#d98245', roofColor: '#685e58' },
+      terraceSide: { wallColor: HAUS_THEME.walls.exterior, roofColor: HAUS_THEME.walls.roof },
+      drivewaySide: { wallColor: HAUS_THEME.walls.exterior, roofColor: HAUS_THEME.walls.roof },
     },
   },
   garden: {
@@ -149,7 +149,7 @@ const siteFeatures = {
     pathLights: [3, 7, 11, 15, 24.5],
     rearHedge: { startX: -1.75, width: 8.5, depth: 0.9, height: 2, zOffset: 0.7 },
   },
-  fence: { height: 1.8, postSpacing: 2.05, color: "#8a7359" },
+  fence: { height: 1.8, postSpacing: 2.05, color: HAUS_THEME.oak.surface },
 };
 
 window.HAUS_KONFIGURATION = {

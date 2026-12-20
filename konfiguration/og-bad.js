@@ -4,12 +4,12 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: 190, y: 473, width: 375, depth: 262, color: tile },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: 190, y: 735 - 1.2 * upperScale, width: 0.9 * upperScale, depth: 1.2 * upperScale, height: 0.05, color: "#bfe0ea", type: "shower" },
-  { x: 190, y: 200, width: upperBathroomWidth, depth: 0.9 * upperScale, height: 0.55, color: "#f5f4ef", type: "bathtub" },
-  { x: upperBathroomRight - 60, y: 355, width: 55, depth: 65, height: 0.4, color: "#fff", type: "toilet", rotation: 90 },
-  { x: 350, y: 735 - 57, width: 140, depth: 57, height: 0.85, color: "#e9e2d3", type: "vanity", rotation: 180 },
-  { x: 420, y: 735 - 28, width: 25, depth: 20, baseHeight: 0.85, height: 1.15, color: "#9da9aa", type: "faucet", rotation: 180 },
-  { x: 490, y: 735 - 51, width: 75, depth: 51, height: 2.5, color: "#e8e4dc", type: "tallCabinet", rotation: 180 },
+  { x: 190, y: 735 - 1.2 * upperScale, width: 0.9 * upperScale, depth: 1.2 * upperScale, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
+  { x: 190, y: 200, width: upperBathroomWidth, depth: 0.9 * upperScale, height: 0.55, color: HAUS_THEME.neutrals.white, type: "bathtub" },
+  { x: upperBathroomRight - 60, y: 355, width: 55, depth: 65, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
+  { x: 350, y: 735 - 57, width: 140, depth: 57, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
+  { x: 420, y: 735 - 28, width: 25, depth: 20, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },
+  { x: 490, y: 735 - 51, width: 75, depth: 51, height: 2.5, color: HAUS_THEME.neutrals.white, type: "tallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Bad", x: 300, y: 500, sub: "10,7 m²" },

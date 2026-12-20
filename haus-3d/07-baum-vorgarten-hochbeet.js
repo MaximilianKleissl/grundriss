@@ -13,7 +13,7 @@ treeMulch.position.y = .03;
 treeMulch.receiveShadow = true;
 treeBase.add(treeMulch);
 const gardenStoneGeometry = new THREE.DodecahedronGeometry(1, 0);
-const gardenStoneMaterial = material('#aaa79b', .94);
+const gardenStoneMaterial = material(HAUS_THEME.neutrals.stone, .94);
 [
   [-1.22, .13, -.15, [.28, .17, .24]],
   [.98, .13, -.78, [.32, .19, .23]],

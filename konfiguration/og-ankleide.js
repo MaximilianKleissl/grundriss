@@ -2,8 +2,8 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperRoomStartX, y: 702, width: 1173 - upperRoomStartX, depth: 273, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: upperRoomStartX + 3, y: 700, width: 379, depth: 60, height: 2, color: "#b08d5b", type: "wardrobe" },
-  { x: upperRoomStartX + 3, y: 920, width: 379, depth: 60, height: 2, color: "#b08d5b", type: "wardrobe", rotation: 180 },
+  { x: upperRoomStartX + 3, y: 700, width: 379, depth: 60, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe" },
+  { x: upperRoomStartX + 3, y: 920, width: 379, depth: 60, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Ankleide", x: (upperRoomStartX + 1173) / 2, y: 830, sub: "3,05 × 2,16 m · 6,6 m²", rect: [upperRoomStartX, 702, 1173, 975] },
