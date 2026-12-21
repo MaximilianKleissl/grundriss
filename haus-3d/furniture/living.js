@@ -1,0 +1,292 @@
+function buildTvFeatureWall(row, t) {
+  const { x, y, width, depth, height, color, accentColor, base, rawPut } = t;
+
+  rawPut(x, y, width, depth, base, height, color);
+
+  const slatWidth = 7;
+  const slatGap = 5;
+  const edgeInset = 8;
+  for (let slatX = x + edgeInset; slatX + slatWidth <= x + width - edgeInset; slatX += slatWidth + slatGap) {
+    rawPut(slatX, y + 1, slatWidth, depth, base, height, accentColor || HAUS_THEME.oak.surface);
+  }
+
+  rawPut(x + 3, y + depth - 1, 2, 2, base + .12, height - .12, HAUS_THEME.scene.led);
+  rawPut(x + width - 5, y + depth - 1, 2, 2, base + .12, height - .12, HAUS_THEME.scene.led);
+}
+
+function buildSeatWindowFrame(row, t) {
+  const { x, y, width, depth, height, color, accentColor, rawPut } = t;
+  const frameDepth = Math.min(24, depth * .3);
+  const frameWidth = Math.min(14, width * .1);
+  const frameY = y + depth - frameDepth;
+  const frameHeight = row.windowHead;
+  const sillHeight = row.windowSill;
+  const woodColor = color || HAUS_THEME.oak.surface;
+  const cushionColor = accentColor || HAUS_THEME.neutrals.linen;
+  const cushionThickness = .08;
+  const carcassTop = height - cushionThickness;
+  const drawerHeight = carcassTop - .06;
+
+  rawPut(x + 6, y + 7, width - 12, depth - 14, .05, carcassTop, HAUS_THEME.oak.dark);
+  rawPut(x, y + 6, 10, depth - 12, .05, carcassTop, woodColor);
+  rawPut(x + width - 10, y + 6, 10, depth - 12, .05, carcassTop, woodColor);
+
+  const drawerGap = 4;
+  const drawerWidth = (width - 12 - drawerGap) / 2;
+  [x + 4, x + 4 + drawerWidth + drawerGap].forEach(drawerX => {
+    rawPut(drawerX, y + 1, drawerWidth, 6, .08, drawerHeight, woodColor);
+    rawPut(drawerX + drawerWidth / 2 - 8, y, 16, 2, drawerHeight * .52, drawerHeight * .52 + .018, HAUS_THEME.oak.dark);
+  });
+
+  rawPut(x + 5, y + 6, width - 10, depth - 12, carcassTop, carcassTop + .025, woodColor);
+  rawPut(x + 7, y + 7, width - 14, depth - 19, carcassTop + .025, height, cushionColor);
+  rawPut(x + 22, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
+  rawPut(x + width - 64, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
+
+  rawPut(x, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
+  rawPut(x + width - frameWidth, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
+  rawPut(x, frameY, width, frameDepth, frameHeight, frameHeight + .1, woodColor);
+  rawPut(x + frameWidth, frameY, width - 2 * frameWidth, frameDepth, sillHeight - .04, sillHeight + .04, woodColor);
+}
+
+function buildSofa(row, t) {
+  const { x, y, width, depth, height, color, rawPut } = t;
+  const arm = Math.min(22, width * .08);
+  const backDepth = Math.min(34, depth * .24);
+  const frontInset = 12;
+  const cushionGap = 4;
+  const usableWidth = width - arm * 2;
+  const cushionWidth = (usableWidth - cushionGap * 2) / 3;
+  const cushionDepth = depth - frontInset - backDepth - cushionGap;
+
+  rawPut(x + 6, y + 5, width - 12, depth - 10, .15, .34, HAUS_THEME.neutrals.stone);
+  [[x + 14, y + 12], [x + width - 26, y + 12],
+    [x + 14, y + depth - 24], [x + width - 26, y + depth - 24]]
+    .forEach(([legX, legY]) => rawPut(legX, legY, 12, 12, .04, .18, HAUS_THEME.oak.dark));
+
+  rawPut(x, y + 5, arm, depth - 10, .28, height - .04, color);
+  rawPut(x + width - arm, y + 5, arm, depth - 10, .28, height - .04, color);
+  rawPut(x + arm, y + depth - backDepth, usableWidth, backDepth, .3, height, color);
+
+  for (let index = 0; index < 3; index++) {
+    const cushionX = x + arm + index * (cushionWidth + cushionGap);
+    rawPut(cushionX, y + frontInset, cushionWidth, cushionDepth, .32, .52, HAUS_THEME.neutrals.linen);
+    rawPut(cushionX, y + depth - backDepth + 4, cushionWidth, backDepth - 8, .42, height - .08, HAUS_THEME.neutrals.linen);
+  }
+}
+
+function buildRug(row, t) {
+  const { x, y, width, depth, height, color, accentColor, rawPut } = t;
+  const base = .005;
+  const border = 8;
+  const stripe = 4;
+  rawPut(x, y, width, depth, base, base + height, color);
+  const rugAccent = accentColor || tint(color, .12);
+  rawPut(x + border, y + border, width - border * 2, stripe, base + height, base + height + .006, rugAccent);
+  rawPut(x + border, y + depth - border - stripe, width - border * 2, stripe, base + height, base + height + .006, rugAccent);
+  rawPut(x + border, y + border, stripe, depth - border * 2, base + height, base + height + .006, rugAccent);
+  rawPut(x + width - border - stripe, y + border, stripe, depth - border * 2, base + height, base + height + .006, rugAccent);
+}
+
+function buildArmchair(row, t) {
+  const { x, y, width, depth, height, color, put } = t;
+  const arm = Math.min(13, width * .12, depth * .14);
+  put(x + arm, y + 8, width - arm * 2, depth - 22, .1, .32, HAUS_THEME.oak.dark);
+  put(x + arm + 5, y + 12, width - arm * 2 - 10, depth - 34, .32, .5, color);
+  put(x + arm, y + depth - 24, width - arm * 2, 18, .28, height, color);
+  put(x, y + 14, arm, depth - 22, .15, height, color);
+  put(x + width - arm, y + 14, arm, depth - 22, .15, height, color);
+}
+
+function buildPouf(row, t) {
+  const { x, y, width, depth, height, color, accentColor, cylinder, factor } = t;
+  const radius = Math.min(width, depth) / factor.s * .46;
+  cylinder(x, y, width, depth, .04, height * .65, radius * .92, radius, color);
+  cylinder(x + 4, y + 4, width - 8, depth - 8, height * .65, height, radius * .88, radius * .92, accentColor || tint(color, .12));
+}
+
+function buildRoundCoffeeTable(row, t) {
+  const { x, y, width, depth, height, color, cylinder, factor } = t;
+  const radius = Math.min(width, depth) / factor.s * .46;
+  cylinder(x, y, width, depth, height - .06, height, radius, radius, color);
+  cylinder(x + width * .4, y + depth * .4, width * .2, depth * .2, .08, height - .06, .045, .055, HAUS_THEME.oak.dark);
+  cylinder(x + width * .28, y + depth * .28, width * .44, depth * .44, .04, .09, .2, .2, HAUS_THEME.oak.dark);
+}
+
+function buildBookshelf(row, t) {
+  const { x, y, width, depth, height, color, put } = t;
+  const back = Math.min(7, width * .12);
+  const side = Math.min(7, depth * .08);
+  put(x, y, back, depth, .04, height, color);
+  put(x, y, width, side, .04, height, tint(color, .08));
+  put(x, y + depth - side, width, side, .04, height, tint(color, .08));
+  for (let shelf = 1; shelf <= 3; shelf++) {
+    const level = height * shelf / 4;
+    put(x + back, y + side, width - back, depth - side * 2, level, level + .045, HAUS_THEME.oak.surface);
+    const bookCount = 4;
+    const bookDepth = (depth - side * 2) / bookCount;
+    [HAUS_THEME.textiles.sage, HAUS_THEME.neutrals.linen, HAUS_THEME.neutrals.linen, HAUS_THEME.textiles.blue].forEach((bookColor, index) => {
+      put(x + back, y + side + index * bookDepth + 2, width - back - 3, bookDepth - 4,
+        level + .05, Math.min(height, level + .35), bookColor);
+    });
+  }
+}
+
+function buildFloorLamp(row, t) {
+  const { x, y, width, depth, height, color, cylinder } = t;
+  const centerX = x + width / 2;
+  const centerY = y + depth / 2;
+  cylinder(x + width * .2, y + depth * .2, width * .6, depth * .6, .02, .07, .13, .16, HAUS_THEME.oak.dark);
+  cylinder(centerX - 2, centerY - 2, 4, 4, .06, height - .3, .022, .022, HAUS_THEME.oak.dark);
+  cylinder(x, y, width, depth, height - .34, height, .14, .23, color);
+}
+
+function buildPlant(row, t) {
+  const { x, y, width, depth, height, cylinder, furnitureMaterial, factor, group } = t;
+  const centerX = (x + width / 2 - factor.ox) / factor.s;
+  const centerZ = (y + depth / 2 - factor.oy) / factor.s;
+  cylinder(x + width * .1, y + depth * .1, width * .8, depth * .8, .02, .28, .13, .16, HAUS_THEME.oak.surface);
+  const stemHeight = height * .55;
+  const stem = new THREE.Mesh(
+    new THREE.CylinderGeometry(.015, .02, stemHeight, 8),
+    furnitureMaterial(HAUS_THEME.garden.green)
+  );
+  stem.position.set(centerX, .28 + stemHeight / 2, centerZ);
+  group.add(stem);
+  [
+    [-.16, .55, -.08, -.5], [.14, .72, .08, .45],
+    [-.12, .91, .1, .55], [.16, 1.08, -.06, -.45],
+    [-.04, 1.27, .02, .1]
+  ].forEach(([offsetX, leafY, offsetZ, rotation]) => {
+    const leaf = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 10, 8),
+      furnitureMaterial(leafY > 1 ? HAUS_THEME.garden.greenLight : HAUS_THEME.garden.green)
+    );
+    leaf.position.set(centerX + offsetX, Math.min(leafY, height - .08), centerZ + offsetZ);
+    leaf.scale.set(.12, .25, .1);
+    leaf.rotation.z = rotation;
+    leaf.castShadow = true;
+    group.add(leaf);
+  });
+}
+
+function buildCurtain(row, t) {
+  const { x, y, width, depth, height, color, put } = t;
+  const panelWidth = Math.max(14, width * .16);
+  put(x, y, panelWidth, depth, 0, height - .08, color);
+  put(x + width - panelWidth, y, panelWidth, depth, 0, height - .08, color);
+  put(x - 3, y + depth / 2 - 2, width + 6, 4, height - .08, height, HAUS_THEME.oak.surface);
+}
+
+function buildTv(row, t) {
+  const { x, y, width, depth, height, put, rawPut, base } = t;
+  put(x, y, width, depth, base, height, HAUS_THEME.neutrals.black);
+  rawPut(x + 4, y + depth, width - 8, 1, base + .05, height - .05, HAUS_THEME.neutrals.dark);
+}
+
+function buildPillow(row, t) {
+  const { x, y, width, depth, height, color, put } = t;
+  put(x, y, width, depth, t.base, height - .04, color);
+  put(x + 4, y + 4, width - 8, depth - 8, height - .04, height, tint(color, .1));
+}
+
+function buildTable(row, t) {
+  const { x, y, width, depth, height, color, put } = t;
+  const type = row.type;
+  const topThickness = type === 'diningTable' ? .07 : .055;
+  const legWidth = type === 'diningTable' ? 8 : type === 'desk' ? 7 : 6;
+  const insetX = Math.min(14, width * .15);
+  const insetY = Math.min(14, depth * .12);
+  put(x, y, width, depth, height - topThickness, height, color);
+  [[x + insetX, y + insetY], [x + width - insetX - legWidth, y + insetY],
+    [x + insetX, y + depth - insetY - legWidth], [x + width - insetX - legWidth, y + depth - insetY - legWidth]]
+    .forEach(([legX, legY]) => put(legX, legY, legWidth, legWidth, .04, height - topThickness, HAUS_THEME.oak.dark));
+  if (type === 'desk') {
+    put(x + 9, y + depth - 10, width * .36, 7, .48, .64, HAUS_THEME.oak.surface);
+    put(x + width * .18, y + depth - 2, 12, 2, .54, .57, HAUS_THEME.neutrals.metal);
+  }
+  if (type === 'diningTable') {
+    const chairWidth = 24;
+    const chairDepth = 28;
+    const chairPositions = [
+      [x - chairWidth - 8, y + depth * .2],
+      [x - chairWidth - 8, y + depth * .68],
+      [x + width + 8, y + depth * .2],
+      [x + width + 8, y + depth * .68]
+    ];
+    chairPositions.forEach(([chairX, chairY]) => {
+      put(chairX + 3, chairY + 3, chairWidth - 6, chairDepth - 6, .05, .43, HAUS_THEME.oak.dark);
+      put(chairX, chairY, chairWidth, chairDepth, .43, .5, HAUS_THEME.neutrals.linen);
+      put(chairX + (chairX < x ? 0 : chairWidth - 5), chairY, 5, chairDepth, .5, .86, HAUS_THEME.neutrals.metal);
+    });
+  }
+}
+
+function buildChair(row, t) {
+  const { x, y, width, depth, height, color, put } = t;
+  const legWidth = 4;
+  [[x + 4, y + 4], [x + width - legWidth - 4, y + 4],
+    [x + 4, y + depth - legWidth - 4], [x + width - legWidth - 4, y + depth - legWidth - 4]]
+    .forEach(([legX, legY]) => put(legX, legY, legWidth, legWidth, .04, .45, HAUS_THEME.oak.dark));
+  put(x + 3, y + 3, width - 6, depth - 6, .45, .52, color);
+  put(x + 3, y + 3, width - 6, 5, .51, height, HAUS_THEME.neutrals.metal);
+}
+
+function buildStool(row, t) {
+  const { x, y, width, depth, height, color, cylinder } = t;
+  cylinder(x, y, width, depth, .64, .7, .17, .17, color);
+  cylinder(x + width / 2 - 2, y + depth / 2 - 2, 4, 4, .05, .64, .02, .02, HAUS_THEME.neutrals.metal);
+  cylinder(x, y, width, depth, .02, .05, .14, .14, HAUS_THEME.neutrals.metal);
+}
+
+function buildHallNiche(row, t) {
+  const { x, y, width, depth, put, rawPut, factor, group } = t;
+  const benchDepth = Math.min(.46 * factor.s, depth);
+  const benchY = y + depth - benchDepth;
+  const benchHeight = .42;
+  put(x + 2, benchY, width - 4, benchDepth, 0, benchHeight, HAUS_THEME.neutrals.linen);
+
+  const drawerGap = 4;
+  const drawerWidth = (width - drawerGap * 4) / 3;
+  for (let drawer = 0; drawer < 3; drawer++) {
+    const drawerX = x + drawerGap + drawer * (drawerWidth + drawerGap);
+    put(drawerX, benchY - 2, drawerWidth, 4, .06, .37, HAUS_THEME.neutrals.linen);
+  }
+  rawPut(x + 5, benchY + 4, width - 10, benchDepth - 8, benchHeight, .52, HAUS_THEME.neutrals.linen);
+
+  const panelY = y + depth - 7;
+  put(x, panelY, width, 7, .52, 2.05, HAUS_THEME.oak.dark);
+  const panelFrontY = panelY + 6;
+  const slatCount = 22;
+  const slatWidth = 4;
+  const slatStep = (width - slatWidth) / (slatCount - 1);
+  for (let slat = 0; slat < slatCount; slat++) {
+    rawPut(
+      x + slat * slatStep,
+      panelFrontY,
+      slatWidth,
+      4,
+      .52,
+      2.05,
+      slat % 2 ? HAUS_THEME.oak.surface : HAUS_THEME.oak.surface
+    );
+  }
+
+  const hookCount = 5;
+  for (let hook = 0; hook < hookCount; hook++) {
+    const hookX = x + (hook + 1) * width / (hookCount + 1);
+    put(hookX - 3, panelFrontY, 6, 3, 1.64, 1.73, HAUS_THEME.neutrals.black);
+    put(hookX - 1, panelFrontY, 2, 12, 1.65, 1.69, HAUS_THEME.neutrals.black);
+    put(hookX - 1, panelFrontY, 2, 3, 1.68, 1.77, HAUS_THEME.neutrals.black);
+  }
+
+  const shelfDepth = .24 * factor.s;
+  const shelfY = y + depth - shelfDepth;
+  put(x, shelfY, width, shelfDepth, 2.05, 2.15, HAUS_THEME.oak.surface);
+  box(group, factor, x + 8, shelfY - 2, x + width - 8, shelfY, 2.02, 2.04, wardrobeLedMaterial);
+}
+
+function buildHiddenDoor(row, t) {
+  const { x, y, width, depth, height, color, put } = t;
+  put(x, y, width, depth, 0, height, color);
+}
