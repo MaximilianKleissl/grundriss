@@ -214,7 +214,7 @@ function renderFurniture(parentGroup, factor, rows) {
   rows.forEach(row => {
     const group = new THREE.Group();
     parentGroup.add(group);
-    const { x, y, width, depth, height, type = 'box' } = row;
+    const { width, depth, height, type = 'box' } = row;
     const swap = row.rotation === 90 || row.rotation === 270;
     group.userData.info = `${row.name || typeNames[type] || 'Möbel'}: ${fmt(swap ? depth : width)} × ${fmt(swap ? width : depth)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
     if (row.variant) {

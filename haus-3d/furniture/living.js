@@ -233,7 +233,7 @@ function buildChair(row, t) {
 }
 
 function buildStool(row, t) {
-  const { x, y, width, depth, height, color, cylinder } = t;
+  const { x, y, width, depth, color, cylinder } = t;
   cylinder(x, y, width, depth, .64, .7, .17, .17, color);
   cylinder(x + width / 2 - 2, y + depth / 2 - 2, 4, 4, .05, .64, .02, .02, HAUS_THEME.neutrals.metal);
   cylinder(x, y, width, depth, .02, .05, .14, .14, HAUS_THEME.neutrals.metal);
