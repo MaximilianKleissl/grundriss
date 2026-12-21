@@ -9,8 +9,8 @@ const siteFeatures = (() => {
     x, y, width, depth, sill: 1.6, height: 0.6, fixed: false,
   });
   // Front/rear windows run along x, side windows along y.
-  const frontWindow = (x, y) => cellarWindow(x, y, 150, 47);
-  const sideWindow = (x, y) => cellarWindow(x, y, 47, 150);
+  const frontWindow = (x, y) => cellarWindow(x, y, 1.1521, 0.361);
+  const sideWindow = (x, y) => cellarWindow(x, y, 0.361, 1.1521);
 
   return {
     terrace: {
@@ -33,12 +33,12 @@ const siteFeatures = (() => {
       depth: 2.5,
       floorThickness: 0.18,
       windows: [
-        frontWindow(200, 112),
-        frontWindow(800, 112),
-        frontWindow(350, 1375),
-        frontWindow(800, 1375),
-        sideWindow(28, 600),
-        sideWindow(1088, 900),
+        frontWindow(1.5361, 0.8602),
+        frontWindow(6.1444, 0.8602),
+        frontWindow(2.6882, 10.5607),
+        frontWindow(6.1444, 10.5607),
+        sideWindow(0.2151, 4.6075),
+        sideWindow(8.3564, 6.9124),
       ],
     },
     neighbors: {

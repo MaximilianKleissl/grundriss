@@ -36,9 +36,9 @@ function setPlanMode(enabled) {
 
 function floorPoint(factor, x, y, height) {
   return houseRoot.localToWorld(new THREE.Vector3(
-    (x - factor.ox) / factor.s,
+    x - factor.ox,
     height,
-    (y - factor.oy) / factor.s
+    y - factor.oy
   ));
 }
 
@@ -46,8 +46,8 @@ function updateFirstPersonControls(x, y, yaw) {
   const factor = state.mode === 'O' ? F.upper : F.ground;
   const yawDegrees = ((THREE.MathUtils.radToDeg(yaw - houseWorldYaw) + 180) % 360 + 360) % 360 - 180;
   const values = {
-    fpX: (x - factor.ox) / factor.s,
-    fpY: (y - factor.oy) / factor.s,
+    fpX: x - factor.ox,
+    fpY: y - factor.oy,
     fpYaw: Math.round(yawDegrees)
   };
   Object.entries(values).forEach(([id, value]) => {
@@ -69,8 +69,8 @@ function updateFirstPersonView() {
 
   cam.position.copy(floorPoint(
     factor,
-    factor.ox + x * factor.s,
-    factor.oy + y * factor.s,
+    factor.ox + x,
+    factor.oy + y,
     floorHeight + 1.6
   ));
   firstPersonYaw = THREE.MathUtils.degToRad(yaw) + houseWorldYaw;

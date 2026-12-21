@@ -143,8 +143,8 @@ function buildFloorLamp(row, t) {
 
 function buildPlant(row, t) {
   const { x, y, width, depth, height, cylinder, furnitureMaterial, factor, group } = t;
-  const centerX = (x + width / 2 - factor.ox) / factor.s;
-  const centerZ = (y + depth / 2 - factor.oy) / factor.s;
+  const centerX = (x + width / 2) / factor.s - factor.ox;
+  const centerZ = (y + depth / 2) / factor.s - factor.oy;
   cylinder(x + width * .1, y + depth * .1, width * .8, depth * .8, .02, .28, .13, .16, HAUS_THEME.oak.surface);
   const stemHeight = height * .55;
   const stem = new THREE.Mesh(
@@ -240,7 +240,7 @@ function buildStool(row, t) {
 }
 
 function buildHallNiche(row, t) {
-  const { x, y, width, depth, put, rawPut, factor, group } = t;
+  const { x, y, width, depth, put, rawPut, factor, planBox } = t;
   const benchDepth = Math.min(.46 * factor.s, depth);
   const benchY = y + depth - benchDepth;
   const benchHeight = .42;
@@ -283,7 +283,7 @@ function buildHallNiche(row, t) {
   const shelfDepth = .24 * factor.s;
   const shelfY = y + depth - shelfDepth;
   put(x, shelfY, width, shelfDepth, 2.05, 2.15, HAUS_THEME.oak.surface);
-  box(group, factor, x + 8, shelfY - 2, x + width - 8, shelfY, 2.02, 2.04, wardrobeLedMaterial);
+  planBox(x + 8, shelfY - 2, x + width - 8, shelfY, 2.02, 2.04, wardrobeLedMaterial);
 }
 
 function buildHiddenDoor(row, t) {

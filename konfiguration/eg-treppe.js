@@ -1,8 +1,8 @@
 window.HAUS_KONFIGURATION.floors.ground.push(
-  { x: groundStairLeftX, y: 418, width: groundStairRunWidth, depth: 85, color: oakVinyl },
+  { x: groundStairLeftX, y: 3.2104, width: groundStairRunWidth, depth: 0.6528, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
-  { text: "Treppe", x: (groundStairLeftX + groundStairEndX) / 2, y: 290, sub: "2,28 × 2,00 m · 4,6 m²" },
+  { text: "Treppe", x: (groundStairLeftX + groundStairEndX) / 2, y: 2.2273, sub: "2,28 × 2,00 m · 4,6 m²" },
 );
 window.HAUS_KONFIGURATION.stairs = {
   steps: 8,

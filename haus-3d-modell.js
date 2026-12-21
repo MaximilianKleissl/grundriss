@@ -1,13 +1,13 @@
 function box(group, factor, x0, y0, x1, y1, bottom, top, meshMaterial) {
-  const width = (x1 - x0) / factor.s;
-  const depth = (y1 - y0) / factor.s;
+  const width = x1 - x0;
+  const depth = y1 - y0;
   const height = top - bottom;
   if (height < .001) return;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), meshMaterial);
   mesh.position.set(
-    (x0 - factor.ox) / factor.s + width / 2,
+    x0 - factor.ox + width / 2,
     bottom + height / 2,
-    (y0 - factor.oy) / factor.s + depth / 2
+    y0 - factor.oy + depth / 2
   );
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -50,7 +50,7 @@ function renderWall(group, factor, spec) {
   let points = [start, end];
   openings.forEach(opening => points.push(opening.start, opening.start + opening.width));
   if (spec.upper) {
-    for (let position = start + 30; position < end; position += 30) points.push(position);
+    for (let position = start + 0.24; position < end; position += 0.24) points.push(position);
   }
   points = [...new Set(points)].sort((a, b) => a - b);
 
@@ -62,8 +62,8 @@ function renderWall(group, factor, spec) {
     let height = spec.height || 2.5;
     if (spec.upper) {
       const xm = horizontal
-        ? (center - factor.ox) / factor.s
-        : (x + width / 2 - factor.ox) / factor.s;
+        ? center - factor.ox
+        : x + width / 2 - factor.ox;
       height = spec.outer ? upperRoofHeight(xm) : Math.min(2.5, upperRoofHeight(xm));
     }
     const segment = (bottom, top) => horizontal
@@ -89,7 +89,7 @@ function textSprite(text, sub, w, h, scale, color = '#1d2328') {
 }
 function makeLabel(text, factor, x, y, sub) {
   const s = textSprite(text, sub, 512, 160, 2.6);
-  s.position.set((x - factor.ox) / factor.s, 1.4, (y - factor.oy) / factor.s); s.userData.label = true; return s;
+  s.position.set(x - factor.ox, 1.4, y - factor.oy); s.userData.label = true; return s;
 }
 
 const axisOrigin = new THREE.Vector3(-plot.widthAtStreet / 2 - 1.2, .08, 0);
@@ -146,10 +146,13 @@ const fixedWindowPlanMaterial = new THREE.MeshBasicMaterial({
 const wardrobeLedMaterial = new THREE.MeshBasicMaterial({
   color: new THREE.Color(HAUS_THEME.scene.led).convertSRGBToLinear()
 });
-const outlines = { ground: [28, 112, 1135, 1422], upper: [143, 154, 1219, 1428] };
+const outlines = {
+  ground: [groundOuterLeftX, groundOuterTopY, 8.7189, 10.9224],
+  upper: [upperOuterLeftX, upperOuterTopY, 9.6284, 11.281],
+};
 const fmt = v => v.toFixed(2).replace('.', ',');
 function dimLine(group, factor, x0, y0, x1, y1, z) {
-  const p = (x, y) => new THREE.Vector3((x - factor.ox) / factor.s, z, (y - factor.oy) / factor.s);
+  const p = (x, y) => new THREE.Vector3(x - factor.ox, z, y - factor.oy);
   const a = p(x0, y0), b = p(x1, y1), dir = b.clone().sub(a).normalize();
   const n = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(.1);
   const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(
@@ -160,17 +163,17 @@ function dimLine(group, factor, x0, y0, x1, y1, z) {
 }
 function renderDimensions(group, factor, labels, o) {
   labels.filter(l => l.rect).forEach(({ rect: [x0, y0, x1, y1] }) => {
-    dimLine(group, factor, x0, y0 + 12, x1, y0 + 12, .03);
-    dimLine(group, factor, x0 + 12, y0, x0 + 12, y1, .03);
+    dimLine(group, factor, x0, y0 + 0.09, x1, y0 + 0.09, .03);
+    dimLine(group, factor, x0 + 0.09, y0, x0 + 0.09, y1, .03);
   });
-  dimLine(group, factor, o[0], o[1] - 35, o[2], o[1] - 35, 0);
-  dimLine(group, factor, o[0] - 35, o[1], o[0] - 35, o[3], 0);
+  dimLine(group, factor, o[0], o[1] - 0.27, o[2], o[1] - 0.27, 0);
+  dimLine(group, factor, o[0] - 0.27, o[1], o[0] - 0.27, o[3], 0);
 }
 
 function renderFloors(group, factor, rows, thickness) {
   rows.forEach(row => box(
     group, factor, row.x, row.y, row.x + row.width, row.y + row.depth,
-    -thickness, 0, floorMaterial(row.color, row.width / factor.s, row.depth / factor.s)
+    -thickness, 0, floorMaterial(row.color, row.width, row.depth)
   ));
 }
 
@@ -193,14 +196,14 @@ function renderWallFloors(group, factor, walls, floors, thickness) {
   walls.forEach(wall => {
     if (wall.width > wall.depth) {
       const middleY = wall.y + wall.depth / 2;
-      const colorBefore = closestFloorColor(floors, wall.x + wall.width / 2, wall.y - 1);
-      const colorAfter = closestFloorColor(floors, wall.x + wall.width / 2, wall.y + wall.depth + 1);
+      const colorBefore = closestFloorColor(floors, wall.x + wall.width / 2, wall.y - 0.01);
+      const colorAfter = closestFloorColor(floors, wall.x + wall.width / 2, wall.y + wall.depth + 0.01);
       box(group, factor, wall.x, wall.y, wall.x + wall.width, middleY, -thickness, 0, material(colorBefore));
       box(group, factor, wall.x, middleY, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
     } else {
       const middleX = wall.x + wall.width / 2;
-      const colorBefore = closestFloorColor(floors, wall.x - 1, wall.y + wall.depth / 2);
-      const colorAfter = closestFloorColor(floors, wall.x + wall.width + 1, wall.y + wall.depth / 2);
+      const colorBefore = closestFloorColor(floors, wall.x - 0.01, wall.y + wall.depth / 2);
+      const colorAfter = closestFloorColor(floors, wall.x + wall.width + 0.01, wall.y + wall.depth / 2);
       box(group, factor, wall.x, wall.y, middleX, wall.y + wall.depth, -thickness, 0, material(colorBefore));
       box(group, factor, middleX, wall.y, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
     }
@@ -213,7 +216,7 @@ function renderFurniture(parentGroup, factor, rows) {
     parentGroup.add(group);
     const { x, y, width, depth, height, type = 'box' } = row;
     const swap = row.rotation === 90 || row.rotation === 270;
-    group.userData.info = `${row.name || typeNames[type] || 'Möbel'}: ${fmt((swap ? depth : width) / factor.s)} × ${fmt((swap ? width : depth) / factor.s)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
+    group.userData.info = `${row.name || typeNames[type] || 'Möbel'}: ${fmt(swap ? depth : width)} × ${fmt(swap ? width : depth)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
     if (row.variant) {
       group.userData.variantCategory = row.variant.category;
       group.userData.variantId = row.variant.id;
@@ -226,8 +229,8 @@ function renderWindows(group, factor, windows) {
   windows.forEach(window => {
     const { x, y, width, depth, sill, height } = window;
     const horizontal = width >= depth;
-    const frameWidth = 4;
-    const glassDepth = 2;
+    const frameWidth = 0.032;
+    const glassDepth = 0.016;
     const head = sill + height;
 
     if (horizontal) {
@@ -237,7 +240,7 @@ function renderWindows(group, factor, windows) {
       box(group, factor, x + width - frameWidth, y, x + width, y + depth, sill, head, windowFrameMaterial);
       box(group, factor, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
       box(group, factor, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (width > 150) box(group, factor, x + width / 2 - 2, y, x + width / 2 + 2, y + depth, sill, head, windowFrameMaterial);
+      if (width > 1.18) box(group, factor, x + width / 2 - 0.016, y, x + width / 2 + 0.016, y + depth, sill, head, windowFrameMaterial);
     } else {
       const centerX = x + width / 2;
       box(group, factor, centerX - glassDepth / 2, y + frameWidth, centerX + glassDepth / 2, y + depth - frameWidth, sill + .05, head - .05, windowGlassMaterial);
@@ -245,7 +248,7 @@ function renderWindows(group, factor, windows) {
       box(group, factor, x, y + depth - frameWidth, x + width, y + depth, sill, head, windowFrameMaterial);
       box(group, factor, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
       box(group, factor, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (depth > 150) box(group, factor, x, y + depth / 2 - 2, x + width, y + depth / 2 + 2, sill, head, windowFrameMaterial);
+      if (depth > 1.18) box(group, factor, x, y + depth / 2 - 0.016, x + width, y + depth / 2 + 0.016, sill, head, windowFrameMaterial);
     }
   });
 }
@@ -259,15 +262,15 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
   const labelScale = 2.5;
   const labelCanvasWidth = 896;
   const labelCanvasHeight = 384;
-  const labelWidth = labelScale * factor.s;
-  const labelHeight = labelScale * labelCanvasHeight / labelCanvasWidth * factor.s;
+  const labelWidth = labelScale;
+  const labelHeight = labelScale * labelCanvasHeight / labelCanvasWidth;
 
   const addStroke = (x, y, length, horizontal, meshMaterial) => {
     const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(horizontal ? length / factor.s : .025, .012, horizontal ? .025 : length / factor.s),
+      new THREE.BoxGeometry(horizontal ? length : .025, .012, horizontal ? .025 : length),
       meshMaterial
     );
-    mesh.position.set((x - factor.ox) / factor.s, elevation, (y - factor.oy) / factor.s);
+    mesh.position.set(x - factor.ox, elevation, y - factor.oy);
     mesh.renderOrder = 10;
     marks.add(mesh);
   };
@@ -331,15 +334,15 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
     const centerY = window.y + window.depth / 2;
     const span = horizontal ? window.width : window.depth;
     if (horizontal) {
-      addStroke(centerX, window.y + 15, span, true, planMaterial);
-      addStroke(centerX, window.y + window.depth - 15, span, true, planMaterial);
+      addStroke(centerX, window.y + 0.12, span, true, planMaterial);
+      addStroke(centerX, window.y + window.depth - 0.12, span, true, planMaterial);
     } else {
-      addStroke(window.x + 15, centerY, span, false, planMaterial);
-      addStroke(window.x + window.width - 15, centerY, span, false, planMaterial);
+      addStroke(window.x + 0.12, centerY, span, false, planMaterial);
+      addStroke(window.x + window.width - 0.12, centerY, span, false, planMaterial);
     }
 
     const label = createLabel(
-      span / factor.s,
+      span,
       window.height,
       window.sill,
       fixed
@@ -349,14 +352,14 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
       : (centerX < planMidX ? -1 : 1);
     const labelX = horizontal
       ? centerX
-      : centerX + outside * (window.width / 2 + labelWidth / 2 + 14);
+      : centerX + outside * (window.width / 2 + labelWidth / 2 + 0.11);
     const labelY = horizontal
-      ? centerY + outside * (window.depth / 2 + labelHeight / 2 + 14)
+      ? centerY + outside * (window.depth / 2 + labelHeight / 2 + 0.11)
       : centerY;
     label.position.set(
-      (labelX - factor.ox) / factor.s,
+      labelX - factor.ox,
       elevation,
-      (labelY - factor.oy) / factor.s
+      labelY - factor.oy
     );
     marks.add(label);
   });
@@ -368,9 +371,9 @@ function renderDoorSymbols(group, factor, doors, elevation) {
   symbols.name = 'doorSymbols';
   symbols.visible = false;
   const toWorld = ([x, z]) => new THREE.Vector3(
-    (x - factor.ox) / factor.s,
+    x - factor.ox,
     elevation,
-    (z - factor.oy) / factor.s
+    z - factor.oy
   );
   doors.forEach(door => {
     const doorSymbol = new THREE.Group();
@@ -399,13 +402,13 @@ function renderDoorSymbols(group, factor, doors, elevation) {
     if (door.sliding) {
       const middle = start + width / 2;
       if (horizontal) {
-        addLine([[start, door.fixed - 2], [middle, door.fixed - 2]]);
-        addLine([[middle, door.fixed + 2], [start + width, door.fixed + 2]]);
-        addLine([[middle, door.fixed - 2], [middle, door.fixed + 2]]);
+        addLine([[start, door.fixed - 0.016], [middle, door.fixed - 0.016]]);
+        addLine([[middle, door.fixed + 0.016], [start + width, door.fixed + 0.016]]);
+        addLine([[middle, door.fixed - 0.016], [middle, door.fixed + 0.016]]);
       } else {
-        addLine([[door.fixed - 2, start], [door.fixed - 2, middle]]);
-        addLine([[door.fixed + 2, middle], [door.fixed + 2, start + width]]);
-        addLine([[door.fixed - 2, middle], [door.fixed + 2, middle]]);
+        addLine([[door.fixed - 0.016, start], [door.fixed - 0.016, middle]]);
+        addLine([[door.fixed + 0.016, middle], [door.fixed + 0.016, start + width]]);
+        addLine([[door.fixed - 0.016, middle], [door.fixed + 0.016, middle]]);
       }
       return;
     }
@@ -457,13 +460,13 @@ function renderDoors(parentGroup, factor, doors) {
     parent.add(mesh);
     return mesh;
   };
-  const toWorldX = x => (x - factor.ox) / factor.s;
-  const toWorldZ = z => (z - factor.oy) / factor.s;
+  const toWorldX = x => x - factor.ox;
+  const toWorldZ = z => z - factor.oy;
 
   doors.forEach(door => {
     const horizontal = door.axis === 'horizontal';
-    const openingWidth = door.width / factor.s;
-    const leafWidth = (door.leafWidth || door.width) / factor.s;
+    const openingWidth = door.width;
+    const leafWidth = door.leafWidth || door.width;
     const sidePanelWidth = door.sideGlassPanel ? openingWidth - leafWidth : 0;
     const doorHeight = door.height || (door.sliding ? 2.2 : 2.05);
 
@@ -588,9 +591,9 @@ function renderStairs() {
   const treadThickness = config.stairs.treadThickness;
   const count = config.stairs.steps;
   const { leftStartX, runWidth, rightStartX, endX } = config.stairs;
-  const riserDepth = 3;
-  const y0 = 418;
-  const y1 = 210;
+  const riserDepth = 0.023;
+  const y0 = 3.2119;
+  const y1 = 1.6129;
   const dy = (y0 - y1) / count;
   for (let i = 0; i < count; i++) {
     const top = y0 - dy * (i + 1);
@@ -600,7 +603,7 @@ function renderStairs() {
     box(stairGroup, F.ground, leftStartX, top + dy - riserDepth, leftStartX + runWidth, top + dy,
       previousHeight, treadHeight - treadThickness, riserMaterial);
   }
-  box(stairGroup, F.ground, leftStartX, 158, endX, y1, config.stairs.height - treadThickness, config.stairs.height, stairMaterial);
+  box(stairGroup, F.ground, leftStartX, groundInnerTopY, endX, y1, config.stairs.height - treadThickness, config.stairs.height, stairMaterial);
   for (let i = 0; i < count; i++) {
     const top = y1 + dy * i;
     const treadHeight = config.stairs.height + config.stairs.height * (i + 1) / count;
@@ -665,10 +668,10 @@ const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
 box(
   cellarGroup,
   F.ground,
-  28,
-  112,
-  1135,
-  1422,
+  outlines.ground[0],
+  outlines.ground[1],
+  outlines.ground[2],
+  outlines.ground[3],
   -cellarConfig.floorThickness,
   0,
   cellarFloorMaterial

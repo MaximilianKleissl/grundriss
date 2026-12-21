@@ -62,7 +62,7 @@ function buildBed(row, t) {
 
       const [lightX, lightY] = localPoint(center, slatFrontY + 6);
       const light = new THREE.PointLight(new THREE.Color(HAUS_THEME.scene.warmLight), .35, 1.8, 2);
-      light.position.set((lightX - factor.ox) / factor.s, 1.04, (lightY - factor.oy) / factor.s);
+      light.position.set(lightX / factor.s - factor.ox, 1.04, lightY / factor.s - factor.oy);
       group.add(light);
     });
 

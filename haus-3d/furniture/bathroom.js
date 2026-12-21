@@ -8,11 +8,11 @@ function buildWasher(row, t) {
 }
 
 function buildShower(row, t) {
-  const { x, y, width, depth, put, group, factor } = t;
+  const { x, y, width, depth, put, planBox } = t;
   put(x, y, width, depth, 0, .06, HAUS_THEME.bath.water);
   put(x + width * .62, y + depth * .3, 6, 6, .06, .075, HAUS_THEME.neutrals.metal);
-  box(group, factor, x + width - 2, y + 4, x + width, y + depth, .06, 2, windowGlassMaterial);
-  box(group, factor, x + 4, y + depth - 2, x + width * .62, y + depth, .06, 2, windowGlassMaterial);
+  planBox(x + width - 2, y + 4, x + width, y + depth, .06, 2, windowGlassMaterial);
+  planBox(x + 4, y + depth - 2, x + width * .62, y + depth, .06, 2, windowGlassMaterial);
   put(x + 8, y + 3, 4, 4, 1, 2.05, HAUS_THEME.neutrals.metal);
   put(x + 4, y + 3, 14, 6, 1.95, 2.02, HAUS_THEME.neutrals.metal);
 }

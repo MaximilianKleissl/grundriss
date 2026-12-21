@@ -57,7 +57,7 @@ if (terraceAccessDoors.length !== 2) {
   throw new Error('Für die Terrasse müssen genau zwei Zugänge konfiguriert sein.');
 }
 const terraceAccessPoints = terraceAccessDoors.map(door => housePlanPoint(
-  door.fixed + F.ground.s * .18,
+  door.fixed + 0.18,
   door.start + door.width / 2
 ));
 const terraceAnchor = new THREE.Vector3(

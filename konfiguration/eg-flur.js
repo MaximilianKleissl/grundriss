@@ -1,5 +1,5 @@
 window.HAUS_KONFIGURATION.floors.ground.push(
-  { x: groundInnerLeftX, y: groundHallTopY, width: groundStairDividerX - groundInnerLeftX, depth: 317, color: oakVinyl },
+  { x: groundInnerLeftX, y: groundHallTopY, width: groundStairDividerX - groundInnerLeftX, depth: 2.4347, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
   { x: hallwayWardrobeX, y: hallwayWardrobeY, width: hallwayWardrobeLeftWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe links" },
@@ -9,9 +9,9 @@ window.HAUS_KONFIGURATION.furniture.ground.push(
   { x: hallwayWardrobeRightX, y: hallwayWardrobeY, width: hallwayWardrobeRightWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe rechts" },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
-  { text: "Flur", x: 280, y: 660, sub: "8,5 m²" },
+  { text: "Flur", x: 2.1505, y: 5.0691, sub: "8,5 m²" },
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
   { axis: "vertical", fixed: groundOuterLeftX + outerWallThickness, start: entranceDoorStart, width: entranceDoorWidth, leafWidth: entranceDoorLeafWidth, sideGlassPanel: true, hinge: "start", swing: 1, entrance: true },
 );
-window.HAUS_KONFIGURATION.interiorViews.flurEg = { floor: "ground", x: 280, y: 650, yaw: 225 };
+window.HAUS_KONFIGURATION.interiorViews.flurEg = { floor: "ground", x: 2.1505, y: 4.9923, yaw: 225 };
