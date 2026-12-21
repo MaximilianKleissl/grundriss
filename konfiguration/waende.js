@@ -5,14 +5,7 @@ window.HAUS_KONFIGURATION.walls = {
       y: 112,
       width: 1107,
       depth: outerWallThickness,
-      openings: [
-        opening(
-          garageAccessDoorStart,
-          garageAccessDoorWidth,
-          0,
-          siteFeatures.garage.accessDoorHeight,
-        ),
-      ],
+      openings: [],
       outer: true,
     },
     {

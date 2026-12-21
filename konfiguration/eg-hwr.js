@@ -16,6 +16,6 @@ window.HAUS_KONFIGURATION.labels.ground.push(
 window.HAUS_KONFIGURATION.doors.ground.push(
   { axis: "vertical", fixed: groundStairDividerX + innerWallThickness / 2, start: 597, width: 115, hinge: "start", swing: 1 },
   { axis: "horizontal", fixed: 485, start: hwrPassageStart, width: hwrPassageWidth, hinge: "end", swing: -1 },
-  { axis: "horizontal", fixed: 112 + outerWallThickness / 2, start: siteFeatures.garage.accessDoorStart, width: siteFeatures.garage.accessDoorWidth, height: siteFeatures.garage.accessDoorHeight, hinge: "start", swing: -1, garageAccess: true },
+
 );
 window.HAUS_KONFIGURATION.interiorViews.hwr = { floor: "ground", x: 870, y: 330, yaw: 180 };

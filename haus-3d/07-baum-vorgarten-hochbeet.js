@@ -96,10 +96,12 @@ const streetHedgeEndX = plot.widthAtStreet / 2 - streetHedge.inset;
 const streetHedgeGroup = new THREE.Group();
 streetHedgeGroup.name = 'streetHedge';
 gardenGroup.add(streetHedgeGroup);
-const drivewayOpeningHalfWidth =
-  streetHedge.drivewayOpeningWidth / 2 + streetHedge.scale * .52;
+const streetOpeningX =
+  plotWidthAt(houseRoot.position.z + 1.75) / 2 - plot.walkwayWidth;
+const streetOpeningHalfWidth =
+  streetHedge.openingWidth / 2 + streetHedge.scale * .52;
 for (let x = streetHedgeStartX; x <= streetHedgeEndX; x += streetHedge.spacing) {
-  if (Math.abs(x - drivewayEndX) <= drivewayOpeningHalfWidth) continue;
+  if (Math.abs(x - streetOpeningX) <= streetOpeningHalfWidth) continue;
   addShrub(x, streetHedge.z, streetHedge.scale, streetHedge.baseHeight, streetHedgeGroup);
 }
 for (let index = 0; index < frontBorderConfig.flowerCount; index++) {

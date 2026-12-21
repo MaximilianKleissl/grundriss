@@ -13,15 +13,6 @@ const siteFeatures = (() => {
   const sideWindow = (x, y) => cellarWindow(x, y, 47, 150);
 
   return {
-    garage: {
-      width: 6,
-      depth: 3.5,
-      height: 2.5,
-      doorWidth: 2.5,
-      accessDoorHeight: 2.1,
-      accessDoorStart: garageAccessDoorStart,
-      accessDoorWidth: garageAccessDoorWidth,
-    },
     terrace: {
       width: 5,
       length: 8,
@@ -75,7 +66,7 @@ const siteFeatures = (() => {
         spacing: 0.9,
         scale: 2,
         baseHeight: 0.18,
-        drivewayOpeningWidth: 3.5,
+        openingWidth: 3.5,
       },
       frontBorder: { x: -8.8, z: 8, width: 1.6, length: 13.6, flowerCount: 9 },
       terraceBed: { width: 1.1, length: 6.1, offset: 0.35, grassCount: 9, flowerCount: 5 },

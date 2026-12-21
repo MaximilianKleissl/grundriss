@@ -75,6 +75,7 @@ const terraceBoardMaterials = [
   material(HAUS_THEME.oak.surface, .72),
   material(HAUS_THEME.oak.surface, .72),
 ];
+const terracePostMaterial = material(HAUS_THEME.neutrals.stone, .92);
 addSiteBox(
   terraceGroup,
   terraceConfig.width,
@@ -114,7 +115,7 @@ const terracePosts = [];
         .14,
         postHeight,
         .14,
-        garageFloorMaterial,
+        terracePostMaterial,
         x,
         (groundY + terraceDeckBottom) / 2 - houseBaseY,
         z

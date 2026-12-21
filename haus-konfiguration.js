@@ -26,10 +26,6 @@ window.HAUS_KONFIGURATION = (() => {
     },
     siteFeatures,
     variants: {
-      garage: [
-        { id: "without-garage", label: "Ohne Garage", enabled: false, houseShiftZ: 0.5 },
-        { id: "with-garage", label: "Mit Garage", enabled: true, houseShiftZ: 0 },
-      ],
       cellar: [
         { id: "without-cellar", label: "Ohne Keller", enabled: false, exposedHeight: 0 },
         { id: "with-cellar", label: "Mit Keller", enabled: true, exposedHeight: 0.2 },

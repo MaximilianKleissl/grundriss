@@ -30,8 +30,7 @@ const hallwayWardrobeY = 820 - hallwayWardrobeDepth;
 const hallwayWardrobeNicheX = hallwayWardrobeX + hallwayWardrobeLeftWidth;
 const hallwayWardrobeRightX = hallwayWardrobeNicheX + hallwayWardrobeNicheWidth;
 const hallwayWardrobeUpperGap = 4;
-const hallwayWardrobeUpperWidth =
-  (hallwayWardrobeNicheWidth - hallwayWardrobeUpperGap) / 2;
+const hallwayWardrobeUpperWidth = (hallwayWardrobeNicheWidth - hallwayWardrobeUpperGap) / 2;
 
 // Kitchen and utility room
 const kitchenUnit60 = 0.6 * groundScale;
@@ -95,8 +94,6 @@ const entranceDoorLeafWidth = 1.0 * groundScale;
 const entranceGlassPanelWidth = 0.4 * groundScale;
 const entranceDoorWidth = entranceDoorLeafWidth + entranceGlassPanelWidth;
 const entranceDoorStart = 595 + (115 - entranceDoorWidth) / 2;
-const garageAccessDoorWidth = kitchenUnit90;
-const garageAccessDoorStart = 870 - garageAccessDoorWidth / 2;
 const terraceDoorWidth = kitchenUnit90;
 const terraceKitchenDoorStart = 592;
 const terraceDiningDoorStart = 1003;

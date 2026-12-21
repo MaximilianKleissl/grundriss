@@ -2,21 +2,18 @@ const config = window.HAUS_KONFIGURATION;
 const plot = config.plot;
 const neighborConfig = config.siteFeatures.neighbors;
 if (
-  !config.variants.garage.length ||
   !config.variants.cellar.length ||
   !config.variants.kitchenIsland ||
   !config.variants.kitchenIsland.length
 ) {
-  throw new Error('Garage-, Keller-, Kücheninselvarianten müssen konfiguriert sein.');
+  throw new Error('Keller- und Kücheninselvarianten müssen konfiguriert sein.');
 }
 let activeVariant = {
-  garage: config.variants.garage[0],
   cellar: config.variants.cellar[0],
   kitchenIsland: config.variants.kitchenIsland[0],
 };
 const houseStartZ =
-  plot.length - plot.rearSetback - config.siteFeatures.garage.depth -
-  plot.houseLength + activeVariant.garage.houseShiftZ;
+  plot.length - plot.rearSetback - 3.5 - plot.houseLength + .5;
 const houseBaseY =
   plot.slope * (houseStartZ + plot.houseLength) + .4 +
   activeVariant.cellar.exposedHeight;

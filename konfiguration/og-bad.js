@@ -4,8 +4,8 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: 190, y: 473, width: 375, depth: 262, color: tile },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: 190, y: 735 - 1.2 * upperScale, width: 0.9 * upperScale, depth: 1.2 * upperScale, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
-  { x: 190, y: 200, width: upperBathroomWidth, depth: 0.9 * upperScale, height: 0.55, color: HAUS_THEME.neutrals.white, type: "bathtub" },
+  { x: 190, y: 735 - 1.2 * upperScale, width: 0.9 * upperScale, depth: 1.2 * upperScale, height: 0.05, color: HAUS_THEME.bath.water, type: "shower", name: "Shower" },
+  { x: 190, y: 200, width: upperBathroomWidth, depth: 0.9 * upperScale, height: 0.55, color: HAUS_THEME.neutrals.white, type: "bathtub", name: "Bathtub" },
   { x: upperBathroomRight - 60, y: 355, width: 55, depth: 65, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
   { x: 350, y: 735 - 57, width: 140, depth: 57, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
   { x: 420, y: 735 - 28, width: 25, depth: 20, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },

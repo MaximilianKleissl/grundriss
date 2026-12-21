@@ -35,20 +35,13 @@ function applyHouseVariant(type, variantId) {
     return;
   }
 
-  const nextGarage = type === 'garage' ? nextVariant : activeVariant.garage;
-  const nextCellar = type === 'cellar' ? nextVariant : activeVariant.cellar;
-  const baseEndZ = plot.length - plot.rearSetback - config.siteFeatures.garage.depth;
-  const previousEndZ = baseEndZ + activeVariant.garage.houseShiftZ;
-  const nextEndZ = baseEndZ + nextGarage.houseShiftZ;
-  const deltaZ = nextEndZ - previousEndZ;
   const delta = new THREE.Vector3(
-    (plotWidthAt(nextEndZ) - plotWidthAt(previousEndZ)) / 2,
-    plot.slope * deltaZ + nextCellar.exposedHeight - activeVariant.cellar.exposedHeight,
-    deltaZ
+    0,
+    nextVariant.exposedHeight - activeVariant.cellar.exposedHeight,
+    0
   );
   houseRoot.position.add(delta);
-  [entranceGroup, terraceGroup, terraceBed, garageGroup].forEach(group => group.position.add(delta));
-  if (garageDrivewayGroup) garageDrivewayGroup.position.add(delta);
+  [entranceGroup, terraceGroup, terraceBed].forEach(group => group.position.add(delta));
   const entranceGroundHeight = plot.slope * entranceGroup.position.z + .02;
   const updatedStepRise = Math.max(
     0,
@@ -79,24 +72,12 @@ function applyHouseVariant(type, variantId) {
     treadMesh.position.y = .025 - index * updatedStepRise -
       terraceStepTreadThickness / 2 + .005;
   });
-  if (garageDrivewayGroup && garageDrivewaySurface) {
-    const centerZ = garageDrivewayGroup.position.z;
-    const startX = garageGroup.position.x + config.siteFeatures.garage.width / 2;
-    const endX = plotWidthAt(centerZ) / 2 - plot.walkwayWidth;
-    const length = Math.max(0, endX - startX);
-    const startY = houseRoot.position.y;
-    const endY = plot.slope * centerZ + .02;
-    garageDrivewaySurface.scale.x = length / garageDrivewaySurface.geometry.parameters.width;
-    garageDrivewaySurface.position.x = length / 2;
-    garageDrivewayGroup.position.set(startX, (startY + endY) / 2 - .06, centerZ);
-    garageDrivewayGroup.rotation.z = Math.atan((endY - startY) / length);
-  }
   activeVariant = { ...activeVariant, [type]: nextVariant };
 
   const foundation = houseRoot.getObjectByName('foundation');
   if (foundation) {
     const position = foundation.geometry.attributes.position;
-    const foundationOffset = nextCellar.exposedHeight;
+    const foundationOffset = nextVariant.exposedHeight;
     position.setY(4, foundationBottomAtLocalZ0 - foundationOffset);
     position.setY(5, foundationBottomAtLocalZ0 - foundationOffset);
     position.setY(6, foundationBottomAtLocalZEnd - foundationOffset);
@@ -107,13 +88,7 @@ function applyHouseVariant(type, variantId) {
     foundation.geometry.computeBoundingSphere();
   }
 
-  garageGroup.visible = nextGarage.enabled;
-  if (garageDrivewayGroup) garageDrivewayGroup.visible = nextGarage.enabled;
-  groundGroup.traverse(object => {
-    if (object.userData.garageAccess) object.visible = nextGarage.enabled;
-    if (object.userData.garageClosure) object.visible = !nextGarage.enabled;
-  });
-  if (!nextCellar.enabled && state.mode === 'K') state.mode = 'A';
+  if (!nextVariant.enabled && state.mode === 'K') state.mode = 'A';
   const worldDelta = delta.clone().applyAxisAngle(
     new THREE.Vector3(0, 1, 0),
     siteGroup.rotation.y
@@ -150,15 +125,12 @@ function view() {
     if (doorLeaves) doorLeaves.visible = !state.plan;
   });
   document.getElementById('doorOpeningControl').hidden = state.plan || cellarOnly;
-  garageGroup.visible = activeVariant.garage.enabled && !cellarOnly;
-  if (garageDrivewayGroup) garageDrivewayGroup.visible = activeVariant.garage.enabled && !cellarOnly;
   [entranceGroup, terraceGroup, gardenGroup, neighborPropertiesGroup].forEach(group => {
     group.visible = !cellarOnly;
   });
   const roof = upperGroup.getObjectByName('roof');
   const ceiling = upperGroup.getObjectByName('ceiling');
   const atticCeiling = upperGroup.getObjectByName('atticCeiling');
-  const garageRoof = siteGroup.getObjectByName('garageRoof');
   const hideRoofForUpperFloor = state.mode === 'O' && !state.plan && !state.firstPerson;
   if (roof) {
     roof.visible = state.roof && state.mode !== 'E' && !state.plan && !hideRoofForUpperFloor;
@@ -169,10 +141,6 @@ function view() {
   }
   if (atticCeiling) {
     atticCeiling.visible = state.firstPerson && state.mode === 'O' && !state.plan;
-  }
-  if (garageRoof) {
-    garageRoof.visible = state.roof && state.mode !== 'E' && !state.plan &&
-      !hideRoofForUpperFloor;
   }
   ['A', 'E', 'O', 'K'].forEach(key => {
     const activeFloor = state.mode === key || (state.plan && state.mode === 'A' && key === 'E');
@@ -185,7 +153,6 @@ function view() {
   document.getElementById('b3D').classList.toggle('on', !state.plan && !state.firstPerson);
   document.getElementById('b2D').classList.toggle('on', state.plan);
   document.getElementById('bFP').classList.toggle('on', state.firstPerson);
-  document.getElementById('garageVariant').checked = activeVariant.garage.enabled;
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
   document.getElementById('bR').classList.toggle('on', state.roof);
@@ -364,9 +331,6 @@ function setVariantEnabled(type, enabled) {
   view();
 }
 
-document.getElementById('garageVariant').addEventListener('change', event => {
-  setVariantEnabled('garage', event.currentTarget.checked);
-});
 document.getElementById('cellarVariant').addEventListener('change', event => {
   setVariantEnabled('cellar', event.currentTarget.checked);
 });
