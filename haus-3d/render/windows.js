@@ -10,7 +10,7 @@ const fixedWindowPlanMaterial = new THREE.MeshBasicMaterial({
   depthWrite: false
 });
 
-function renderWindows(group, factor, windows) {
+function renderWindows(group, windows) {
   windows.forEach(window => {
     const { x, y, width, depth, sill, height } = window;
     const horizontal = width >= depth;
@@ -20,25 +20,25 @@ function renderWindows(group, factor, windows) {
 
     if (horizontal) {
       const centerY = y + depth / 2;
-      box(group, factor, x + frameWidth, centerY - glassDepth / 2, x + width - frameWidth, centerY + glassDepth / 2, sill + .05, head - .05, windowGlassMaterial);
-      box(group, factor, x, y, x + frameWidth, y + depth, sill, head, windowFrameMaterial);
-      box(group, factor, x + width - frameWidth, y, x + width, y + depth, sill, head, windowFrameMaterial);
-      box(group, factor, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
-      box(group, factor, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (width > 1.18) box(group, factor, x + width / 2 - 0.016, y, x + width / 2 + 0.016, y + depth, sill, head, windowFrameMaterial);
+      box(group, x + frameWidth, centerY - glassDepth / 2, x + width - frameWidth, centerY + glassDepth / 2, sill + .05, head - .05, windowGlassMaterial);
+      box(group, x, y, x + frameWidth, y + depth, sill, head, windowFrameMaterial);
+      box(group, x + width - frameWidth, y, x + width, y + depth, sill, head, windowFrameMaterial);
+      box(group, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
+      box(group, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
+      if (width > 1.18) box(group, x + width / 2 - 0.016, y, x + width / 2 + 0.016, y + depth, sill, head, windowFrameMaterial);
     } else {
       const centerX = x + width / 2;
-      box(group, factor, centerX - glassDepth / 2, y + frameWidth, centerX + glassDepth / 2, y + depth - frameWidth, sill + .05, head - .05, windowGlassMaterial);
-      box(group, factor, x, y, x + width, y + frameWidth, sill, head, windowFrameMaterial);
-      box(group, factor, x, y + depth - frameWidth, x + width, y + depth, sill, head, windowFrameMaterial);
-      box(group, factor, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
-      box(group, factor, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (depth > 1.18) box(group, factor, x, y + depth / 2 - 0.016, x + width, y + depth / 2 + 0.016, sill, head, windowFrameMaterial);
+      box(group, centerX - glassDepth / 2, y + frameWidth, centerX + glassDepth / 2, y + depth - frameWidth, sill + .05, head - .05, windowGlassMaterial);
+      box(group, x, y, x + width, y + frameWidth, sill, head, windowFrameMaterial);
+      box(group, x, y + depth - frameWidth, x + width, y + depth, sill, head, windowFrameMaterial);
+      box(group, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
+      box(group, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
+      if (depth > 1.18) box(group, x, y + depth / 2 - 0.016, x + width, y + depth / 2 + 0.016, sill, head, windowFrameMaterial);
     }
   });
 }
 
-function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
+function renderWindowPlanMarks(group, windows, planOutline, elevation) {
   const marks = new THREE.Group();
   marks.name = 'windowPlanMarks';
   marks.visible = false;
@@ -55,7 +55,7 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
       new THREE.BoxGeometry(horizontal ? length : .025, .012, horizontal ? .025 : length),
       meshMaterial
     );
-    mesh.position.set(x - factor.ox, elevation, y - factor.oy);
+    mesh.position.set(x , elevation, y );
     mesh.renderOrder = 10;
     marks.add(mesh);
   };
@@ -142,9 +142,9 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
       ? centerY + outside * (window.depth / 2 + labelHeight / 2 + 0.11)
       : centerY;
     label.position.set(
-      labelX - factor.ox,
+      labelX ,
       elevation,
-      labelY - factor.oy
+      labelY 
     );
     marks.add(label);
   });

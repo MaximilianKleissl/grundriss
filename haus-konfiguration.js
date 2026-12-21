@@ -6,9 +6,10 @@ window.HAUS_KONFIGURATION = (() => {
 
   return {
     factors: {
-      // ox/oy: plan origin in metres; s: plan units per metre for furniture detail geometry
-      ground: { ox: groundOuterLeftX, oy: groundOuterTopY, s: 130.2, y: 0 },
-      upper: { ox: upperOuterLeftX, oy: upperOuterTopY, s: 126.6, y: 2.7 },
+      // Floor-local metres (origin = outer top-left corner); s: plan units per
+      // metre for the furniture builders' detail geometry.
+      ground: { s: 130.2, y: 0 },
+      upper: { s: 126.6, y: 2.7 },
     },
     solarSite: { latitude: 51, longitude: 10, timeOffsetHours: -3 },
     plot: {

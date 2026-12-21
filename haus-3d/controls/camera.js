@@ -34,20 +34,15 @@ function setPlanMode(enabled) {
   view();
 }
 
-function floorPoint(factor, x, y, height) {
-  return houseRoot.localToWorld(new THREE.Vector3(
-    x - factor.ox,
-    height,
-    y - factor.oy
-  ));
+function floorPoint(x, y, height) {
+  return houseRoot.localToWorld(new THREE.Vector3(x, height, y));
 }
 
 function updateFirstPersonControls(x, y, yaw) {
-  const factor = state.mode === 'O' ? F.upper : F.ground;
   const yawDegrees = ((THREE.MathUtils.radToDeg(yaw - houseWorldYaw) + 180) % 360 + 360) % 360 - 180;
   const values = {
-    fpX: x - factor.ox,
-    fpY: y - factor.oy,
+    fpX: x,
+    fpY: y,
     fpYaw: Math.round(yawDegrees)
   };
   Object.entries(values).forEach(([id, value]) => {
@@ -60,19 +55,13 @@ function updateFirstPersonControls(x, y, yaw) {
 }
 
 function updateFirstPersonView() {
-  const factor = state.mode === 'O' ? F.upper : F.ground;
   const floorHeight = state.mode === 'O' ? F.upper.y : 0;
   const x = Number(document.getElementById('fpX').value);
   const y = Number(document.getElementById('fpY').value);
   const yaw = Number(document.getElementById('fpYaw').value);
   if (![x, y, yaw].every(Number.isFinite)) return;
 
-  cam.position.copy(floorPoint(
-    factor,
-    factor.ox + x,
-    factor.oy + y,
-    floorHeight + 1.6
-  ));
+  cam.position.copy(floorPoint(x, y, floorHeight + 1.6));
   firstPersonYaw = THREE.MathUtils.degToRad(yaw) + houseWorldYaw;
   firstPersonPitch = 0;
   cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
@@ -95,9 +84,8 @@ function enterFirstPerson(roomId) {
   ren.shadowMap.enabled = true;
   state.firstPerson = true;
   state.mode = viewConfig.floor === 'upper' ? 'O' : 'E';
-  const factor = viewConfig.floor === 'upper' ? F.upper : F.ground;
   const floorHeight = viewConfig.floor === 'upper' ? F.upper.y : 0;
-  const position = floorPoint(factor, viewConfig.x, viewConfig.y, floorHeight + 1.6);
+  const position = floorPoint(viewConfig.x, viewConfig.y, floorHeight + 1.6);
 
   cam.position.copy(position);
   firstPersonYaw = THREE.MathUtils.degToRad(viewConfig.yaw) + houseWorldYaw;

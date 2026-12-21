@@ -1,14 +1,14 @@
 // Shared render primitives: plan-space boxes, text sprites, labels, outlines.
-function box(group, factor, x0, y0, x1, y1, bottom, top, meshMaterial) {
+function box(group, x0, y0, x1, y1, bottom, top, meshMaterial) {
   const width = x1 - x0;
   const depth = y1 - y0;
   const height = top - bottom;
   if (height < .001) return;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), meshMaterial);
   mesh.position.set(
-    x0 - factor.ox + width / 2,
+    x0 + width / 2,
     bottom + height / 2,
-    y0 - factor.oy + depth / 2
+    y0 + depth / 2
   );
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -27,12 +27,12 @@ function textSprite(text, sub, w, h, scale, color = '#1d2328') {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true }));
   s.scale.set(scale, scale * h / w, 1); s.renderOrder = 9; return s;
 }
-function makeLabel(text, factor, x, y, sub) {
+function makeLabel(text, x, y, sub) {
   const s = textSprite(text, sub, 512, 160, 2.6);
-  s.position.set(x - factor.ox, 1.4, y - factor.oy); s.userData.label = true; return s;
+  s.position.set(x , 1.4, y ); s.userData.label = true; return s;
 }
 
 const outlines = {
-  ground: [groundOuterLeftX, groundOuterTopY, 8.7189, 10.9224],
-  upper: [upperOuterLeftX, upperOuterTopY, 9.6284, 11.281],
+  ground: [groundOuterLeftX, groundOuterTopY, groundOuterRightX, groundOuterBottomY],
+  upper: [upperOuterLeftX, upperOuterTopY, upperOuterRightX, upperOuterBottomY],
 };

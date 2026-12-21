@@ -19,7 +19,7 @@ function exteriorWallSurfaces(spec) {
   return surfaces;
 }
 
-function renderWall(group, factor, spec) {
+function renderWall(group, spec) {
   const { x, y, width, depth } = spec;
   const horizontal = width > depth;
   const start = horizontal ? x : y;
@@ -41,13 +41,13 @@ function renderWall(group, factor, spec) {
     let height = spec.height || 2.5;
     if (spec.upper) {
       const xm = horizontal
-        ? center - factor.ox
-        : x + width / 2 - factor.ox;
+        ? center 
+        : x + width / 2 ;
       height = spec.outer ? upperRoofHeight(xm) : Math.min(2.5, upperRoofHeight(xm));
     }
     const segment = (bottom, top) => horizontal
-      ? box(group, factor, from, y, to, y + depth, bottom, top, surfaces)
-      : box(group, factor, x, from, x + width, to, bottom, top, surfaces);
+      ? box(group, from, y, to, y + depth, bottom, top, surfaces)
+      : box(group, x, from, x + width, to, bottom, top, surfaces);
     if (opening) {
       segment(0, Math.min(opening.bottom, height));
       if (height > opening.top) segment(opening.top, height);

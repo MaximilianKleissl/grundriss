@@ -1,21 +1,21 @@
 window.HAUS_KONFIGURATION.floors.upper.push(
-  { x: upperInnerLeftX, y: upperKind1TopY, width: 2.9621, depth: 4.9526, color: oakVinyl },
+  { x: upperInnerLeftX, y: upperKind1TopY, width: 2.96, depth: 4.95, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: upperInnerLeftX, y: 5.9795, width: 2.8831, depth: 0.5766, height: 2, color: HAUS_THEME.textiles.sageDark, type: "wardrobe" },
-  { x: 1.6746, y: 8.128, width: 1.1058, depth: 1.5798, height: 0.5, color: HAUS_THEME.textiles.sageDark, type: "bed", rotation: 270 },
-  { x: 4.1074, y: 6.0427, width: 0.3002, depth: 0.3002, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
-  { x: upperInnerLeftX, y: 10.4818, width: 2.9621, depth: 0.4344, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
-  { x: 3.3649, y: 10.0711, width: 0.3318, depth: 0.316, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
+  { x: upperInnerLeftX, y: 4.76, width: 2.88, depth: 0.58, height: 2, color: HAUS_THEME.textiles.sageDark, type: "wardrobe" },
+  { x: 0.55, y: 6.91, width: 1.11, depth: 1.58, height: 0.5, color: HAUS_THEME.textiles.sageDark, type: "bed", rotation: 270 },
+  { x: 2.98, y: 4.83, width: 0.3, depth: 0.3, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
+  { x: upperInnerLeftX, y: 9.27, width: 2.96, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
+  { x: 2.24, y: 8.85, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
-  { text: "Kind 1", x: 3.0016, y: 8.2938, sub: "2,97 × 4,96 m · 14,7 m²", rect: [upperInnerLeftX, upperKind1TopY, upperPartitionWallX, upperInnerBottomY] },
+  { text: "Kind 1", x: 1.87, y: 7.08, sub: "2,97 × 4,96 m · 14,7 m²", rect: [upperInnerLeftX, upperKind1TopY, upperPartitionWallX, upperInnerBottomY] },
 );
 window.HAUS_KONFIGURATION.windows.upper.push(
-  { x: upperOuterLeftX, y: upperTerraceWindowY, width: 0.3633, depth: upperTerraceWindowDepth, sill: 1.2, height: 0.5, fixed: true },
-  { x: 2.8808, y: upperInnerBottomY, width: 1.1058, depth: 0.3633, sill: 0.9, height: 1.38, fixed: false },
+  { x: upperOuterLeftX, y: upperTerraceWindowY, width: 0.36, depth: upperTerraceWindowDepth, sill: 1.2, height: 0.5, fixed: true },
+  { x: 1.75, y: upperInnerBottomY, width: 1.11, depth: 0.36, sill: 0.9, height: 1.38, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.upper.push(
-  { axis: "vertical", fixed: upperPartitionWallX + innerWallThickness / 2, start: 6.6588, width: 0.9005, hinge: "start", swing: -1 },
+  { axis: "vertical", fixed: upperPartitionWallX + innerWallThickness / 2, start: 5.44, width: 0.9, hinge: "start", swing: -1 },
 );
-window.HAUS_KONFIGURATION.interiorViews.kind1 = { floor: "upper", x: 3.0016, y: 8.2938, yaw: 225 };
+window.HAUS_KONFIGURATION.interiorViews.kind1 = { floor: "upper", x: 1.87, y: 7.08, yaw: 225 };

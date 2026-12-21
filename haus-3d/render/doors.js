@@ -5,14 +5,14 @@ const doorSymbolMaterial = new THREE.MeshBasicMaterial({
   depthWrite: false
 });
 
-function renderDoorSymbols(group, factor, doors, elevation) {
+function renderDoorSymbols(group, doors, elevation) {
   const symbols = new THREE.Group();
   symbols.name = 'doorSymbols';
   symbols.visible = false;
   const toWorld = ([x, z]) => new THREE.Vector3(
-    x - factor.ox,
+    x,
     elevation,
-    z - factor.oy
+    z 
   );
   doors.forEach(door => {
     const doorSymbol = new THREE.Group();
@@ -86,7 +86,7 @@ function renderDoorSymbols(group, factor, doors, elevation) {
   group.add(symbols);
 }
 
-function renderDoors(parentGroup, factor, doors) {
+function renderDoors(parentGroup, doors) {
   const doorLeaves = new THREE.Group();
   doorLeaves.name = 'doorLeaves';
   parentGroup.add(doorLeaves);
@@ -99,8 +99,8 @@ function renderDoors(parentGroup, factor, doors) {
     parent.add(mesh);
     return mesh;
   };
-  const toWorldX = x => x - factor.ox;
-  const toWorldZ = z => z - factor.oy;
+  const toWorldX = x => x;
+  const toWorldZ = z => z;
 
   doors.forEach(door => {
     const horizontal = door.axis === 'horizontal';

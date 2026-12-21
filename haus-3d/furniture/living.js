@@ -143,8 +143,8 @@ function buildFloorLamp(row, t) {
 
 function buildPlant(row, t) {
   const { x, y, width, depth, height, cylinder, furnitureMaterial, factor, group } = t;
-  const centerX = (x + width / 2) / factor.s - factor.ox;
-  const centerZ = (y + depth / 2) / factor.s - factor.oy;
+  const centerX = (x + width / 2) / factor.s ;
+  const centerZ = (y + depth / 2) / factor.s ;
   cylinder(x + width * .1, y + depth * .1, width * .8, depth * .8, .02, .28, .13, .16, HAUS_THEME.oak.surface);
   const stemHeight = height * .55;
   const stem = new THREE.Mesh(

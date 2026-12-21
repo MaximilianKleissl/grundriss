@@ -33,7 +33,7 @@ for (let index = 0; index < ceilingXCoordinates.length - 1; index++) {
     }
   });
   mergedIntervals.forEach(([y0, y1]) => {
-    box(groundCeilingGroup, F.upper, x0, y0, x1, y1, -.2, 0, wallMaterial);
+    box(groundCeilingGroup, x0, y0, x1, y1, -.2, 0, wallMaterial);
   });
 }
 houseRoot.add(groundCeilingGroup);
@@ -69,9 +69,7 @@ function buildUpperRoof(upperGroup) {
   });
   ceiling.visible = state.roof;
   upperGroup.add(ceiling);
-  const atticCeiling = box(
-    upperGroup,
-    F.upper,
+  const atticCeiling = box(upperGroup,
     ceilingConfig.x,
     ceilingConfig.y,
     ceilingConfig.x + ceilingConfig.width,

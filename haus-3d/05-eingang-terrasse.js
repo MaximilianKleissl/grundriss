@@ -2,7 +2,7 @@
 const entranceDoor = config.doors.ground.find(door => door.entrance);
 if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
 const entrancePoint = housePlanPoint(
-  F.ground.ox,
+  0,
   entranceDoor.start + entranceDoor.width / 2
 );
 const entranceGroup = new THREE.Group();

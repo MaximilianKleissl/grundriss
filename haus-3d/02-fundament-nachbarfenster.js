@@ -37,9 +37,9 @@ houseRoot.add(foundation);
 
 function housePlanPoint(x, y) {
   const point = new THREE.Vector3(
-    x - F.ground.ox,
+    x,
     0,
-    y - F.ground.oy
+    y
   ).applyAxisAngle(new THREE.Vector3(0, 1, 0), houseYaw);
   point.x += houseRoot.position.x;
   point.z += houseRoot.position.z;

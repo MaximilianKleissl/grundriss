@@ -5,9 +5,7 @@ cellarGroup.name = 'cellar';
 cellarGroup.position.y = -cellarConfig.depth;
 houseRoot.add(cellarGroup);
 const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
-box(
-  cellarGroup,
-  F.ground,
+box(cellarGroup,
   outlines.ground[0],
   outlines.ground[1],
   outlines.ground[2],
@@ -35,10 +33,10 @@ const cellarOuterWalls = config.walls.ground
       }));
     return { ...wall, height: cellarConfig.depth, openings };
   });
-cellarOuterWalls.forEach(wall => renderWall(cellarGroup, F.ground, wall));
+cellarOuterWalls.forEach(wall => renderWall(cellarGroup, wall));
 config.walls.ground
   .filter(wall => !wall.outer)
-  .forEach(wall => renderWall(cellarGroup, F.ground, { ...wall, height: cellarConfig.depth }));
-renderWindows(cellarGroup, F.ground, cellarConfig.windows);
-renderWindowPlanMarks(cellarGroup, F.ground, cellarConfig.windows, outlines.ground, .12);
+  .forEach(wall => renderWall(cellarGroup, { ...wall, height: cellarConfig.depth }));
+renderWindows(cellarGroup, cellarConfig.windows);
+renderWindowPlanMarks(cellarGroup, cellarConfig.windows, outlines.ground, .12);
 cellarGroup.visible = activeVariant.cellar.enabled;

@@ -27,9 +27,9 @@ function createFurnitureTools(row, group, factor) {
       furnitureMaterial(c)
     );
     mesh.position.set(
-      (px + w / 2) / s - factor.ox,
+      (px + w / 2) / s,
       bottom + h / 2,
-      (py + d / 2) / s - factor.oy
+      (py + d / 2) / s
     );
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -44,9 +44,9 @@ function createFurnitureTools(row, group, factor) {
     );
     mesh.rotation.x = Math.PI / 2;
     mesh.position.set(
-      (x + width / 2) / s - factor.ox,
+      (x + width / 2) / s,
       bottom + h / 2,
-      (y + depth) / s - factor.oy + .012
+      (y + depth) / s  + .012
     );
     mesh.castShadow = true;
     group.add(mesh);
@@ -54,7 +54,7 @@ function createFurnitureTools(row, group, factor) {
   };
   const rawPut = (px, py, w, d, bottom, top, shade = color, meshMaterial) => {
     if (!rotation) {
-      return box(group, factor, toM(px), toM(py), toM(px + w), toM(py + d), bottom, top, meshMaterial || furnitureMaterial(shade));
+      return box(group, toM(px), toM(py), toM(px + w), toM(py + d), bottom, top, meshMaterial || furnitureMaterial(shade));
     }
 
     const centerX = x + width / 2;
@@ -62,7 +62,7 @@ function createFurnitureTools(row, group, factor) {
     const offsetX = px + w / 2 - centerX;
     const offsetY = py + d / 2 - centerY;
     const [rx, ry, rw, rd] = rotation === 90 ? [-offsetY, offsetX, d, w] : rotation === 270 ? [offsetY, -offsetX, d, w] : [-offsetX, -offsetY, w, d];
-    return box(group, factor, toM(centerX + rx - rw / 2), toM(centerY + ry - rd / 2), toM(centerX + rx + rw / 2), toM(centerY + ry + rd / 2), bottom, top, meshMaterial || furnitureMaterial(shade));
+    return box(group, toM(centerX + rx - rw / 2), toM(centerY + ry - rd / 2), toM(centerX + rx + rw / 2), toM(centerY + ry + rd / 2), bottom, top, meshMaterial || furnitureMaterial(shade));
   };
   const put = (...args) => {
     const mesh = rawPut(...args);
@@ -70,7 +70,7 @@ function createFurnitureTools(row, group, factor) {
     return mesh;
   };
   const planBox = (px0, py0, px1, py1, bottom, top, meshMaterial) =>
-    box(group, factor, toM(px0), toM(py0), toM(px1), toM(py1), bottom, top, meshMaterial);
+    box(group, toM(px0), toM(py0), toM(px1), toM(py1), bottom, top, meshMaterial);
 
   return { row, group, factor, x, y, width, depth, height, color, accentColor, base, rotation, put, rawPut, cylinder, frontCylinder, planBox, furnitureMaterial };
 }
