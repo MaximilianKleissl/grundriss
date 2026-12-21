@@ -16,6 +16,6 @@ window.HAUS_KONFIGURATION.windows.upper.push(
   { x: 364.71, y: 1382, width: 140, depth: 46, sill: 0.9, height: 1.38, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.upper.push(
-  { axis: "vertical", fixed: 565 + upperInnerWallThickness / 2, start: 843, width: 114, hinge: "start", swing: -1 },
+  { axis: "vertical", fixed: 565 + innerWallThickness / 2, start: 843, width: 114, hinge: "start", swing: -1 },
 );
 window.HAUS_KONFIGURATION.interiorViews.kind1 = { floor: "upper", x: 380, y: 1050, yaw: 225 };

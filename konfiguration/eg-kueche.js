@@ -32,6 +32,6 @@ window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Küche", x: (groundStairRightX + 1088) / 2, y: 640, sub: "4,29 × 2,56 m · 11,0 m²", rect: [groundStairRightX, 503, 1088, 838] },
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
-  { axis: "vertical", fixed: 1088 + groundOuterWallThickness / 2, start: terraceKitchenDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
+  { axis: "vertical", fixed: 1088 + outerWallThickness / 2, start: terraceKitchenDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
 );
 window.HAUS_KONFIGURATION.interiorViews.kueche = { floor: "ground", x: 850, y: 650, yaw: 180 };

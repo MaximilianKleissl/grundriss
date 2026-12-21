@@ -12,6 +12,6 @@ window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Flur", x: 280, y: 660, sub: "8,5 m²" },
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
-  { axis: "vertical", fixed: 28 + groundOuterWallThickness, start: entranceDoorStart, width: entranceDoorWidth, leafWidth: entranceDoorLeafWidth, sideGlassPanel: true, hinge: "start", swing: 1, entrance: true },
+  { axis: "vertical", fixed: 28 + outerWallThickness, start: entranceDoorStart, width: entranceDoorWidth, leafWidth: entranceDoorLeafWidth, sideGlassPanel: true, hinge: "start", swing: 1, entrance: true },
 );
 window.HAUS_KONFIGURATION.interiorViews.flurEg = { floor: "ground", x: 280, y: 650, yaw: 225 };

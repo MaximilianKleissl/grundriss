@@ -12,6 +12,6 @@ window.HAUS_KONFIGURATION.windows.upper.push(
   { x: 1173, y: 785, width: 46, depth: 107, sill: 1.2, height: 0.5, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.upper.push(
-  { axis: "vertical", fixed: upperStairRightX + upperInnerWallThickness / 2, start: upperDressingDoorStart, width: upperDressingDoorWidth, hinge: "start", swing: 1 },
+  { axis: "vertical", fixed: upperStairRightX + innerWallThickness / 2, start: upperDressingDoorStart, width: upperDressingDoorWidth, hinge: "start", swing: 1 },
 );
 window.HAUS_KONFIGURATION.interiorViews.ankleide = { floor: "upper", x: 970, y: 830, yaw: 180 };

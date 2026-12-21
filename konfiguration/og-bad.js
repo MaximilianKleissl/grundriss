@@ -18,6 +18,6 @@ window.HAUS_KONFIGURATION.windows.upper.push(
   { x: 143, y: 345.47, width: 47, depth: 182, sill: 1.2, height: 0.5, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.upper.push(
-  { axis: "vertical", fixed: 565 + upperInnerWallThickness / 2, start: upperBathroomDoorStart, width: 115, hinge: "start", swing: -1 },
+  { axis: "vertical", fixed: 565 + innerWallThickness / 2, start: upperBathroomDoorStart, width: 115, hinge: "start", swing: -1 },
 );
 window.HAUS_KONFIGURATION.interiorViews.badOg = { floor: "upper", x: 330, y: 575, yaw: 0 };

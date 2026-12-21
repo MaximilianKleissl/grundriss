@@ -30,7 +30,7 @@ function applyHouseVariant(type, variantId) {
   const nextVariant = options.find(variant => variant.id === variantId);
   if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
   if (nextVariant.id === activeVariant[type].id) return;
-  if (type === 'kitchenIsland' || type === 'beachVolleyball') {
+  if (type === 'kitchenIsland') {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
   }
@@ -152,7 +152,6 @@ function view() {
   document.getElementById('doorOpeningControl').hidden = state.plan || cellarOnly;
   garageGroup.visible = activeVariant.garage.enabled && !cellarOnly;
   if (garageDrivewayGroup) garageDrivewayGroup.visible = activeVariant.garage.enabled && !cellarOnly;
-  beachVolleyballGroup.visible = activeVariant.beachVolleyball.enabled && !cellarOnly;
   [entranceGroup, terraceGroup, gardenGroup, neighborPropertiesGroup].forEach(group => {
     group.visible = !cellarOnly;
   });
@@ -189,8 +188,6 @@ function view() {
   document.getElementById('garageVariant').checked = activeVariant.garage.enabled;
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
-  document.getElementById('beachVolleyballVariant').checked =
-    activeVariant.beachVolleyball.enabled;
   document.getElementById('bR').classList.toggle('on', state.roof);
   document.getElementById('bL').classList.toggle('off', state.lab);
   document.getElementById('bD').classList.toggle('off', state.dim);
@@ -375,9 +372,6 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
-});
-document.getElementById('beachVolleyballVariant').addEventListener('change', event => {
-  setVariantEnabled('beachVolleyball', event.currentTarget.checked);
 });
 
 document.getElementById('fpRoom').onchange = event => {

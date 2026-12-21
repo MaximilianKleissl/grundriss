@@ -12,6 +12,6 @@ window.HAUS_KONFIGURATION.windows.upper.push(
   { x: 1173, y: 337.5, width: 46, depth: 207, sill: 1.2, height: 0.5, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.upper.push(
-  { axis: "vertical", fixed: upperStairRightX + upperInnerWallThickness / 2, start: 555, width: 113, hinge: "start", swing: 1 },
+  { axis: "vertical", fixed: upperStairRightX + innerWallThickness / 2, start: 555, width: 113, hinge: "start", swing: 1 },
 );
 window.HAUS_KONFIGURATION.interiorViews.schlafzimmer = { floor: "upper", x: 820, y: 450, yaw: -90 };

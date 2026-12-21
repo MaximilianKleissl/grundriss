@@ -28,6 +28,6 @@ window.HAUS_KONFIGURATION.windows.ground.push(
   { x: 1088, y: terraceDiningDoorStart + terraceDoorWidth, width: 47, depth: terraceDiningOpeningWidth - terraceDoorWidth, sill: 0, height: 2.2, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
-  { axis: "vertical", fixed: 1088 + groundOuterWallThickness / 2, start: terraceDiningDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
+  { axis: "vertical", fixed: 1088 + outerWallThickness / 2, start: terraceDiningDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
 );
 window.HAUS_KONFIGURATION.interiorViews.wohnen = { floor: "ground", x: 430, y: 1250, yaw: -90 };

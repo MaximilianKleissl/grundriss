@@ -5,17 +5,14 @@ if (
   !config.variants.garage.length ||
   !config.variants.cellar.length ||
   !config.variants.kitchenIsland ||
-  !config.variants.kitchenIsland.length ||
-  !config.variants.beachVolleyball ||
-  !config.variants.beachVolleyball.length
+  !config.variants.kitchenIsland.length
 ) {
-  throw new Error('Garage-, Keller-, Kücheninsel- und Beachvolleyballvarianten müssen konfiguriert sein.');
+  throw new Error('Garage-, Keller-, Kücheninselvarianten müssen konfiguriert sein.');
 }
 let activeVariant = {
   garage: config.variants.garage[0],
   cellar: config.variants.cellar[0],
   kitchenIsland: config.variants.kitchenIsland[0],
-  beachVolleyball: config.variants.beachVolleyball[0],
 };
 const houseStartZ =
   plot.length - plot.rearSetback - config.siteFeatures.garage.depth -
