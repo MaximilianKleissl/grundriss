@@ -1,0 +1,225 @@
+// Doors: plan symbols, hinged/sliding leaves with frames, handles, actuators.
+const doorSymbolMaterial = new THREE.MeshBasicMaterial({
+  color: 0x1f2429,
+  depthTest: false,
+  depthWrite: false
+});
+
+function renderDoorSymbols(group, factor, doors, elevation) {
+  const symbols = new THREE.Group();
+  symbols.name = 'doorSymbols';
+  symbols.visible = false;
+  const toWorld = ([x, z]) => new THREE.Vector3(
+    x - factor.ox,
+    elevation,
+    z - factor.oy
+  );
+  doors.forEach(door => {
+    const doorSymbol = new THREE.Group();
+    symbols.add(doorSymbol);
+    const addLine = points => {
+      for (let index = 0; index < points.length - 1; index++) {
+        const start = toWorld(points[index]);
+        const end = toWorld(points[index + 1]);
+        const dx = end.x - start.x;
+        const dz = end.z - start.z;
+        const length = Math.hypot(dx, dz);
+        const thickness = .04;
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(length + thickness / 2, .008, thickness),
+          doorSymbolMaterial
+        );
+        mesh.position.set((start.x + end.x) / 2, elevation, (start.z + end.z) / 2);
+        mesh.rotation.y = -Math.atan2(dz, dx);
+        mesh.renderOrder = 10;
+        doorSymbol.add(mesh);
+      }
+    };
+    const horizontal = door.axis === 'horizontal';
+    const { start } = door;
+    const width = door.leafWidth || door.width;
+    if (door.sliding) {
+      const middle = start + width / 2;
+      if (horizontal) {
+        addLine([[start, door.fixed - 0.016], [middle, door.fixed - 0.016]]);
+        addLine([[middle, door.fixed + 0.016], [start + width, door.fixed + 0.016]]);
+        addLine([[middle, door.fixed - 0.016], [middle, door.fixed + 0.016]]);
+      } else {
+        addLine([[door.fixed - 0.016, start], [door.fixed - 0.016, middle]]);
+        addLine([[door.fixed + 0.016, middle], [door.fixed + 0.016, start + width]]);
+        addLine([[door.fixed - 0.016, middle], [door.fixed + 0.016, middle]]);
+      }
+      return;
+    }
+
+    const hingeAtStart = door.hinge !== 'end';
+    const hinge = horizontal
+      ? [hingeAtStart ? start : start + width, door.fixed]
+      : [door.fixed, hingeAtStart ? start : start + width];
+    const closedAngle = horizontal
+      ? (hingeAtStart ? 0 : Math.PI)
+      : (hingeAtStart ? Math.PI / 2 : -Math.PI / 2);
+    const openAngle = horizontal
+      ? (door.swing > 0 ? Math.PI / 2 : -Math.PI / 2)
+      : (door.swing > 0 ? 0 : Math.PI);
+    const radius = width;
+    addLine([hinge, [
+      hinge[0] + Math.cos(openAngle) * radius,
+      hinge[1] + Math.sin(openAngle) * radius
+    ]]);
+
+    const delta = Math.atan2(
+      Math.sin(openAngle - closedAngle),
+      Math.cos(openAngle - closedAngle)
+    );
+    const arc = [];
+    for (let step = 0; step <= 12; step++) {
+      const angle = closedAngle + delta * step / 12;
+      arc.push([
+        hinge[0] + Math.cos(angle) * radius,
+        hinge[1] + Math.sin(angle) * radius
+      ]);
+    }
+    addLine(arc);
+  });
+
+  group.add(symbols);
+}
+
+function renderDoors(parentGroup, factor, doors) {
+  const doorLeaves = new THREE.Group();
+  doorLeaves.name = 'doorLeaves';
+  parentGroup.add(doorLeaves);
+  const actuators = [];
+  const addMesh = (parent, geometry, meshMaterial, position) => {
+    const mesh = new THREE.Mesh(geometry, meshMaterial);
+    mesh.position.set(position[0], position[1], position[2]);
+    mesh.castShadow = meshMaterial !== windowGlassMaterial;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  };
+  const toWorldX = x => x - factor.ox;
+  const toWorldZ = z => z - factor.oy;
+
+  doors.forEach(door => {
+    const horizontal = door.axis === 'horizontal';
+    const openingWidth = door.width;
+    const leafWidth = door.leafWidth || door.width;
+    const sidePanelWidth = door.sideGlassPanel ? openingWidth - leafWidth : 0;
+    const doorHeight = door.height || (door.sliding ? 2.2 : 2.05);
+
+    if (door.sliding) {
+      const panelWidth = openingWidth / 2;
+      const frameWidth = .035;
+      const track = new THREE.Group();
+      track.position.set(toWorldX(door.start), 0, toWorldZ(door.fixed));
+      doorLeaves.add(track);
+
+      const createPanel = (centerX, trackOffset) => {
+        const panel = new THREE.Group();
+        panel.position.set(centerX, 0, trackOffset);
+        track.add(panel);
+        addMesh(panel, new THREE.BoxGeometry(panelWidth - frameWidth * 2, doorHeight - frameWidth * 2, .012),
+          windowGlassMaterial, [0, doorHeight / 2, 0]);
+        const railDepth = .04;
+        const railZ = .008;
+        addMesh(panel, new THREE.BoxGeometry(frameWidth, doorHeight, railDepth),
+          windowFrameMaterial, [-panelWidth / 2 + frameWidth / 2, doorHeight / 2, railZ]);
+        addMesh(panel, new THREE.BoxGeometry(frameWidth, doorHeight, railDepth),
+          windowFrameMaterial, [panelWidth / 2 - frameWidth / 2, doorHeight / 2, railZ]);
+        addMesh(panel, new THREE.BoxGeometry(panelWidth, frameWidth, railDepth),
+          windowFrameMaterial, [0, frameWidth / 2, railZ]);
+        addMesh(panel, new THREE.BoxGeometry(panelWidth, frameWidth, railDepth),
+          windowFrameMaterial, [0, doorHeight - frameWidth / 2, railZ]);
+        addMesh(panel, new THREE.BoxGeometry(panelWidth, .025, railDepth),
+          windowFrameMaterial, [0, doorHeight * .55, railZ]);
+        return panel;
+      };
+
+      createPanel(panelWidth / 2, .012);
+      const movingPanel = createPanel(panelWidth * 1.5, -.012);
+      addMesh(track, new THREE.BoxGeometry(openingWidth, .025, .08),
+        doorTrackMaterial, [openingWidth / 2, .025, 0]);
+      actuators.push(amount => {
+        movingPanel.position.x = panelWidth * 1.5 - panelWidth * amount;
+      });
+      return;
+    }
+
+    const hingeAtStart = door.hinge !== 'end';
+    const hingeSign = hingeAtStart ? 1 : -1;
+    const hingeX = horizontal
+      ? (hingeAtStart ? door.start : door.start + door.width)
+      : door.fixed;
+    const hingeZ = horizontal
+      ? door.fixed
+      : (hingeAtStart ? door.start : door.start + door.width);
+    const pivot = new THREE.Group();
+    pivot.position.set(toWorldX(hingeX), 0, toWorldZ(hingeZ));
+    doorLeaves.add(pivot);
+
+    const thickness = .045;
+    const leafCenterX = hingeSign * leafWidth / 2;
+    if (door.glazed) {
+      const frameWidth = .045;
+      const frameDepth = .04;
+      addMesh(pivot, new THREE.BoxGeometry(
+        leafWidth - frameWidth * 2,
+        doorHeight - frameWidth * 2,
+        .012
+      ), windowGlassMaterial, [leafCenterX, doorHeight / 2, 0]);
+      [-1, 1].forEach(side => {
+        addMesh(pivot, new THREE.BoxGeometry(frameWidth, doorHeight, frameDepth),
+          windowFrameMaterial, [leafCenterX + side * (leafWidth / 2 - frameWidth / 2), doorHeight / 2, 0]);
+      });
+      [frameWidth / 2, doorHeight - frameWidth / 2].forEach(frameY => {
+        addMesh(pivot, new THREE.BoxGeometry(leafWidth, frameWidth, frameDepth),
+          windowFrameMaterial, [leafCenterX, frameY, 0]);
+      });
+    } else {
+      addMesh(pivot, new THREE.BoxGeometry(leafWidth, doorHeight, thickness),
+        doorLeafMaterial, [leafCenterX, doorHeight / 2, 0]);
+    }
+
+    if (sidePanelWidth > .02) {
+      const frameWidth = .05;
+      const frameDepth = .045;
+      const panelCenterX = hingeSign * (leafWidth + sidePanelWidth / 2);
+      const glassWidth = Math.max(.02, sidePanelWidth - frameWidth * 2);
+      addMesh(pivot, new THREE.BoxGeometry(
+        glassWidth,
+        doorHeight - frameWidth * 2,
+        .012
+      ), windowGlassMaterial, [panelCenterX, doorHeight / 2, 0]);
+      [leafWidth + frameWidth / 2, openingWidth - frameWidth / 2].forEach(x => {
+        addMesh(pivot, new THREE.BoxGeometry(frameWidth, doorHeight, frameDepth),
+          windowFrameMaterial, [hingeSign * x, doorHeight / 2, 0]);
+      });
+      [frameWidth / 2, doorHeight - frameWidth / 2].forEach(frameY => {
+        addMesh(pivot, new THREE.BoxGeometry(glassWidth, frameWidth, frameDepth),
+          windowFrameMaterial, [panelCenterX, frameY, 0]);
+      });
+    }
+
+    [-1, 1].forEach(face => {
+      if (!door.glazed) {
+        [0.52, 1.32].forEach(panelY => {
+          addMesh(pivot, new THREE.BoxGeometry(leafWidth * .66, .46, .008),
+            doorPanelMaterial, [leafCenterX, panelY, face * (thickness / 2 + .004)]);
+        });
+      }
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(.022, 10, 8), doorHandleMaterial);
+      knob.position.set(hingeSign * (leafWidth - .085), .96, face * (thickness / 2 + .02));
+      pivot.add(knob);
+    });
+
+    const baseAngle = horizontal ? 0 : -Math.PI / 2;
+    const openingSign = horizontal ? -door.swing * hingeSign : door.swing * hingeSign;
+    actuators.push(amount => {
+      pivot.rotation.y = baseAngle + openingSign * amount * Math.PI / 2;
+    });
+  });
+
+  return actuators;
+}

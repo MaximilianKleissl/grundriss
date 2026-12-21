@@ -2181,6 +2181,10 @@ addPlotQuad([
 const typeNames = { sofa: 'Sofa', pillow: 'Dekokissen', coffeeTable: 'Couchtisch', roundCoffeeTable: 'Runder Couchtisch', diningTable: 'Esstisch', desk: 'Schreibtisch', chair: 'Stuhl', stool: 'Barhocker', armchair: 'Sessel', pouf: 'Sitzpouf', rug: 'Teppich', bookshelf: 'Bücherregal', floorLamp: 'Stehlampe', plant: 'Zimmerpflanze', curtain: 'Vorhang', seatWindowFrame: 'Sitzfenster', mediaConsole: 'TV-Sideboard', tv: 'Fernseher', island: 'Kücheninsel', tallCabinet: 'Hochschrank', wallCabinet: 'Hängeschrank', baseCabinet: 'Unterschrank', cabinet: 'Schrank', wardrobe: 'Kleiderschrank', hiddenDoor: 'Versteckte Tür (HWR)', countertop: 'Arbeitsplatte', coffeeMachine: 'Kaffeemaschine', appliance: 'Gerät', oven: 'Backofen', microwave: 'Mikrowelle', cuttingBoard: 'Schneidebrett', washer: 'Waschmaschine', bed: 'Bett', shower: 'Dusche', bathtub: 'Badewanne', toilet: 'WC', vanity: 'Waschtisch', hob: 'Kochfeld' };
 typeNames.tvFeatureWall = 'TV-Akzentwand';
 
+const wardrobeLedMaterial = new THREE.MeshBasicMaterial({
+  color: new THREE.Color(HAUS_THEME.scene.led).convertSRGBToLinear()
+});
+
 function createFurnitureTools(row, group, factor) {
   const { height, color, accentColor } = row;
   const s = factor.s;
@@ -2828,7 +2832,8 @@ const furnitureBuilders = {
 };
 
 
-// ===== haus-3d-modell.js =====
+// ===== haus-3d/render/primitives.js =====
+// Shared render primitives: plan-space boxes, text sprites, labels, outlines.
 function box(group, factor, x0, y0, x1, y1, bottom, top, meshMaterial) {
   const width = x1 - x0;
   const depth = y1 - y0;
@@ -2846,11 +2851,153 @@ function box(group, factor, x0, y0, x1, y1, bottom, top, meshMaterial) {
   return mesh;
 }
 
-let knee = 2.2;
-let roofTan = Math.tan(Math.PI / 7.2);
-const upperRoofHeight = x =>
-  knee + Math.min(x, config.roof.width - x) * roofTan;
+const fmt = v => v.toFixed(2).replace('.', ',');
 
+function textSprite(text, sub, w, h, scale, color = '#1d2328') {
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+  const c = canvas.getContext('2d'); c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 8;
+  const lines = sub ? [[text, 'bold 52px system-ui,sans-serif', h * .42], [sub, '36px system-ui,sans-serif', h * .8]] : [[text, 'bold 56px system-ui,sans-serif', h * .66]];
+  lines.forEach(([t, f, y]) => { c.font = f; c.strokeStyle = 'rgba(255,255,255,.92)'; c.strokeText(t, w / 2, y); c.fillStyle = color; c.fillText(t, w / 2, y); });
+  const map = new THREE.CanvasTexture(canvas); map.encoding = THREE.sRGBEncoding;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true }));
+  s.scale.set(scale, scale * h / w, 1); s.renderOrder = 9; return s;
+}
+function makeLabel(text, factor, x, y, sub) {
+  const s = textSprite(text, sub, 512, 160, 2.6);
+  s.position.set(x - factor.ox, 1.4, y - factor.oy); s.userData.label = true; return s;
+}
+
+const outlines = {
+  ground: [groundOuterLeftX, groundOuterTopY, 8.7189, 10.9224],
+  upper: [upperOuterLeftX, upperOuterTopY, 9.6284, 11.281],
+};
+
+
+// ===== haus-3d/render/site-axes.js =====
+// Site coordinate axes and grade arrow, drawn next to the plot.
+const axisOrigin = new THREE.Vector3(-plot.widthAtStreet / 2 - 1.2, .08, 0);
+const coordinateAxes = new THREE.AxesHelper(2.5);
+coordinateAxes.position.copy(axisOrigin);
+siteAxesGroup.add(coordinateAxes);
+[
+  ['X+', new THREE.Vector3(2.9, .15, 0), '#d44b3f'],
+  ['Y+', new THREE.Vector3(0, 2.9, 0), '#32834c'],
+  ['Z+', new THREE.Vector3(0, .15, 2.9), '#3278b7']
+].forEach(([text, offset, color]) => {
+  const label = textSprite(text, null, 512, 160, 1.5, color);
+  label.position.copy(axisOrigin).add(offset);
+  siteAxesGroup.add(label);
+});
+
+const gradeStart = new THREE.Vector3(-plot.widthAtStreet / 2 - .45, .06, 0);
+const gradeEnd = new THREE.Vector3(
+  -plot.widthAtRear / 2 - .45,
+  plot.slope * plot.length + .06,
+  plot.length
+);
+const gradeVector = gradeEnd.clone().sub(gradeStart);
+siteAxesGroup.add(new THREE.ArrowHelper(
+  gradeVector.clone().normalize(),
+  gradeStart,
+  gradeVector.length(),
+  0xe65c48,
+  .7,
+  .32
+));
+const gradeLabel = textSprite('Z+ bergauf · 7% · +2,04 m', null, 512, 160, 2.2, '#a5362b');
+gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
+gradeLabel.position.y += .5;
+gradeLabel.position.x -= 1.1;
+siteAxesGroup.add(gradeLabel);
+
+
+// ===== haus-3d/render/dimensions.js =====
+// Dimension lines and measurement sprites.
+const dimMaterial = new THREE.LineBasicMaterial({ color: 0xd9480f, depthTest: false });
+
+function dimLine(group, factor, x0, y0, x1, y1, z) {
+  const p = (x, y) => new THREE.Vector3(x - factor.ox, z, y - factor.oy);
+  const a = p(x0, y0), b = p(x1, y1), dir = b.clone().sub(a).normalize();
+  const n = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(.1);
+  const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(
+    [a, b, a.clone().add(n), a.clone().sub(n), b.clone().add(n), b.clone().sub(n)]), dimMaterial);
+  line.renderOrder = 8; line.userData.dim = true; group.add(line);
+  const s = textSprite(fmt(a.distanceTo(b)) + ' m', '', 256, 64, .85, '#b3360b');
+  s.position.copy(a.clone().add(b).multiplyScalar(.5)); s.position.y += .08; s.userData.dim = true; group.add(s);
+}
+function renderDimensions(group, factor, labels, o) {
+  labels.filter(l => l.rect).forEach(({ rect: [x0, y0, x1, y1] }) => {
+    dimLine(group, factor, x0, y0 + 0.09, x1, y0 + 0.09, .03);
+    dimLine(group, factor, x0 + 0.09, y0, x0 + 0.09, y1, .03);
+  });
+  dimLine(group, factor, o[0], o[1] - 0.27, o[2], o[1] - 0.27, 0);
+  dimLine(group, factor, o[0] - 0.27, o[1], o[0] - 0.27, o[3], 0);
+}
+
+
+// ===== haus-3d/render/floors.js =====
+// Floor slabs and the floor strips under walls.
+function renderFloors(group, factor, rows, thickness) {
+  rows.forEach(row => box(
+    group, factor, row.x, row.y, row.x + row.width, row.y + row.depth,
+    -thickness, 0, floorMaterial(row.color, row.width, row.depth)
+  ));
+}
+
+function closestFloorColor(floors, x, y) {
+  let closestColor = floors[0].color;
+  let closestDistance = Infinity;
+  floors.forEach(floor => {
+    const dx = Math.max(floor.x - x, 0, x - (floor.x + floor.width));
+    const dy = Math.max(floor.y - y, 0, y - (floor.y + floor.depth));
+    const distance = dx * dx + dy * dy;
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestColor = floor.color;
+    }
+  });
+  return closestColor;
+}
+
+function renderWallFloors(group, factor, walls, floors, thickness) {
+  walls.forEach(wall => {
+    if (wall.width > wall.depth) {
+      const middleY = wall.y + wall.depth / 2;
+      const colorBefore = closestFloorColor(floors, wall.x + wall.width / 2, wall.y - 0.01);
+      const colorAfter = closestFloorColor(floors, wall.x + wall.width / 2, wall.y + wall.depth + 0.01);
+      box(group, factor, wall.x, wall.y, wall.x + wall.width, middleY, -thickness, 0, material(colorBefore));
+      box(group, factor, wall.x, middleY, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
+    } else {
+      const middleX = wall.x + wall.width / 2;
+      const colorBefore = closestFloorColor(floors, wall.x - 0.01, wall.y + wall.depth / 2);
+      const colorAfter = closestFloorColor(floors, wall.x + wall.width + 0.01, wall.y + wall.depth / 2);
+      box(group, factor, wall.x, wall.y, middleX, wall.y + wall.depth, -thickness, 0, material(colorBefore));
+      box(group, factor, middleX, wall.y, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
+    }
+  });
+}
+
+
+// ===== haus-3d/render/furniture.js =====
+// Furniture dispatcher: builds each configured row via furnitureBuilders.
+function renderFurniture(parentGroup, factor, rows) {
+  rows.forEach(row => {
+    const group = new THREE.Group();
+    parentGroup.add(group);
+    const { width, depth, height, type = 'box' } = row;
+    const swap = row.rotation === 90 || row.rotation === 270;
+    group.userData.info = `${row.name || typeNames[type] || 'Möbel'}: ${fmt(swap ? depth : width)} × ${fmt(swap ? width : depth)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
+    if (row.variant) {
+      group.userData.variantCategory = row.variant.category;
+      group.userData.variantId = row.variant.id;
+    }
+    (furnitureBuilders[type] ?? buildBox)(row, createFurnitureTools(row, group, factor));
+  });
+}
+
+
+// ===== haus-3d/render/walls.js =====
+// Wall rendering: segments walls around openings, applies roof-height caps.
 function exteriorWallSurfaces(spec) {
   const bounds = spec.upper ? outlines.upper : outlines.ground;
   const horizontal = spec.width > spec.depth;
@@ -2909,61 +3056,9 @@ function renderWall(group, factor, spec) {
   }
 }
 
-function textSprite(text, sub, w, h, scale, color = '#1d2328') {
-  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-  const c = canvas.getContext('2d'); c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 8;
-  const lines = sub ? [[text, 'bold 52px system-ui,sans-serif', h * .42], [sub, '36px system-ui,sans-serif', h * .8]] : [[text, 'bold 56px system-ui,sans-serif', h * .66]];
-  lines.forEach(([t, f, y]) => { c.font = f; c.strokeStyle = 'rgba(255,255,255,.92)'; c.strokeText(t, w / 2, y); c.fillStyle = color; c.fillText(t, w / 2, y); });
-  const map = new THREE.CanvasTexture(canvas); map.encoding = THREE.sRGBEncoding;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true }));
-  s.scale.set(scale, scale * h / w, 1); s.renderOrder = 9; return s;
-}
-function makeLabel(text, factor, x, y, sub) {
-  const s = textSprite(text, sub, 512, 160, 2.6);
-  s.position.set(x - factor.ox, 1.4, y - factor.oy); s.userData.label = true; return s;
-}
 
-const axisOrigin = new THREE.Vector3(-plot.widthAtStreet / 2 - 1.2, .08, 0);
-const coordinateAxes = new THREE.AxesHelper(2.5);
-coordinateAxes.position.copy(axisOrigin);
-siteAxesGroup.add(coordinateAxes);
-[
-  ['X+', new THREE.Vector3(2.9, .15, 0), '#d44b3f'],
-  ['Y+', new THREE.Vector3(0, 2.9, 0), '#32834c'],
-  ['Z+', new THREE.Vector3(0, .15, 2.9), '#3278b7']
-].forEach(([text, offset, color]) => {
-  const label = textSprite(text, null, 512, 160, 1.5, color);
-  label.position.copy(axisOrigin).add(offset);
-  siteAxesGroup.add(label);
-});
-
-const gradeStart = new THREE.Vector3(-plot.widthAtStreet / 2 - .45, .06, 0);
-const gradeEnd = new THREE.Vector3(
-  -plot.widthAtRear / 2 - .45,
-  plot.slope * plot.length + .06,
-  plot.length
-);
-const gradeVector = gradeEnd.clone().sub(gradeStart);
-siteAxesGroup.add(new THREE.ArrowHelper(
-  gradeVector.clone().normalize(),
-  gradeStart,
-  gradeVector.length(),
-  0xe65c48,
-  .7,
-  .32
-));
-const gradeLabel = textSprite('Z+ bergauf · 7% · +2,04 m', null, 512, 160, 2.2, '#a5362b');
-gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
-gradeLabel.position.y += .5;
-gradeLabel.position.x -= 1.1;
-siteAxesGroup.add(gradeLabel);
-
-const dimMaterial = new THREE.LineBasicMaterial({ color: 0xd9480f, depthTest: false });
-const doorSymbolMaterial = new THREE.MeshBasicMaterial({
-  color: 0x1f2429,
-  depthTest: false,
-  depthWrite: false
-});
+// ===== haus-3d/render/windows.js =====
+// Windows: glazed units with frames, plus plan-view marks and spec labels.
 const windowPlanMaterial = new THREE.MeshBasicMaterial({
   color: 0x121517,
   depthTest: false,
@@ -2974,87 +3069,6 @@ const fixedWindowPlanMaterial = new THREE.MeshBasicMaterial({
   depthTest: false,
   depthWrite: false
 });
-const wardrobeLedMaterial = new THREE.MeshBasicMaterial({
-  color: new THREE.Color(HAUS_THEME.scene.led).convertSRGBToLinear()
-});
-const outlines = {
-  ground: [groundOuterLeftX, groundOuterTopY, 8.7189, 10.9224],
-  upper: [upperOuterLeftX, upperOuterTopY, 9.6284, 11.281],
-};
-const fmt = v => v.toFixed(2).replace('.', ',');
-function dimLine(group, factor, x0, y0, x1, y1, z) {
-  const p = (x, y) => new THREE.Vector3(x - factor.ox, z, y - factor.oy);
-  const a = p(x0, y0), b = p(x1, y1), dir = b.clone().sub(a).normalize();
-  const n = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(.1);
-  const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(
-    [a, b, a.clone().add(n), a.clone().sub(n), b.clone().add(n), b.clone().sub(n)]), dimMaterial);
-  line.renderOrder = 8; line.userData.dim = true; group.add(line);
-  const s = textSprite(fmt(a.distanceTo(b)) + ' m', '', 256, 64, .85, '#b3360b');
-  s.position.copy(a.clone().add(b).multiplyScalar(.5)); s.position.y += .08; s.userData.dim = true; group.add(s);
-}
-function renderDimensions(group, factor, labels, o) {
-  labels.filter(l => l.rect).forEach(({ rect: [x0, y0, x1, y1] }) => {
-    dimLine(group, factor, x0, y0 + 0.09, x1, y0 + 0.09, .03);
-    dimLine(group, factor, x0 + 0.09, y0, x0 + 0.09, y1, .03);
-  });
-  dimLine(group, factor, o[0], o[1] - 0.27, o[2], o[1] - 0.27, 0);
-  dimLine(group, factor, o[0] - 0.27, o[1], o[0] - 0.27, o[3], 0);
-}
-
-function renderFloors(group, factor, rows, thickness) {
-  rows.forEach(row => box(
-    group, factor, row.x, row.y, row.x + row.width, row.y + row.depth,
-    -thickness, 0, floorMaterial(row.color, row.width, row.depth)
-  ));
-}
-
-function closestFloorColor(floors, x, y) {
-  let closestColor = floors[0].color;
-  let closestDistance = Infinity;
-  floors.forEach(floor => {
-    const dx = Math.max(floor.x - x, 0, x - (floor.x + floor.width));
-    const dy = Math.max(floor.y - y, 0, y - (floor.y + floor.depth));
-    const distance = dx * dx + dy * dy;
-    if (distance < closestDistance) {
-      closestDistance = distance;
-      closestColor = floor.color;
-    }
-  });
-  return closestColor;
-}
-
-function renderWallFloors(group, factor, walls, floors, thickness) {
-  walls.forEach(wall => {
-    if (wall.width > wall.depth) {
-      const middleY = wall.y + wall.depth / 2;
-      const colorBefore = closestFloorColor(floors, wall.x + wall.width / 2, wall.y - 0.01);
-      const colorAfter = closestFloorColor(floors, wall.x + wall.width / 2, wall.y + wall.depth + 0.01);
-      box(group, factor, wall.x, wall.y, wall.x + wall.width, middleY, -thickness, 0, material(colorBefore));
-      box(group, factor, wall.x, middleY, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
-    } else {
-      const middleX = wall.x + wall.width / 2;
-      const colorBefore = closestFloorColor(floors, wall.x - 0.01, wall.y + wall.depth / 2);
-      const colorAfter = closestFloorColor(floors, wall.x + wall.width + 0.01, wall.y + wall.depth / 2);
-      box(group, factor, wall.x, wall.y, middleX, wall.y + wall.depth, -thickness, 0, material(colorBefore));
-      box(group, factor, middleX, wall.y, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
-    }
-  });
-}
-
-function renderFurniture(parentGroup, factor, rows) {
-  rows.forEach(row => {
-    const group = new THREE.Group();
-    parentGroup.add(group);
-    const { width, depth, height, type = 'box' } = row;
-    const swap = row.rotation === 90 || row.rotation === 270;
-    group.userData.info = `${row.name || typeNames[type] || 'Möbel'}: ${fmt(swap ? depth : width)} × ${fmt(swap ? width : depth)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
-    if (row.variant) {
-      group.userData.variantCategory = row.variant.category;
-      group.userData.variantId = row.variant.id;
-    }
-    (furnitureBuilders[type] ?? buildBox)(row, createFurnitureTools(row, group, factor));
-  });
-}
 
 function renderWindows(group, factor, windows) {
   windows.forEach(window => {
@@ -3196,6 +3210,15 @@ function renderWindowPlanMarks(group, factor, windows, planOutline, elevation) {
   });
   group.add(marks);
 }
+
+
+// ===== haus-3d/render/doors.js =====
+// Doors: plan symbols, hinged/sliding leaves with frames, handles, actuators.
+const doorSymbolMaterial = new THREE.MeshBasicMaterial({
+  color: 0x1f2429,
+  depthTest: false,
+  depthWrite: false
+});
 
 function renderDoorSymbols(group, factor, doors, elevation) {
   const symbols = new THREE.Group();
@@ -3416,6 +3439,9 @@ function renderDoors(parentGroup, factor, doors) {
   return actuators;
 }
 
+
+// ===== haus-3d/render/stairs.js =====
+// Staircase: treads and risers between ground and upper floor.
 function renderStairs() {
   const stairMaterial = material(HAUS_THEME.oak.surface);
   const riserMaterial = material(HAUS_THEME.walls.interior);
@@ -3445,17 +3471,14 @@ function renderStairs() {
   }
 }
 
-renderFloors(groundGroup, F.ground, config.floors.ground, .1);
-renderWallFloors(groundGroup, F.ground, config.walls.ground, config.floors.ground, .1);
-renderFurniture(groundGroup, F.ground, config.furniture.ground);
-config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, F.ground, item.x, item.y, item.sub)));
-config.walls.ground.forEach(spec => renderWall(groundGroup, F.ground, spec));
-renderWindows(groundGroup, F.ground, config.windows.ground);
-renderWindowPlanMarks(groundGroup, F.ground, config.windows.ground, outlines.ground, .12);
-renderDimensions(groundGroup, F.ground, config.labels.ground, outlines.ground);
-renderDoorSymbols(groundGroup, F.ground, config.doors.ground, .12);
-groundDoorActuators = renderDoors(groundGroup, F.ground, config.doors.ground);
-renderStairs();
+
+// ===== haus-3d/render/roof.js =====
+// Roof geometry parameters (knee/roofTan are adjustable via the UI), the
+// ground-floor ceiling slab and the upper-floor roof/ceiling assembly.
+let knee = 2.2;
+let roofTan = Math.tan(Math.PI / 7.2);
+const upperRoofHeight = x =>
+  knee + Math.min(x, config.roof.width - x) * roofTan;
 
 const groundCeilingGroup = new THREE.Group();
 groundCeilingGroup.name = 'groundCeiling';
@@ -3490,65 +3513,7 @@ for (let index = 0; index < ceilingXCoordinates.length - 1; index++) {
 }
 houseRoot.add(groundCeilingGroup);
 
-const cellarConfig = config.siteFeatures.cellar;
-const cellarGroup = new THREE.Group();
-cellarGroup.name = 'cellar';
-cellarGroup.position.y = -cellarConfig.depth;
-houseRoot.add(cellarGroup);
-const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
-box(
-  cellarGroup,
-  F.ground,
-  outlines.ground[0],
-  outlines.ground[1],
-  outlines.ground[2],
-  outlines.ground[3],
-  -cellarConfig.floorThickness,
-  0,
-  cellarFloorMaterial
-);
-const cellarOuterWalls = config.walls.ground
-  .filter(wall => wall.outer)
-  .map(wall => {
-    const horizontal = wall.width > wall.depth;
-    const openings = cellarConfig.windows
-      .filter(window => (
-        window.x + window.width >= wall.x &&
-        window.x <= wall.x + wall.width &&
-        window.y + window.depth >= wall.y &&
-        window.y <= wall.y + wall.depth
-      ))
-      .map(window => ({
-        start: horizontal ? window.x : window.y,
-        width: horizontal ? window.width : window.depth,
-        bottom: window.sill,
-        top: window.sill + window.height,
-      }));
-    return { ...wall, height: cellarConfig.depth, openings };
-  });
-cellarOuterWalls.forEach(wall => renderWall(cellarGroup, F.ground, wall));
-config.walls.ground
-  .filter(wall => !wall.outer)
-  .forEach(wall => renderWall(cellarGroup, F.ground, { ...wall, height: cellarConfig.depth }));
-renderWindows(cellarGroup, F.ground, cellarConfig.windows);
-renderWindowPlanMarks(cellarGroup, F.ground, cellarConfig.windows, outlines.ground, .12);
-cellarGroup.visible = activeVariant.cellar.enabled;
-
-function buildUpper() {
-  upperGroup.children.slice().forEach(child => upperGroup.remove(child));
-  renderFloors(upperGroup, F.upper, config.floors.upper, .2);
-  renderWallFloors(upperGroup, F.upper, [...config.walls.upperOuter, ...config.walls.upperInner], config.floors.upper, .2);
-  renderFurniture(upperGroup, F.upper, config.furniture.upper);
-  config.labels.upper.forEach(item => upperGroup.add(makeLabel(item.text, F.upper, item.x, item.y, item.sub)));
-  config.walls.upperOuter.forEach(spec => renderWall(upperGroup, F.upper, spec));
-  config.walls.upperInner.forEach(spec => renderWall(upperGroup, F.upper, spec));
-  renderWindows(upperGroup, F.upper, config.windows.upper);
-  renderWindowPlanMarks(upperGroup, F.upper, config.windows.upper, outlines.upper, .22);
-  renderDimensions(upperGroup, F.upper, config.labels.upper, outlines.upper);
-  renderDoorSymbols(upperGroup, F.upper, config.doors.upper, .22);
-  upperDoorActuators = renderDoors(upperGroup, F.upper, config.doors.upper);
-  applyDoorOpening();
-
+function buildUpperRoof(upperGroup) {
   const ceilingConfig = config.ceiling;
   const roofConfig = config.roof;
   const roofLength = plot.houseLength + roofConfig.overhang * 2;
@@ -3609,6 +3574,87 @@ function buildUpper() {
   });
   roof.visible = state.roof;
   upperGroup.add(roof);
+}
+
+
+// ===== haus-3d/render/cellar.js =====
+// Cellar variant: foundation slab and exterior walls below ground.
+const cellarConfig = config.siteFeatures.cellar;
+const cellarGroup = new THREE.Group();
+cellarGroup.name = 'cellar';
+cellarGroup.position.y = -cellarConfig.depth;
+houseRoot.add(cellarGroup);
+const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
+box(
+  cellarGroup,
+  F.ground,
+  outlines.ground[0],
+  outlines.ground[1],
+  outlines.ground[2],
+  outlines.ground[3],
+  -cellarConfig.floorThickness,
+  0,
+  cellarFloorMaterial
+);
+const cellarOuterWalls = config.walls.ground
+  .filter(wall => wall.outer)
+  .map(wall => {
+    const horizontal = wall.width > wall.depth;
+    const openings = cellarConfig.windows
+      .filter(window => (
+        window.x + window.width >= wall.x &&
+        window.x <= wall.x + wall.width &&
+        window.y + window.depth >= wall.y &&
+        window.y <= wall.y + wall.depth
+      ))
+      .map(window => ({
+        start: horizontal ? window.x : window.y,
+        width: horizontal ? window.width : window.depth,
+        bottom: window.sill,
+        top: window.sill + window.height,
+      }));
+    return { ...wall, height: cellarConfig.depth, openings };
+  });
+cellarOuterWalls.forEach(wall => renderWall(cellarGroup, F.ground, wall));
+config.walls.ground
+  .filter(wall => !wall.outer)
+  .forEach(wall => renderWall(cellarGroup, F.ground, { ...wall, height: cellarConfig.depth }));
+renderWindows(cellarGroup, F.ground, cellarConfig.windows);
+renderWindowPlanMarks(cellarGroup, F.ground, cellarConfig.windows, outlines.ground, .12);
+cellarGroup.visible = activeVariant.cellar.enabled;
+
+
+// ===== haus-3d-modell.js =====
+// Model assembly: builds the ground floor contents, then defines buildUpper()
+// (called by haus-3d-bedienung.js). Requires the render/* modules above.
+
+renderFloors(groundGroup, F.ground, config.floors.ground, .1);
+renderWallFloors(groundGroup, F.ground, config.walls.ground, config.floors.ground, .1);
+renderFurniture(groundGroup, F.ground, config.furniture.ground);
+config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, F.ground, item.x, item.y, item.sub)));
+config.walls.ground.forEach(spec => renderWall(groundGroup, F.ground, spec));
+renderWindows(groundGroup, F.ground, config.windows.ground);
+renderWindowPlanMarks(groundGroup, F.ground, config.windows.ground, outlines.ground, .12);
+renderDimensions(groundGroup, F.ground, config.labels.ground, outlines.ground);
+renderDoorSymbols(groundGroup, F.ground, config.doors.ground, .12);
+groundDoorActuators = renderDoors(groundGroup, F.ground, config.doors.ground);
+renderStairs();
+
+function buildUpper() {
+  upperGroup.children.slice().forEach(child => upperGroup.remove(child));
+  renderFloors(upperGroup, F.upper, config.floors.upper, .2);
+  renderWallFloors(upperGroup, F.upper, [...config.walls.upperOuter, ...config.walls.upperInner], config.floors.upper, .2);
+  renderFurniture(upperGroup, F.upper, config.furniture.upper);
+  config.labels.upper.forEach(item => upperGroup.add(makeLabel(item.text, F.upper, item.x, item.y, item.sub)));
+  config.walls.upperOuter.forEach(spec => renderWall(upperGroup, F.upper, spec));
+  config.walls.upperInner.forEach(spec => renderWall(upperGroup, F.upper, spec));
+  renderWindows(upperGroup, F.upper, config.windows.upper);
+  renderWindowPlanMarks(upperGroup, F.upper, config.windows.upper, outlines.upper, .22);
+  renderDimensions(upperGroup, F.upper, config.labels.upper, outlines.upper);
+  renderDoorSymbols(upperGroup, F.upper, config.doors.upper, .22);
+  upperDoorActuators = renderDoors(upperGroup, F.upper, config.doors.upper);
+  applyDoorOpening();
+  buildUpperRoof(upperGroup);
   applyLabels();
 }
 

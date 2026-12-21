@@ -1,0 +1,44 @@
+// Cellar variant: foundation slab and exterior walls below ground.
+const cellarConfig = config.siteFeatures.cellar;
+const cellarGroup = new THREE.Group();
+cellarGroup.name = 'cellar';
+cellarGroup.position.y = -cellarConfig.depth;
+houseRoot.add(cellarGroup);
+const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
+box(
+  cellarGroup,
+  F.ground,
+  outlines.ground[0],
+  outlines.ground[1],
+  outlines.ground[2],
+  outlines.ground[3],
+  -cellarConfig.floorThickness,
+  0,
+  cellarFloorMaterial
+);
+const cellarOuterWalls = config.walls.ground
+  .filter(wall => wall.outer)
+  .map(wall => {
+    const horizontal = wall.width > wall.depth;
+    const openings = cellarConfig.windows
+      .filter(window => (
+        window.x + window.width >= wall.x &&
+        window.x <= wall.x + wall.width &&
+        window.y + window.depth >= wall.y &&
+        window.y <= wall.y + wall.depth
+      ))
+      .map(window => ({
+        start: horizontal ? window.x : window.y,
+        width: horizontal ? window.width : window.depth,
+        bottom: window.sill,
+        top: window.sill + window.height,
+      }));
+    return { ...wall, height: cellarConfig.depth, openings };
+  });
+cellarOuterWalls.forEach(wall => renderWall(cellarGroup, F.ground, wall));
+config.walls.ground
+  .filter(wall => !wall.outer)
+  .forEach(wall => renderWall(cellarGroup, F.ground, { ...wall, height: cellarConfig.depth }));
+renderWindows(cellarGroup, F.ground, cellarConfig.windows);
+renderWindowPlanMarks(cellarGroup, F.ground, cellarConfig.windows, outlines.ground, .12);
+cellarGroup.visible = activeVariant.cellar.enabled;
