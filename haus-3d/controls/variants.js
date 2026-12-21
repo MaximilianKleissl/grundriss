@@ -1,0 +1,89 @@
+function applyHouseVariant(type, variantId) {
+  const options = config.variants[type];
+  if (!options) throw new Error(`Unbekannte Variantenkategorie: ${type}`);
+  const nextVariant = options.find(variant => variant.id === variantId);
+  if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
+  if (nextVariant.id === activeVariant[type].id) return;
+  if (type === 'kitchenIsland') {
+    activeVariant = { ...activeVariant, [type]: nextVariant };
+    return;
+  }
+
+  const delta = new THREE.Vector3(
+    0,
+    nextVariant.exposedHeight - activeVariant.cellar.exposedHeight,
+    0
+  );
+  houseRoot.position.add(delta);
+  [entranceGroup, terraceGroup, terraceBed].forEach(group => group.position.add(delta));
+  const entranceGroundHeight = plot.slope * entranceGroup.position.z + .02;
+  const updatedStepRise = Math.max(
+    0,
+    (houseRoot.position.y - entranceGroundHeight) / stepCount
+  );
+  entranceStepMeshes.forEach(({ stepMesh, treadMesh, index }) => {
+    stepMesh.scale.y = stepRise > 0 ? updatedStepRise / stepRise : 1;
+    stepMesh.position.y = -(index + .5) * updatedStepRise;
+    treadMesh.position.y = -index * updatedStepRise - stepTreadThickness / 2 + .005;
+  });
+  terracePosts.forEach(({ mesh, x, z, initialHeight }) => {
+    const siteZ = terraceGroup.position.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
+    const groundHeight = plot.slope * siteZ + .02;
+    const deckBottom = houseRoot.position.y - .14;
+    const postHeight = deckBottom - groundHeight;
+    mesh.scale.y = postHeight / initialHeight;
+    mesh.position.y = (groundHeight + deckBottom) / 2 - houseRoot.position.y;
+  });
+  terraceStepMeshes.forEach(({ stepMesh, treadMesh, index }) => {
+    const siteZ = terraceGroup.position.z -
+      Math.sin(houseYaw) * terraceConfig.width / 2 +
+      Math.cos(houseYaw) * terraceStepMidLocalZ;
+    const groundHeight = plot.slope * siteZ + .02;
+    const deckTop = terraceGroup.position.y + .025;
+    const updatedStepRise = Math.max(0, (deckTop - groundHeight) / terraceStepCount);
+    stepMesh.scale.y = terraceStepRise > 0 ? updatedStepRise / terraceStepRise : 1;
+    stepMesh.position.y = .025 - (index + .5) * updatedStepRise;
+    treadMesh.position.y = .025 - index * updatedStepRise -
+      terraceStepTreadThickness / 2 + .005;
+  });
+  activeVariant = { ...activeVariant, [type]: nextVariant };
+
+  const foundation = houseRoot.getObjectByName('foundation');
+  if (foundation) {
+    const position = foundation.geometry.attributes.position;
+    const foundationOffset = nextVariant.exposedHeight;
+    position.setY(4, foundationBottomAtLocalZ0 - foundationOffset);
+    position.setY(5, foundationBottomAtLocalZ0 - foundationOffset);
+    position.setY(6, foundationBottomAtLocalZEnd - foundationOffset);
+    position.setY(7, foundationBottomAtLocalZEnd - foundationOffset);
+    position.needsUpdate = true;
+    foundation.geometry.computeVertexNormals();
+    foundation.geometry.computeBoundingBox();
+    foundation.geometry.computeBoundingSphere();
+  }
+
+  if (!nextVariant.enabled && state.mode === 'K') state.mode = 'A';
+  const worldDelta = delta.clone().applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    siteGroup.rotation.y
+  );
+  sunTarget.position.add(worldDelta);
+  updateLighting();
+}
+
+function setVariantEnabled(type, enabled) {
+  const variant = config.variants[type].find(option => option.enabled === enabled);
+  if (!variant) throw new Error(`Keine ${type}-Variante für enabled=${enabled}`);
+
+  applyHouseVariant(type, variant.id);
+  if (state.plan) focusPlanFloor();
+  if (state.firstPerson) updateFirstPersonView();
+  view();
+}
+
+document.getElementById('cellarVariant').addEventListener('change', event => {
+  setVariantEnabled('cellar', event.currentTarget.checked);
+});
+document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
+  setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});

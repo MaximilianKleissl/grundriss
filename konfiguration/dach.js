@@ -6,10 +6,10 @@ window.HAUS_KONFIGURATION.roof = {
   material: HAUS_THEME.walls.roof,
 };
 window.HAUS_KONFIGURATION.ceiling = {
-  x: 143 + outerWallThickness,
-  y: 154 + outerWallThickness,
-  width: 1173 - (143 + outerWallThickness),
-  depth: 1382 - (154 + outerWallThickness),
+  x: upperOuterLeftX + outerWallThickness,
+  y: upperOuterTopY + outerWallThickness,
+  width: upperInnerRightX - (upperOuterLeftX + outerWallThickness),
+  depth: upperInnerBottomY - (upperOuterTopY + outerWallThickness),
   height: 2.5,
   thickness: 0.02,
 };

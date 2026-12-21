@@ -1,6 +1,6 @@
 window.HAUS_KONFIGURATION.floors.ground.push(
-  { x: groundStairLeftX, y: 158, width: groundStairEndX - groundStairLeftX, depth: 260, color: oakVinyl },
-  { x: groundStairEndX, y: 158, width: 1088 - groundStairEndX, depth: 327, color: oakVinyl },
+  { x: groundStairLeftX, y: groundInnerTopY, width: groundStairEndX - groundStairLeftX, depth: 260, color: oakVinyl },
+  { x: groundStairEndX, y: groundInnerTopY, width: groundInnerRightX - groundStairEndX, depth: 327, color: oakVinyl },
   { x: groundStairRightX, y: 418, width: groundStairRunWidth, depth: 67, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
@@ -15,7 +15,7 @@ window.HAUS_KONFIGURATION.labels.ground.push(
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
   { axis: "vertical", fixed: groundStairDividerX + innerWallThickness / 2, start: 597, width: 115, hinge: "start", swing: 1 },
-  { axis: "horizontal", fixed: 485, start: hwrPassageStart, width: hwrPassageWidth, hinge: "end", swing: -1 },
+  { axis: "horizontal", fixed: groundBadWallY, start: hwrPassageStart, width: hwrPassageWidth, hinge: "end", swing: -1 },
 
 );
 window.HAUS_KONFIGURATION.interiorViews.hwr = { floor: "ground", x: 870, y: 330, yaw: 180 };

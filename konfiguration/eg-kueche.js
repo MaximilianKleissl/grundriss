@@ -1,5 +1,5 @@
 window.HAUS_KONFIGURATION.floors.ground.push(
-  { x: groundStairRightX, y: 503, width: 1088 - groundStairRightX, depth: 335, color: oakVinyl },
+  { x: groundStairRightX, y: groundHallTopY, width: groundInnerRightX - groundStairRightX, depth: 335, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
   { x: groundStairRightX, y: 505, width: kitchenUnit60, depth: 78, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", name: "60-cm-Hochschrank" },
@@ -29,9 +29,9 @@ window.HAUS_KONFIGURATION.furniture.ground.push(
   { x: 925, y: 848, width: 32, depth: 32, height: 0.7, color: HAUS_THEME.oak.dark, type: "stool" },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
-  { text: "Küche", x: (groundStairRightX + 1088) / 2, y: 640, sub: "4,29 × 2,56 m · 11,0 m²", rect: [groundStairRightX, 503, 1088, 838] },
+  { text: "Küche", x: (groundStairRightX + groundInnerRightX) / 2, y: 640, sub: "4,29 × 2,56 m · 11,0 m²", rect: [groundStairRightX, groundHallTopY, groundInnerRightX, groundLivingTopY] },
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
-  { axis: "vertical", fixed: 1088 + outerWallThickness / 2, start: terraceKitchenDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
+  { axis: "vertical", fixed: groundInnerRightX + outerWallThickness / 2, start: terraceKitchenDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
 );
 window.HAUS_KONFIGURATION.interiorViews.kueche = { floor: "ground", x: 850, y: 650, yaw: 180 };

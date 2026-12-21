@@ -1,5 +1,5 @@
 window.HAUS_KONFIGURATION.floors.upper.push(
-  { x: 585, y: 995, width: 588, depth: 387, color: oakVinyl },
+  { x: upperPartitionInnerX, y: upperKind2TopY, width: 588, depth: 387, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
   { x: 783, y: 1000, width: 390, depth: 75, height: 2, color: HAUS_THEME.textiles.blue, type: "wardrobe" },
@@ -12,13 +12,13 @@ window.HAUS_KONFIGURATION.furniture.upper.push(
   { x: 657, y: 1147, width: 42, depth: 40, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair", rotation: 90 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
-  { text: "Kind 2", x: 880, y: 1200, sub: "4,65 × 3,06 m · 14,2 m²", rect: [585, 995, 1173, 1382] },
+  { text: "Kind 2", x: 880, y: 1200, sub: "4,65 × 3,06 m · 14,2 m²", rect: [upperPartitionInnerX, upperKind2TopY, upperInnerRightX, upperInnerBottomY] },
 );
 window.HAUS_KONFIGURATION.windows.upper.push(
-  { x: 1173, y: 1016.88, width: 46, depth: terraceDiningOpeningWidth, sill: 1.2, height: 0.5, fixed: true },
-  { x: 847.96, y: 1382, width: 140, depth: 46, sill: 0.9, height: 1.38, fixed: false },
+  { x: upperInnerRightX, y: 1016.88, width: 46, depth: terraceDiningOpeningWidth, sill: 1.2, height: 0.5, fixed: true },
+  { x: 847.96, y: upperInnerBottomY, width: 140, depth: 46, sill: 0.9, height: 1.38, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.upper.push(
-  { axis: "horizontal", fixed: 975 + innerWallThickness / 2, start: 598, width: 114, hinge: "start", swing: 1 },
+  { axis: "horizontal", fixed: upperKind2WallY + innerWallThickness / 2, start: 598, width: 114, hinge: "start", swing: 1 },
 );
 window.HAUS_KONFIGURATION.interiorViews.kind2 = { floor: "upper", x: 880, y: 1200, yaw: 225 };

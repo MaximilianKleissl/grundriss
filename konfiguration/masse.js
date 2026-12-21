@@ -11,9 +11,37 @@ const upperScale = 126.6;
 const outerWallThickness = 0.36 * groundScale;
 const innerWallThickness = 0.16 * groundScale;
 
+// Shared plan coordinates (plan units)
+const groundOuterLeftX = 28;
+const groundOuterTopY = 112;
+const groundInnerLeftX = 75;
+const groundInnerTopY = 158;
+const groundInnerRightX = 1088;
+const groundInnerBottomY = 1375;
+const groundBadWallY = 485;
+const groundHallTopY = 503;
+const groundLivingTopY = 838;
+
+const upperOuterLeftX = 143;
+const upperOuterTopY = 154;
+const upperInnerLeftX = 190;
+const upperInnerTopY = 200;
+const upperInnerRightX = 1173;
+const upperInnerBottomY = 1382;
+const upperPartitionWallX = 565;
+const upperPartitionInnerX = 585;
+const upperBadWallTopY = 453;
+const upperBadWallBottomY = 473;
+const upperAnkleideWallY = 682;
+const upperAnkleideTopY = 702;
+const upperKind1WallY = 735;
+const upperKind1TopY = 755;
+const upperKind2WallY = 975;
+const upperKind2TopY = 995;
+
 // Ground floor: bathroom and stairs
 const groundBathroomWidth = 2.11 * groundScale;
-const groundBathroomRight = 75 + groundBathroomWidth;
+const groundBathroomRight = groundInnerLeftX + groundBathroomWidth;
 const groundStairRunWidth = 1.06 * groundScale;
 const groundStairLeftX = groundBathroomRight + innerWallThickness;
 const groundStairDividerX = groundStairLeftX + groundStairRunWidth;
@@ -21,7 +49,7 @@ const groundStairRightX = groundStairDividerX + innerWallThickness;
 const groundStairEndX = groundStairRightX + groundStairRunWidth;
 
 // Ground floor: hallway wardrobe
-const hallwayWardrobeX = 75;
+const hallwayWardrobeX = groundInnerLeftX;
 const hallwayWardrobeLeftWidth = 0.9 * groundScale;
 const hallwayWardrobeNicheWidth = 1.53 * groundScale;
 const hallwayWardrobeRightWidth = 0.9 * groundScale;

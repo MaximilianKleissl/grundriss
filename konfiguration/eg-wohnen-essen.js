@@ -1,5 +1,5 @@
 window.HAUS_KONFIGURATION.floors.ground.push(
-  { x: 75, y: 838, width: 1013, depth: 537, color: oakVinyl },
+  { x: groundInnerLeftX, y: groundLivingTopY, width: 1013, depth: 537, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
   { x: 218, y: 1292, width: 220, depth: 83, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2, name: "Sitzfenster Wohnzimmer" },
@@ -20,14 +20,14 @@ window.HAUS_KONFIGURATION.furniture.ground.push(
   { x: 796, y: 1282, width: 42, depth: 40, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
-  { text: "Wohnen / Essen", x: 580, y: 1100, sub: "7,78 × 4,13 m · 32,1 m²", rect: [75, 838, 1088, 1375] },
+  { text: "Wohnen / Essen", x: 580, y: 1100, sub: "7,78 × 4,13 m · 32,1 m²", rect: [groundInnerLeftX, groundLivingTopY, groundInnerRightX, groundInnerBottomY] },
 );
 window.HAUS_KONFIGURATION.windows.ground.push(
-  { x: 218, y: 1375, width: 220, depth: 47, sill: 0.4, height: 1.6, fixed: true },
-  { x: 715, y: 1375, width: 220, depth: 47, sill: 0.4, height: 1.6, fixed: true },
-  { x: 1088, y: terraceDiningDoorStart + terraceDoorWidth, width: 47, depth: terraceDiningOpeningWidth - terraceDoorWidth, sill: 0, height: 2.2, fixed: false },
+  { x: 218, y: groundInnerBottomY, width: 220, depth: 47, sill: 0.4, height: 1.6, fixed: true },
+  { x: 715, y: groundInnerBottomY, width: 220, depth: 47, sill: 0.4, height: 1.6, fixed: true },
+  { x: groundInnerRightX, y: terraceDiningDoorStart + terraceDoorWidth, width: 47, depth: terraceDiningOpeningWidth - terraceDoorWidth, sill: 0, height: 2.2, fixed: false },
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
-  { axis: "vertical", fixed: 1088 + outerWallThickness / 2, start: terraceDiningDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
+  { axis: "vertical", fixed: groundInnerRightX + outerWallThickness / 2, start: terraceDiningDoorStart, width: terraceDoorWidth, height: 2.2, hinge: "start", swing: 1, glazed: true, terraceAccess: true },
 );
 window.HAUS_KONFIGURATION.interiorViews.wohnen = { floor: "ground", x: 430, y: 1250, yaw: -90 };
