@@ -86,7 +86,7 @@ function renderDoorSymbols(group, doors, elevation) {
   group.add(symbols);
 }
 
-function renderDoors(parentGroup, doors) {
+function renderDoors(parentGroup, doors, tag = '') {
   const doorLeaves = new THREE.Group();
   doorLeaves.name = 'doorLeaves';
   parentGroup.add(doorLeaves);
@@ -102,17 +102,23 @@ function renderDoors(parentGroup, doors) {
   const toWorldX = x => x;
   const toWorldZ = z => z;
 
-  doors.forEach(door => {
+  doors.forEach((door, index) => {
     const horizontal = door.axis === 'horizontal';
     const openingWidth = door.width;
     const leafWidth = door.leafWidth || door.width;
     const sidePanelWidth = door.sideGlassPanel ? openingWidth - leafWidth : 0;
     const doorHeight = door.height || (door.sliding ? 2.2 : 2.05);
+    const base = door.entrance ? 'Haustür'
+      : door.terraceAccess ? 'Terrassentür'
+      : door.sliding ? 'Schiebetür' : 'Tür';
+    const doorName = door.name || `${base} ${tag} ${index + 1}`;
+    const doorInfo = `${doorName}: ${fmt(leafWidth)} × ${fmt(doorHeight)} m`;
 
     if (door.sliding) {
       const panelWidth = openingWidth / 2;
       const frameWidth = .035;
       const track = new THREE.Group();
+      track.userData.info = doorInfo;
       track.position.set(toWorldX(door.start), 0, toWorldZ(door.fixed));
       doorLeaves.add(track);
 
@@ -156,6 +162,7 @@ function renderDoors(parentGroup, doors) {
       ? door.fixed
       : (hingeAtStart ? door.start : door.start + door.width);
     const pivot = new THREE.Group();
+    pivot.userData.info = doorInfo;
     pivot.position.set(toWorldX(hingeX), 0, toWorldZ(hingeZ));
     doorLeaves.add(pivot);
 

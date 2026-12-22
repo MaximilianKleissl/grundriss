@@ -332,11 +332,11 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundInnerLeftX, y: groundHallTopY, width: groundStairDividerX - groundInnerLeftX, depth: 2.43, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { x: hallwayWardrobeX, y: hallwayWardrobeY, width: hallwayWardrobeLeftWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe links" },
-  { x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeNicheWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "hallNiche", name: "Garderobe mit Sitznische" },
-  { x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "Hochschrank über Sitznische links" },
-  { x: hallwayWardrobeNicheX + hallwayWardrobeUpperWidth + hallwayWardrobeUpperGap, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "Hochschrank über Sitznische rechts" },
-  { x: hallwayWardrobeRightX, y: hallwayWardrobeY, width: hallwayWardrobeRightWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe rechts" },
+  { name: "Garderobe links", x: hallwayWardrobeX, y: hallwayWardrobeY, width: hallwayWardrobeLeftWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180 },
+  { name: "Garderobe mit Sitznische", x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeNicheWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "hallNiche" },
+  { name: "Hochschrank über Sitznische links", x: hallwayWardrobeNicheX, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet" },
+  { name: "Hochschrank über Sitznische rechts", x: hallwayWardrobeNicheX + hallwayWardrobeUpperWidth + hallwayWardrobeUpperGap, y: hallwayWardrobeY, width: hallwayWardrobeUpperWidth, depth: hallwayWardrobeDepth, baseHeight: 2.16, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet" },
+  { name: "Garderobe rechts", x: hallwayWardrobeRightX, y: hallwayWardrobeY, width: hallwayWardrobeRightWidth, depth: hallwayWardrobeDepth, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Flur", x: 1.94, y: 4.21, sub: "8,5 m²" },
@@ -352,11 +352,11 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundInnerLeftX, y: groundInnerTopY, width: groundBathroomWidth, depth: 2.51, color: tile },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { x: 0.4, y: 0.37, width: 0.84, depth: 1.15, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
-  { x: 1.59, y: 0.37, width: 0.48, depth: 0.69, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet" },
-  { x: 1.64, y: 2.15, width: 1, depth: 0.44, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 90 },
-  { x: 2.23, y: 2.32, width: 0.11, depth: 0.09, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
-  { x: 1.77, y: 2.27, width: 1, depth: 0.19, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet", rotation: 90, name: "Spiegelschrank" },
+  { name: "Dusche (Bad EG)", x: groundInnerLeftX, y: groundInnerTopY, width: groundBathroomWidth, depth: 0.9, height: 0.05, color: HAUS_THEME.bath.water, type: "shower", entry: "west" },
+  { name: "WC (Bad EG)", x: 1.97, y: 1.4, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
+  { name: "Waschtisch (Bad EG)", x: 1.43, y: 2.42, width: 1, depth: 0.44, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
+  { name: "Wasserhahn (Bad EG)", x: 1.87, y: 2.6, width: 0.11, depth: 0.09, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
+  { name: "Spiegelschrank (Bad EG)", x: 1.43, y: 2.67, width: 1, depth: 0.19, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Bad", x: (groundInnerLeftX + groundBathroomRight) / 2, y: 1.67, sub: "2,11 × 2,50 m · 5,3 m²", rect: [groundInnerLeftX, groundInnerTopY, groundBathroomRight, groundBadWallY] },
@@ -377,17 +377,17 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundStairRightX, y: 2.35, width: groundStairRunWidth, depth: 0.51, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { x: groundStairRightX + 5.5 * kitchenUnit60, y: 2.94 + 0.6, width: hwrPassageWidth, depth: 0.04, height: 2.25, color: HAUS_THEME.oak.surface, type: "hiddenDoor" },
-  { x: groundStairRightX + 5.5 * kitchenUnit60, y: 2.94, width: 0.04, depth: 0.61, height: 2.25, color: HAUS_THEME.oak.surface, type: "hiddenDoor" },
-  { x: hwrPassageStart, y: 3.02, width: hwrPassageWidth, depth: 0.48, baseHeight: 2.25, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "Hochschrank über HWR-Tür" },
-  { x: 6.7, y: 0.37, width: 0.6, depth: 0.6, height: 0.85, color: HAUS_THEME.neutrals.white, type: "washer", name: "Waschmaschine" },
-  { x: 7.33, y: 0.37, width: 0.6, depth: 0.6, height: 0.85, color: HAUS_THEME.neutrals.white, type: "washer", name: "Trockner" },
+  { name: "Versteckte Tür (HWR) waagerecht", x: groundStairRightX + 5.5 * kitchenUnit60, y: 2.94 + 0.6, width: hwrPassageWidth, depth: 0.04, height: 2.25, color: HAUS_THEME.oak.surface, type: "hiddenDoor" },
+  { name: "Versteckte Tür (HWR) senkrecht", x: groundStairRightX + 5.5 * kitchenUnit60, y: 2.94, width: 0.04, depth: 0.61, height: 2.25, color: HAUS_THEME.oak.surface, type: "hiddenDoor" },
+  { name: "Hochschrank über HWR-Tür", x: hwrPassageStart, y: 3.02, width: hwrPassageWidth, depth: 0.48, baseHeight: 2.25, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet" },
+  { name: "Waschmaschine", x: 6.7, y: 0.37, width: 0.6, depth: 0.6, height: 0.85, color: HAUS_THEME.neutrals.white, type: "washer" },
+  { name: "Trockner", x: 7.33, y: 0.37, width: 0.6, depth: 0.6, height: 0.85, color: HAUS_THEME.neutrals.white, type: "washer" },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "HWR", x: 6.47, y: 1.67, sub: "8,8 m²" },
 );
 window.HAUS_KONFIGURATION.doors.ground.push(
-  { axis: "vertical", fixed: groundStairDividerX + innerWallThickness / 2, start: 3.73, width: 0.88, hinge: "start", swing: 1 },
+  { axis: "vertical", fixed: groundStairDividerX + innerWallThickness / 2, start: 3.73, width: 0.88, hinge: "start", swing: 1, glazed: true },
   { axis: "horizontal", fixed: groundBadWallY, start: hwrPassageStart, width: hwrPassageWidth, hinge: "end", swing: -1 },
 
 );
@@ -399,31 +399,31 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundStairRightX, y: groundHallTopY, width: groundInnerRightX - groundStairRightX, depth: 2.57, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { x: groundStairRightX, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", name: "60-cm-Hochschrank" },
-  { x: groundStairRightX + kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", name: "60-cm-Backofenhochschrank" },
-  { x: groundStairRightX + kitchenUnit60 + 0.03, y: 3.59, width: kitchenUnit60 - 0.06, depth: 0.05, baseHeight: 1.52, height: 1.93, color: HAUS_THEME.neutrals.metal, type: "microwave", name: "Mikrowelle" },
-  { x: groundStairRightX + kitchenUnit60 + 0.03, y: 3.59, width: kitchenUnit60 - 0.06, depth: 0.05, baseHeight: 0.72, height: 1.42, color: HAUS_THEME.neutrals.dark, type: "oven", name: "Backofen" },
-  { x: groundStairRightX + 2 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 0.83, color: HAUS_THEME.oak.surface, type: "baseCabinet", name: "60-cm-Spülenunterschrank" },
-  { x: groundStairRightX + 3 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 0.83, color: HAUS_THEME.oak.surface, type: "baseCabinet", name: "90-cm-Auszugsschrank" },
-  { x: groundStairRightX + 4 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 0.83, color: HAUS_THEME.oak.surface, type: "baseCabinet", name: "90-cm-Auszugsschrank" },
-  { x: groundStairRightX + 2 * kitchenUnit60, y: 2.98, width: kitchenWorktopWidth, depth: 0.69, height: 0.94, color: HAUS_THEME.neutrals.white, type: "countertop" },
-  { x: groundStairRightX + 2 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.48, baseHeight: 1.48, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "60-cm-Hängeschrank" },
-  { x: groundStairRightX + 3 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.48, baseHeight: 1.48, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "90-cm-Hängeschrank" },
-  { x: groundStairRightX + 4 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.48, baseHeight: 1.48, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet", name: "90-cm-Hängeschrank" },
-  { x: groundStairRightX + 3 * kitchenUnit60 + (kitchenUnit60 - kitchenHobWidth) / 2, y: 3.1, width: kitchenHobWidth, depth: 0.32, height: 0.96, color: HAUS_THEME.neutrals.metal, type: "sink" },
-  { x: groundStairRightX + 3 * kitchenUnit60 + kitchenUnit60 / 2 - 0.02, y: 3.06, width: 0.04, depth: 0.05, height: 1.2, color: HAUS_THEME.neutrals.metal, baseHeight: 0.94, type: "faucet" },
-  { x: groundStairRightX + 3 * kitchenUnit60 + 0.08, y: 3.1, width: 0.25, depth: 0.26, height: 1.24, baseHeight: 0.94, color: HAUS_THEME.neutrals.metal, type: "coffeeMachine" },
-  { x: groundStairRightX + 3 * kitchenUnit60 + 0.12, y: 3.06, width: 0.16, depth: 0.05, height: 1.3, baseHeight: 0.94, color: HAUS_THEME.neutrals.white, type: "applianceDetail" },
-  { x: groundStairRightX + 3 * kitchenUnit60 + 0.58, y: 3.14, width: 0.18, depth: 0.22, height: 1.1, baseHeight: 0.94, color: HAUS_THEME.neutrals.metal, type: "appliance" },
-  { x: groundStairRightX + 3 * kitchenUnit60 + 0.17, y: 3.39, width: 0.54, depth: 0.26, height: 0.96, color: HAUS_THEME.oak.surface, type: "cuttingBoard" },
-  { x: groundStairRightX + 5 * kitchenUnit60, y: 3.02, width: kitchenUnit60 / 2, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", name: "30-cm-Apothekerschrank" },
-  { x: kitchenIslandStartX, y: 4.58, width: kitchenIslandWidth, depth: 1, height: 0.9, color: HAUS_THEME.neutrals.white, type: "island", moduleWidths: kitchenIslandModules, name: "Kücheninsel (90+90+60+60 cm)", variant: { category: "kitchenIsland", id: "standard" } },
-  { x: kitchenIslandStartX + (kitchenUnit90 - kitchenHobWidth) / 2, y: 4.67, width: kitchenHobWidth, depth: 0.51, height: 0.9, type: "hob", variant: { category: "kitchenIsland", id: "standard" } },
-  { x: kitchenIslandStartX, y: 4.58, width: compactKitchenIslandWidth, depth: 1, height: 0.9, color: HAUS_THEME.neutrals.white, type: "island", moduleWidths: compactKitchenIslandModules, countertopOverhang: kitchenIslandCounterOverhang, name: "Kücheninsel (90+90+60 cm)", variant: { category: "kitchenIsland", id: "with-seat" } },
-  { x: kitchenIslandStartX + (kitchenUnit90 - kitchenHobWidth) / 2, y: 4.67, width: kitchenHobWidth, depth: 0.51, height: 0.9, type: "hob", variant: { category: "kitchenIsland", id: "with-seat" } },
-  ...Array.from({ length: kitchenIslandSeatCount }, (_, index) => ({ x: kitchenIslandSeatX, y: kitchenIslandSeatStartY + index * (kitchenIslandSeatSize + kitchenIslandSeatSpacing), width: kitchenIslandSeatSize, depth: kitchenIslandSeatSize, height: 0.7, color: HAUS_THEME.oak.dark, type: "stool", name: "Barhocker an der Kücheninsel", variant: { category: "kitchenIsland", id: "with-seat" } })),
-  { x: 5.99, y: 5.65, width: 0.25, depth: 0.25, height: 0.7, color: HAUS_THEME.oak.dark, type: "stool" },
-  { x: 6.89, y: 5.65, width: 0.25, depth: 0.25, height: 0.7, color: HAUS_THEME.oak.dark, type: "stool" },
+  { name: "60-cm-Hochschrank", x: groundStairRightX, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet" },
+  { name: "60-cm-Backofenhochschrank", x: groundStairRightX + kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet" },
+  { name: "Mikrowelle", x: groundStairRightX + kitchenUnit60 + 0.03, y: 3.59, width: kitchenUnit60 - 0.06, depth: 0.05, baseHeight: 1.52, height: 1.93, color: HAUS_THEME.neutrals.metal, type: "microwave" },
+  { name: "Backofen", x: groundStairRightX + kitchenUnit60 + 0.03, y: 3.59, width: kitchenUnit60 - 0.06, depth: 0.05, baseHeight: 0.72, height: 1.42, color: HAUS_THEME.neutrals.dark, type: "oven" },
+  { name: "60-cm-Spülenunterschrank", x: groundStairRightX + 2 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 0.83, color: HAUS_THEME.oak.surface, type: "baseCabinet" },
+  { name: "90-cm-Auszugsschrank 1", x: groundStairRightX + 3 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 0.83, color: HAUS_THEME.oak.surface, type: "baseCabinet" },
+  { name: "90-cm-Auszugsschrank 2", x: groundStairRightX + 4 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.6, height: 0.83, color: HAUS_THEME.oak.surface, type: "baseCabinet" },
+  { name: "Arbeitsplatte", x: groundStairRightX + 2 * kitchenUnit60, y: 2.98, width: kitchenWorktopWidth, depth: 0.69, height: 0.94, color: HAUS_THEME.neutrals.white, type: "countertop" },
+  { name: "60-cm-Hängeschrank", x: groundStairRightX + 2 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.48, baseHeight: 1.48, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet" },
+  { name: "90-cm-Hängeschrank 1", x: groundStairRightX + 3 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.48, baseHeight: 1.48, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet" },
+  { name: "90-cm-Hängeschrank 2", x: groundStairRightX + 4 * kitchenUnit60, y: 3.02, width: kitchenUnit60, depth: 0.48, baseHeight: 1.48, height: 2.5, color: HAUS_THEME.oak.surface, type: "wallCabinet" },
+  { name: "Spüle", x: groundStairRightX + 3 * kitchenUnit60 + (kitchenUnit60 - kitchenHobWidth) / 2, y: 3.1, width: kitchenHobWidth, depth: 0.32, height: 0.96, color: HAUS_THEME.neutrals.metal, type: "sink" },
+  { name: "Wasserhahn (Küche)", x: groundStairRightX + 3 * kitchenUnit60 + kitchenUnit60 / 2 - 0.02, y: 3.06, width: 0.04, depth: 0.05, height: 1.2, color: HAUS_THEME.neutrals.metal, baseHeight: 0.94, type: "faucet" },
+  { name: "Kaffeemaschine", x: groundStairRightX + 3 * kitchenUnit60 + 0.08, y: 3.1, width: 0.25, depth: 0.26, height: 1.24, baseHeight: 0.94, color: HAUS_THEME.neutrals.metal, type: "coffeeMachine" },
+  { name: "Gerätedetail", x: groundStairRightX + 3 * kitchenUnit60 + 0.12, y: 3.06, width: 0.16, depth: 0.05, height: 1.3, baseHeight: 0.94, color: HAUS_THEME.neutrals.white, type: "applianceDetail" },
+  { name: "Gerät", x: groundStairRightX + 3 * kitchenUnit60 + 0.58, y: 3.14, width: 0.18, depth: 0.22, height: 1.1, baseHeight: 0.94, color: HAUS_THEME.neutrals.metal, type: "appliance" },
+  { name: "Schneidebrett", x: groundStairRightX + 3 * kitchenUnit60 + 0.17, y: 3.39, width: 0.54, depth: 0.26, height: 0.96, color: HAUS_THEME.oak.surface, type: "cuttingBoard" },
+  { name: "30-cm-Apothekerschrank", x: groundStairRightX + 5 * kitchenUnit60, y: 3.02, width: kitchenUnit60 / 2, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet" },
+  { name: "Kücheninsel (90+90+60+60 cm)", x: kitchenIslandStartX, y: 4.58, width: kitchenIslandWidth, depth: 1, height: 0.9, color: HAUS_THEME.neutrals.white, type: "island", moduleWidths: kitchenIslandModules,  variant: { category: "kitchenIsland", id: "standard" } },
+  { name: "Kochfeld (90+90+60+60)", x: kitchenIslandStartX + (kitchenUnit90 - kitchenHobWidth) / 2, y: 4.67, width: kitchenHobWidth, depth: 0.51, height: 0.9, type: "hob", variant: { category: "kitchenIsland", id: "standard" } },
+  { name: "Kücheninsel (90+90+60 cm)", x: kitchenIslandStartX, y: 4.58, width: compactKitchenIslandWidth, depth: 1, height: 0.9, color: HAUS_THEME.neutrals.white, type: "island", moduleWidths: compactKitchenIslandModules, countertopOverhang: kitchenIslandCounterOverhang,  variant: { category: "kitchenIsland", id: "with-seat" } },
+  { name: "Kochfeld (90+90+60)", x: kitchenIslandStartX + (kitchenUnit90 - kitchenHobWidth) / 2, y: 4.67, width: kitchenHobWidth, depth: 0.51, height: 0.9, type: "hob", variant: { category: "kitchenIsland", id: "with-seat" } },
+  ...Array.from({ length: kitchenIslandSeatCount }, (_, index) => ({ name: `Barhocker an der Kücheninsel ${index + 1}`, x: kitchenIslandSeatX, y: kitchenIslandSeatStartY + index * (kitchenIslandSeatSize + kitchenIslandSeatSpacing), width: kitchenIslandSeatSize, depth: kitchenIslandSeatSize, height: 0.7, color: HAUS_THEME.oak.dark, type: "stool", variant: { category: "kitchenIsland", id: "with-seat" } })),
+  { name: "Barhocker (Theke) 1", x: 5.99, y: 5.65, width: 0.25, depth: 0.25, height: 0.7, color: HAUS_THEME.oak.dark, type: "stool" },
+  { name: "Barhocker (Theke) 2", x: 6.89, y: 5.65, width: 0.25, depth: 0.25, height: 0.7, color: HAUS_THEME.oak.dark, type: "stool" },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Küche", x: (groundStairRightX + groundInnerRightX) / 2, y: 4.06, sub: "4,29 × 2,56 m · 11,0 m²", rect: [groundStairRightX, groundHallTopY, groundInnerRightX, groundLivingTopY] },
@@ -439,22 +439,22 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundInnerLeftX, y: groundLivingTopY, width: 7.78, depth: 4.12, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { x: 1.46, y: 9.06, width: 1.69, depth: 0.64, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2, name: "Sitzfenster Wohnzimmer" },
-  { x: 0.94, y: 6.24, width: 2.61, depth: 2.69, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug", name: "Wohnteppich" },
-  { x: -0.83, y: 7.59, width: 2.46, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270, name: "TV-Akzentwand mit Eichenlamellen" },
-  { x: -0.45, y: 7.43, width: 2, depth: 0.38, height: 0.46, color: HAUS_THEME.oak.surface, type: "mediaConsole", rotation: 270, name: "TV-Sideboard" },
-  { x: -0.14, y: 7.61, width: 1.23, depth: 0.06, baseHeight: 0.72, height: 1.45, color: HAUS_THEME.neutrals.black, type: "tv", rotation: 270, name: "55-Zoll-Fernseher" },
-  { x: 2.37, y: 7.19, width: 2.4, depth: 0.95, height: 0.8, color: HAUS_THEME.neutrals.linen, type: "sofa", rotation: 270, name: "Dreisitzer-Sofa" },
-  { x: 1.92, y: 7.26, width: 0.81, depth: 0.81, height: 0.42, color: HAUS_THEME.oak.surface, type: "roundCoffeeTable" },
-  { x: 0.4, y: 9.12, width: 0.52, depth: 0.52, height: 1.5, color: HAUS_THEME.oak.surface, type: "plant", name: "Zimmerpflanze" },
-  { x: 3.39, y: 9.26, width: 1.65, depth: 0.45, height: 0.8, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180, name: "Anrichte" },
-  { x: 5.12, y: 6.47, width: 2.23, depth: 2.96, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug", name: "Essplatzteppich" },
-  { x: 5.66, y: 7.05, width: 1, depth: 1.8, height: 0.75, color: HAUS_THEME.oak.surface, type: "diningTable" },
-  { x: 7.47, y: 9.01, width: 0.52, depth: 0.52, height: 1.5, color: HAUS_THEME.oak.surface, type: "plant", name: "Zimmerpflanze" },
-  { x: 1.46, y: 9.53, width: 1.69, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain" },
-  { x: 5.28, y: 9.53, width: 1.69, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain" },
-  { x: 5.9, y: 6.91, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair" },
-  { x: 5.9, y: 8.99, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 180 },
+  { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.64, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2 },
+  { name: "Wohnteppich", x: 0.94, y: 6.24, width: 2.61, depth: 2.69, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug" },
+  { name: "TV-Akzentwand mit Eichenlamellen", x: -0.83, y: 7.59, width: 2.46, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270 },
+  { name: "TV-Sideboard", x: -0.45, y: 7.43, width: 2, depth: 0.38, height: 0.46, color: HAUS_THEME.oak.surface, type: "mediaConsole", rotation: 270 },
+  { name: "55-Zoll-Fernseher", x: -0.14, y: 7.61, width: 1.23, depth: 0.06, baseHeight: 0.72, height: 1.45, color: HAUS_THEME.neutrals.black, type: "tv", rotation: 270 },
+  { name: "Dreisitzer-Sofa", x: 2.37, y: 7.19, width: 2.4, depth: 0.95, height: 0.8, color: HAUS_THEME.neutrals.linen, type: "sofa", rotation: 270 },
+  { name: "Runder Couchtisch", x: 1.92, y: 7.26, width: 0.81, depth: 0.81, height: 0.42, color: HAUS_THEME.oak.surface, type: "roundCoffeeTable" },
+  { name: "Zimmerpflanze (Wohnzimmer)", x: 0.4, y: 9.12, width: 0.52, depth: 0.52, height: 1.5, color: HAUS_THEME.oak.surface, type: "plant" },
+  { name: "Anrichte", x: 3.39, y: 9.26, width: 1.65, depth: 0.45, height: 0.8, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180 },
+  { name: "Essplatzteppich", x: 5.12, y: 6.47, width: 2.23, depth: 2.96, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug" },
+  { name: "Esstisch", x: 5.66, y: 7.05, width: 1, depth: 1.8, height: 0.75, color: HAUS_THEME.oak.surface, type: "diningTable" },
+  { name: "Zimmerpflanze (Essbereich)", x: 7.47, y: 9.01, width: 0.52, depth: 0.52, height: 1.5, color: HAUS_THEME.oak.surface, type: "plant" },
+  { name: "Vorhang links", x: 1.46, y: 9.53, width: 1.69, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain" },
+  { name: "Vorhang rechts", x: 5.28, y: 9.53, width: 1.69, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain" },
+  { name: "Stuhl (Essplatz 1)", x: 6, y: 6.91, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair" },
+  { name: "Stuhl (Essplatz 2)", x: 6, y: 8.99, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Wohnen / Essen", x: 4.24, y: 7.59, sub: "7,78 × 4,13 m · 32,1 m²", rect: [groundInnerLeftX, groundLivingTopY, groundInnerRightX, groundInnerBottomY] },
@@ -478,12 +478,12 @@ window.HAUS_KONFIGURATION.labels.ground.push(
   { text: "Treppe", x: (groundStairLeftX + groundStairEndX) / 2, y: 1.37, sub: "2,28 × 2,00 m · 4,6 m²" },
 );
 window.HAUS_KONFIGURATION.stairs = {
-  steps: 8,
+  steps: 6,
   height: 1.35,
   treadThickness: 0.12,
   axis: 'y',
   entry: 2.35,
-  landing: 0.75,
+  landing: 1.35,
   outer: groundInnerTopY,
   runA: { start: groundStairLeftX, width: groundStairRunWidth },
   runB: { start: groundStairRightX, width: groundStairEndX - groundStairRightX },
@@ -510,12 +510,12 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperInnerLeftX, y: upperBadWallBottomY, width: 2.96, depth: 2.07, color: tile },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: upperInnerLeftX, y: upperKind1WallY - 1.2, width: 0.9, depth: 1.2, height: 0.05, color: HAUS_THEME.bath.water, type: "shower", name: "Shower" },
-  { x: upperInnerLeftX, y: upperInnerTopY, width: upperBathroomWidth, depth: 0.9, height: 0.55, color: HAUS_THEME.neutrals.white, type: "bathtub", name: "Bathtub" },
-  { x: upperBathroomRight - 0.47, y: 1.59, width: 0.43, depth: 0.51, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
-  { x: 1.64, y: upperKind1WallY - 0.45, width: 1.11, depth: 0.45, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
-  { x: 2.19, y: upperKind1WallY - 0.22, width: 0.2, depth: 0.16, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },
-  { x: 2.74, y: upperKind1WallY - 0.4, width: 0.59, depth: 0.4, height: 2.5, color: HAUS_THEME.neutrals.white, type: "tallCabinet", rotation: 180 },
+  { name: "Shower (Bad OG)", x: upperInnerLeftX, y: upperKind1WallY - 1.2, width: 0.9, depth: 1.2, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
+  { name: "Bathtub (Bad OG)", x: upperInnerLeftX, y: upperInnerTopY, width: upperBathroomWidth, depth: 0.9, height: 0.55, color: HAUS_THEME.neutrals.white, type: "bathtub" },
+  { name: "WC (Bad OG)", x: upperBathroomRight - 0.47, y: 1.59, width: 0.43, depth: 0.51, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
+  { name: "Waschtisch (Bad OG)", x: 1.64, y: upperKind1WallY - 0.45, width: 1.11, depth: 0.45, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
+  { name: "Wasserhahn (Bad OG)", x: 2.19, y: upperKind1WallY - 0.22, width: 0.2, depth: 0.16, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },
+  { name: "Hochschrank (Bad OG)", x: 2.74, y: upperKind1WallY - 0.4, width: 0.59, depth: 0.4, height: 2.5, color: HAUS_THEME.neutrals.white, type: "tallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Bad", x: 1.24, y: 2.73, sub: "10,7 m²" },
@@ -534,8 +534,8 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperRoomStartX, y: upperInnerTopY, width: upperInnerRightX - upperRoomStartX, depth: 3.81, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: 6.22, y: 1.26, width: 2.62, depth: 2.01, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, name: "Boxspringbett", oakHeadboard: true },
-  { x: 6.14, y: 3.72, width: 1.79, depth: 0.43, height: 0.9, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180, name: "Kommode" },
+  { name: "Boxspringbett", x: 6.22, y: 1.26, width: 2.62, depth: 2.01, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90,  oakHeadboard: true },
+  { name: "Kommode", x: 6.14, y: 3.72, width: 1.79, depth: 0.43, height: 0.9, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Schlafzimmer", x: (upperRoomStartX + upperInnerRightX) / 2, y: 1.94, sub: "3,05 × 3,80 m · 11,6 m²", rect: [upperRoomStartX, upperInnerTopY, upperInnerRightX, upperAnkleideWallY] },
@@ -554,11 +554,11 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperInnerLeftX, y: upperKind1TopY, width: 2.96, depth: 4.95, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: upperInnerLeftX, y: 4.76, width: 2.88, depth: 0.58, height: 2, color: HAUS_THEME.textiles.sageDark, type: "wardrobe" },
-  { x: 0.55, y: 6.91, width: 1.11, depth: 1.58, height: 0.5, color: HAUS_THEME.textiles.sageDark, type: "bed", rotation: 270 },
-  { x: 2.98, y: 4.83, width: 0.3, depth: 0.3, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
-  { x: upperInnerLeftX, y: 9.27, width: 2.96, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
-  { x: 2.24, y: 8.85, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
+  { name: "Kleiderschrank (Kind 1)", x: upperInnerLeftX, y: 4.76, width: 2.88, depth: 0.58, height: 2, color: HAUS_THEME.textiles.sageDark, type: "wardrobe" },
+  { name: "Bett (Kind 1)", x: 0.55, y: 6.91, width: 1.11, depth: 1.58, height: 0.5, color: HAUS_THEME.textiles.sageDark, type: "bed", rotation: 270 },
+  { name: "Stehlampe (Kind 1)", x: 2.98, y: 4.83, width: 0.3, depth: 0.3, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
+  { name: "Schreibtisch (Kind 1)", x: upperInnerLeftX, y: 9.27, width: 2.96, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
+  { name: "Stuhl (Kind 1)", x: 2.24, y: 8.85, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Kind 1", x: 1.87, y: 7.08, sub: "2,97 × 4,96 m · 14,7 m²", rect: [upperInnerLeftX, upperKind1TopY, upperPartitionWallX, upperInnerBottomY] },
@@ -578,14 +578,14 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperPartitionInnerX, y: upperKind2TopY, width: 4.64, depth: 3.06, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: 5.06, y: 6.68, width: 3.08, depth: 0.59, height: 2, color: HAUS_THEME.textiles.blue, type: "wardrobe" },
-  { x: 7.16, y: 7.46, width: 0.9, depth: 2, height: 0.5, color: HAUS_THEME.textiles.blue, type: "bed", rotation: 0 },
-  { x: 4, y: 8.45, width: 0.3, depth: 0.3, height: 0.48, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180, name: "Nachttisch" },
-  { x: 5.82, y: 7.59, width: 0.55, depth: 0.55, height: 0.5, color: HAUS_THEME.oak.surface, type: "coffeeTable", name: "Maltisch" },
-  { x: 4.91, y: 8.1, width: 0.59, depth: 0.59, height: 0.45, color: HAUS_THEME.textiles.blue, type: "pouf", name: "Sitzpouf" },
-  { x: 6.81, y: 9.01, width: 0.3, depth: 0.3, height: 1.6, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
-  { x: 2.96, y: 8.58, width: 1.58, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk", rotation: 90 },
-  { x: 4.06, y: 7.84, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair", rotation: 90 },
+  { name: "Kleiderschrank (Kind 2)", x: 5.06, y: 6.68, width: 3.08, depth: 0.59, height: 2, color: HAUS_THEME.textiles.blue, type: "wardrobe" },
+  { name: "Bett (Kind 2)", x: 7.16, y: 7.46, width: 0.9, depth: 2, height: 0.5, color: HAUS_THEME.textiles.blue, type: "bed", rotation: 0 },
+  { name: "Nachttisch", x: 4, y: 8.45, width: 0.3, depth: 0.3, height: 0.48, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180 },
+  { name: "Maltisch", x: 5.82, y: 7.59, width: 0.55, depth: 0.55, height: 0.5, color: HAUS_THEME.oak.surface, type: "coffeeTable" },
+  { name: "Sitzpouf", x: 4.91, y: 8.1, width: 0.59, depth: 0.59, height: 0.45, color: HAUS_THEME.textiles.blue, type: "pouf" },
+  { name: "Stehlampe (Kind 2)", x: 6.81, y: 9.01, width: 0.3, depth: 0.3, height: 1.6, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
+  { name: "Schreibtisch (Kind 2)", x: 2.96, y: 8.58, width: 1.58, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk", rotation: 90 },
+  { name: "Stuhl (Kind 2)", x: 4.06, y: 7.84, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair", rotation: 90 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Kind 2", x: 5.82, y: 8.26, sub: "4,65 × 3,06 m · 14,2 m²", rect: [upperPartitionInnerX, upperKind2TopY, upperInnerRightX, upperInnerBottomY] },
@@ -605,8 +605,8 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperRoomStartX, y: upperAnkleideTopY, width: upperInnerRightX - upperRoomStartX, depth: 2.16, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: upperRoomStartX + 0.02, y: 4.31, width: 2.99, depth: 0.47, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe" },
-  { x: upperRoomStartX + 0.02, y: 6.05, width: 2.99, depth: 0.47, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe", rotation: 180 },
+  { name: "Kleiderschrank (Ankleide) 1", x: upperRoomStartX + 0.02, y: 4.31, width: 2.99, depth: 0.47, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe" },
+  { name: "Kleiderschrank (Ankleide) 2", x: upperRoomStartX + 0.02, y: 6.05, width: 2.99, depth: 0.47, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Ankleide", x: (upperRoomStartX + upperInnerRightX) / 2, y: 5.34, sub: "3,05 × 2,16 m · 6,6 m²", rect: [upperRoomStartX, upperAnkleideTopY, upperInnerRightX, upperKind2WallY] },
@@ -894,7 +894,7 @@ gable.furniture.ground = basePlan.furniture.ground.filter(row =>
   !(row.name || '').startsWith('Hochschrank über HWR-Tür') &&
   row.type !== 'hiddenDoor' &&
   !['shower', 'toilet', 'vanity', 'faucet'].includes(row.type) &&
-  row.name !== 'Spiegelschrank'
+  !(row.name || '').startsWith('Spiegelschrank')
 ).map(row => {
   if (row.y >= 2.9 && row.y <= 3.75 && row.x >= groundStairRightX) {
     return { ...row, x: row.x + 0.95 };
@@ -902,13 +902,13 @@ gable.furniture.ground = basePlan.furniture.ground.filter(row =>
   return row;
 });
 gable.furniture.ground.push(
-  { x: groundInnerLeftX, y: groundInnerTopY, width: gableBathroomWidth, depth: 0.9, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
-  { x: 0.38, y: 1.3, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 270 },
-  { x: 0.4, y: 2.1, width: 0.5, depth: 0.8, height: 0.85, color: HAUS_THEME.oak.surface, type: "vanity" },
-  { x: 0.45, y: 2.5, width: 0.12, depth: 0.15, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
-  { x: 0.4, y: 2.12, width: 0.5, depth: 0.8, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet", name: "Spiegelschrank" },
-  { x: groundStairEndX - 0.6, y: 0.4, width: 0.9, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", name: "Garderobe" },
-  { x: groundStairEndX - 0.6, y: 1.3, width: 0.55, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe" },
+  { name: "Dusche (Bad EG)", x: groundInnerLeftX, y: groundInnerTopY, width: gableBathroomWidth, depth: 0.9, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
+  { name: "WC (Bad EG)", x: 0.38, y: 1.3, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 270 },
+  { name: "Waschtisch (Bad EG)", x: 0.4, y: 2.1, width: 0.5, depth: 0.8, height: 0.85, color: HAUS_THEME.oak.surface, type: "vanity" },
+  { name: "Wasserhahn (Bad EG)", x: 0.45, y: 2.5, width: 0.12, depth: 0.15, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
+  { name: "Spiegelschrank (Bad EG)", x: 0.4, y: 2.12, width: 0.5, depth: 0.8, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet" },
+  { name: "Garderobe (Flur) oben", x: groundStairEndX - 0.6, y: 0.4, width: 0.9, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet" },
+  { name: "Garderobe (Flur) unten", x: groundStairEndX - 0.6, y: 1.3, width: 0.55, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180 },
 );
 
 // Doors: entrance moves to the top wall, bathroom door moves to the hall side.
@@ -1080,12 +1080,12 @@ gable.walls.upperInner = basePlan.walls.upperInner
 
 // Stairs: rotated 90°, runs along x with the landing at the left wall.
 gable.stairs = {
-  steps: 8,
+  steps: 6,
   height: 1.35,
   treadThickness: 0.12,
   axis: 'x',
   entry: gableStairEntryX,
-  landing: 0.76,
+  landing: 1.36,
   outer: groundInnerLeftX,
   runA: { start: gableStairTopY, width: gableRunWidth },
   runB: { start: gableRunDividerY + innerWallThickness, width: gableRunWidth },
@@ -2979,10 +2979,15 @@ function buildWasher(row, t) {
 
 function buildShower(row, t) {
   const { x, y, width, depth, put, planBox } = t;
+  const entryWest = row.entry === 'west';
   put(x, y, width, depth, 0, .06, HAUS_THEME.bath.water);
-  put(x + width * .62, y + depth * .3, 6, 6, .06, .075, HAUS_THEME.neutrals.metal);
+  put(entryWest ? x + width * .38 - 6 : x + width * .62, y + depth * .3, 6, 6, .06, .075, HAUS_THEME.neutrals.metal);
   planBox(x + width - 2, y + 4, x + width, y + depth, .06, 2, windowGlassMaterial);
-  planBox(x + 4, y + depth - 2, x + width * .62, y + depth, .06, 2, windowGlassMaterial);
+  if (entryWest) {
+    planBox(x + width * .38, y + depth - 2, x + width - 4, y + depth, .06, 2, windowGlassMaterial);
+  } else {
+    planBox(x + 4, y + depth - 2, x + width * .62, y + depth, .06, 2, windowGlassMaterial);
+  }
   put(x + 8, y + 3, 4, 4, 1, 2.05, HAUS_THEME.neutrals.metal);
   put(x + 4, y + 3, 14, 6, 1.95, 2.02, HAUS_THEME.neutrals.metal);
 }
@@ -3303,8 +3308,11 @@ function renderFurniture(parentGroup, factor, rows) {
     const group = new THREE.Group();
     parentGroup.add(group);
     const { width, depth, height, type = 'box' } = row;
+    if (!row.name) {
+      throw new Error(`Möbel ohne Namen konfiguriert: type '${type}' bei x=${row.x}, y=${row.y}`);
+    }
     const swap = row.rotation === 90 || row.rotation === 270;
-    group.userData.info = `${row.name || typeNames[type] || 'Möbel'}: ${fmt(swap ? depth : width)} × ${fmt(swap ? width : depth)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
+    group.userData.info = `${row.name}: ${fmt(swap ? depth : width)} × ${fmt(swap ? width : depth)} m, Höhe ${fmt(height - (row.baseHeight || 0))} m`;
     if (row.variant) {
       group.userData.variantCategory = row.variant.category;
       group.userData.variantId = row.variant.id;
@@ -3336,9 +3344,14 @@ function exteriorWallSurfaces(spec) {
   return surfaces;
 }
 
-function renderWall(group, spec) {
+function renderWall(group, spec, tag = '', serial = 0) {
   const { x, y, width, depth } = spec;
   const horizontal = width > depth;
+  const wallGroup = new THREE.Group();
+  group.add(wallGroup);
+  const base = spec.name || (spec.outer ? 'Außenwand' : 'Innenwand');
+  const wallName = spec.name ? base : `${base} ${tag} ${serial + 1}`;
+  wallGroup.userData.info = `${wallName}: ${fmt(horizontal ? width : depth)} × ${fmt(horizontal ? depth : width)} m`;
   const start = horizontal ? x : y;
   const end = start + (horizontal ? width : depth);
   const openings = spec.openings || [];
@@ -3363,8 +3376,8 @@ function renderWall(group, spec) {
       height = spec.outer ? upperRoofHeight(xm) : Math.min(2.5, upperRoofHeight(xm));
     }
     const segment = (bottom, top) => horizontal
-      ? box(group, from, y, to, y + depth, bottom, top, surfaces)
-      : box(group, x, from, x + width, to, bottom, top, surfaces);
+      ? box(wallGroup, from, y, to, y + depth, bottom, top, surfaces)
+      : box(wallGroup, x, from, x + width, to, bottom, top, surfaces);
     if (opening) {
       segment(0, Math.min(opening.bottom, height));
       if (height > opening.top) segment(opening.top, height);
@@ -3388,30 +3401,35 @@ const fixedWindowPlanMaterial = new THREE.MeshBasicMaterial({
   depthWrite: false
 });
 
-function renderWindows(group, windows) {
-  windows.forEach(window => {
+function renderWindows(group, windows, tag = '') {
+  windows.forEach((window, index) => {
     const { x, y, width, depth, sill, height } = window;
     const horizontal = width >= depth;
+    const windowGroup = new THREE.Group();
+    group.add(windowGroup);
+    const span = horizontal ? width : depth;
+    const base = window.fixed === true ? 'Festverglasung' : 'Fenster';
+    windowGroup.userData.info = `${window.name || `${base} ${tag} ${index + 1}`}: ${fmt(span)} × ${fmt(height)} m`;
     const frameWidth = 0.032;
     const glassDepth = 0.016;
     const head = sill + height;
 
     if (horizontal) {
       const centerY = y + depth / 2;
-      box(group, x + frameWidth, centerY - glassDepth / 2, x + width - frameWidth, centerY + glassDepth / 2, sill + .05, head - .05, windowGlassMaterial);
-      box(group, x, y, x + frameWidth, y + depth, sill, head, windowFrameMaterial);
-      box(group, x + width - frameWidth, y, x + width, y + depth, sill, head, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (width > 1.18) box(group, x + width / 2 - 0.016, y, x + width / 2 + 0.016, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x + frameWidth, centerY - glassDepth / 2, x + width - frameWidth, centerY + glassDepth / 2, sill + .05, head - .05, windowGlassMaterial);
+      box(windowGroup, x, y, x + frameWidth, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x + width - frameWidth, y, x + width, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
+      if (width > 1.18) box(windowGroup, x + width / 2 - 0.016, y, x + width / 2 + 0.016, y + depth, sill, head, windowFrameMaterial);
     } else {
       const centerX = x + width / 2;
-      box(group, centerX - glassDepth / 2, y + frameWidth, centerX + glassDepth / 2, y + depth - frameWidth, sill + .05, head - .05, windowGlassMaterial);
-      box(group, x, y, x + width, y + frameWidth, sill, head, windowFrameMaterial);
-      box(group, x, y + depth - frameWidth, x + width, y + depth, sill, head, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (depth > 1.18) box(group, x, y + depth / 2 - 0.016, x + width, y + depth / 2 + 0.016, sill, head, windowFrameMaterial);
+      box(windowGroup, centerX - glassDepth / 2, y + frameWidth, centerX + glassDepth / 2, y + depth - frameWidth, sill + .05, head - .05, windowGlassMaterial);
+      box(windowGroup, x, y, x + width, y + frameWidth, sill, head, windowFrameMaterial);
+      box(windowGroup, x, y + depth - frameWidth, x + width, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
+      if (depth > 1.18) box(windowGroup, x, y + depth / 2 - 0.016, x + width, y + depth / 2 + 0.016, sill, head, windowFrameMaterial);
     }
   });
 }
@@ -3619,7 +3637,7 @@ function renderDoorSymbols(group, doors, elevation) {
   group.add(symbols);
 }
 
-function renderDoors(parentGroup, doors) {
+function renderDoors(parentGroup, doors, tag = '') {
   const doorLeaves = new THREE.Group();
   doorLeaves.name = 'doorLeaves';
   parentGroup.add(doorLeaves);
@@ -3635,17 +3653,23 @@ function renderDoors(parentGroup, doors) {
   const toWorldX = x => x;
   const toWorldZ = z => z;
 
-  doors.forEach(door => {
+  doors.forEach((door, index) => {
     const horizontal = door.axis === 'horizontal';
     const openingWidth = door.width;
     const leafWidth = door.leafWidth || door.width;
     const sidePanelWidth = door.sideGlassPanel ? openingWidth - leafWidth : 0;
     const doorHeight = door.height || (door.sliding ? 2.2 : 2.05);
+    const base = door.entrance ? 'Haustür'
+      : door.terraceAccess ? 'Terrassentür'
+      : door.sliding ? 'Schiebetür' : 'Tür';
+    const doorName = door.name || `${base} ${tag} ${index + 1}`;
+    const doorInfo = `${doorName}: ${fmt(leafWidth)} × ${fmt(doorHeight)} m`;
 
     if (door.sliding) {
       const panelWidth = openingWidth / 2;
       const frameWidth = .035;
       const track = new THREE.Group();
+      track.userData.info = doorInfo;
       track.position.set(toWorldX(door.start), 0, toWorldZ(door.fixed));
       doorLeaves.add(track);
 
@@ -3689,6 +3713,7 @@ function renderDoors(parentGroup, doors) {
       ? door.fixed
       : (hingeAtStart ? door.start : door.start + door.width);
     const pivot = new THREE.Group();
+    pivot.userData.info = doorInfo;
     pivot.position.set(toWorldX(hingeX), 0, toWorldZ(hingeZ));
     doorLeaves.add(pivot);
 
@@ -3948,11 +3973,11 @@ const cellarOuterWalls = config.walls.ground
       }));
     return { ...wall, height: cellarConfig.depth, openings };
   });
-cellarOuterWalls.forEach(wall => renderWall(cellarGroup, wall));
+cellarOuterWalls.forEach((wall, i) => renderWall(cellarGroup, wall, 'KG', i));
 config.walls.ground
   .filter(wall => !wall.outer)
-  .forEach(wall => renderWall(cellarGroup, { ...wall, height: cellarConfig.depth }));
-renderWindows(cellarGroup, cellarConfig.windows);
+  .forEach((wall, i) => renderWall(cellarGroup, { ...wall, height: cellarConfig.depth }, 'KG', i));
+renderWindows(cellarGroup, cellarConfig.windows, 'KG');
 }
 buildCellar();
 renderWindowPlanMarks(cellarGroup, cellarConfig.windows, outlines.ground, .12);
@@ -3969,12 +3994,12 @@ function buildGround() {
   renderWallFloors(groundGroup, config.walls.ground, config.floors.ground, .1);
   renderFurniture(groundGroup, F.ground, config.furniture.ground);
   config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
-  config.walls.ground.forEach(spec => renderWall(groundGroup, spec));
-  renderWindows(groundGroup, config.windows.ground);
+  config.walls.ground.forEach((spec, i) => renderWall(groundGroup, spec, 'EG', i));
+  renderWindows(groundGroup, config.windows.ground, 'EG');
   renderWindowPlanMarks(groundGroup, config.windows.ground, outlines.ground, .12);
   renderDimensions(groundGroup, config.labels.ground, outlines.ground);
   renderDoorSymbols(groundGroup, config.doors.ground, .12);
-  groundDoorActuators = renderDoors(groundGroup, config.doors.ground);
+  groundDoorActuators = renderDoors(groundGroup, config.doors.ground, 'EG');
 }
 
 function buildStairs() {
@@ -4001,13 +4026,13 @@ function buildUpper() {
   renderWallFloors(upperGroup, [...config.walls.upperOuter, ...config.walls.upperInner], config.floors.upper, .2);
   renderFurniture(upperGroup, F.upper, config.furniture.upper);
   config.labels.upper.forEach(item => upperGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
-  config.walls.upperOuter.forEach(spec => renderWall(upperGroup, spec));
-  config.walls.upperInner.forEach(spec => renderWall(upperGroup, spec));
-  renderWindows(upperGroup, config.windows.upper);
+  [...config.walls.upperOuter, ...config.walls.upperInner]
+    .forEach((spec, i) => renderWall(upperGroup, spec, 'OG', i));
+  renderWindows(upperGroup, config.windows.upper, 'OG');
   renderWindowPlanMarks(upperGroup, config.windows.upper, outlines.upper, .22);
   renderDimensions(upperGroup, config.labels.upper, outlines.upper);
   renderDoorSymbols(upperGroup, config.doors.upper, .22);
-  upperDoorActuators = renderDoors(upperGroup, config.doors.upper);
+  upperDoorActuators = renderDoors(upperGroup, config.doors.upper, 'OG');
   applyDoorOpening();
   buildUpperRoof(upperGroup);
   applyLabels();

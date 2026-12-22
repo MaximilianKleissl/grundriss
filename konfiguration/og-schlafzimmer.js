@@ -2,8 +2,8 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperRoomStartX, y: upperInnerTopY, width: upperInnerRightX - upperRoomStartX, depth: 3.81, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: 6.22, y: 1.26, width: 2.62, depth: 2.01, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, name: "Boxspringbett", oakHeadboard: true },
-  { x: 6.14, y: 3.72, width: 1.79, depth: 0.43, height: 0.9, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180, name: "Kommode" },
+  { name: "Boxspringbett", x: 6.22, y: 1.26, width: 2.62, depth: 2.01, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90,  oakHeadboard: true },
+  { name: "Kommode", x: 6.14, y: 3.72, width: 1.79, depth: 0.43, height: 0.9, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Schlafzimmer", x: (upperRoomStartX + upperInnerRightX) / 2, y: 1.94, sub: "3,05 × 3,80 m · 11,6 m²", rect: [upperRoomStartX, upperInnerTopY, upperInnerRightX, upperAnkleideWallY] },

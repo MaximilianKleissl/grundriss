@@ -4,12 +4,12 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperInnerLeftX, y: upperBadWallBottomY, width: 2.96, depth: 2.07, color: tile },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: upperInnerLeftX, y: upperKind1WallY - 1.2, width: 0.9, depth: 1.2, height: 0.05, color: HAUS_THEME.bath.water, type: "shower", name: "Shower" },
-  { x: upperInnerLeftX, y: upperInnerTopY, width: upperBathroomWidth, depth: 0.9, height: 0.55, color: HAUS_THEME.neutrals.white, type: "bathtub", name: "Bathtub" },
-  { x: upperBathroomRight - 0.47, y: 1.59, width: 0.43, depth: 0.51, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
-  { x: 1.64, y: upperKind1WallY - 0.45, width: 1.11, depth: 0.45, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
-  { x: 2.19, y: upperKind1WallY - 0.22, width: 0.2, depth: 0.16, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },
-  { x: 2.74, y: upperKind1WallY - 0.4, width: 0.59, depth: 0.4, height: 2.5, color: HAUS_THEME.neutrals.white, type: "tallCabinet", rotation: 180 },
+  { name: "Shower (Bad OG)", x: upperInnerLeftX, y: upperKind1WallY - 1.2, width: 0.9, depth: 1.2, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
+  { name: "Bathtub (Bad OG)", x: upperInnerLeftX, y: upperInnerTopY, width: upperBathroomWidth, depth: 0.9, height: 0.55, color: HAUS_THEME.neutrals.white, type: "bathtub" },
+  { name: "WC (Bad OG)", x: upperBathroomRight - 0.47, y: 1.59, width: 0.43, depth: 0.51, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
+  { name: "Waschtisch (Bad OG)", x: 1.64, y: upperKind1WallY - 0.45, width: 1.11, depth: 0.45, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
+  { name: "Wasserhahn (Bad OG)", x: 2.19, y: upperKind1WallY - 0.22, width: 0.2, depth: 0.16, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },
+  { name: "Hochschrank (Bad OG)", x: 2.74, y: upperKind1WallY - 0.4, width: 0.59, depth: 0.4, height: 2.5, color: HAUS_THEME.neutrals.white, type: "tallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Bad", x: 1.24, y: 2.73, sub: "10,7 m²" },

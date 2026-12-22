@@ -35,11 +35,11 @@ const cellarOuterWalls = config.walls.ground
       }));
     return { ...wall, height: cellarConfig.depth, openings };
   });
-cellarOuterWalls.forEach(wall => renderWall(cellarGroup, wall));
+cellarOuterWalls.forEach((wall, i) => renderWall(cellarGroup, wall, 'KG', i));
 config.walls.ground
   .filter(wall => !wall.outer)
-  .forEach(wall => renderWall(cellarGroup, { ...wall, height: cellarConfig.depth }));
-renderWindows(cellarGroup, cellarConfig.windows);
+  .forEach((wall, i) => renderWall(cellarGroup, { ...wall, height: cellarConfig.depth }, 'KG', i));
+renderWindows(cellarGroup, cellarConfig.windows, 'KG');
 }
 buildCellar();
 renderWindowPlanMarks(cellarGroup, cellarConfig.windows, outlines.ground, .12);

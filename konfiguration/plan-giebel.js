@@ -67,7 +67,7 @@ gable.furniture.ground = basePlan.furniture.ground.filter(row =>
   !(row.name || '').startsWith('Hochschrank über HWR-Tür') &&
   row.type !== 'hiddenDoor' &&
   !['shower', 'toilet', 'vanity', 'faucet'].includes(row.type) &&
-  row.name !== 'Spiegelschrank'
+  !(row.name || '').startsWith('Spiegelschrank')
 ).map(row => {
   if (row.y >= 2.9 && row.y <= 3.75 && row.x >= groundStairRightX) {
     return { ...row, x: row.x + 0.95 };
@@ -75,13 +75,13 @@ gable.furniture.ground = basePlan.furniture.ground.filter(row =>
   return row;
 });
 gable.furniture.ground.push(
-  { x: groundInnerLeftX, y: groundInnerTopY, width: gableBathroomWidth, depth: 0.9, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
-  { x: 0.38, y: 1.3, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 270 },
-  { x: 0.4, y: 2.1, width: 0.5, depth: 0.8, height: 0.85, color: HAUS_THEME.oak.surface, type: "vanity" },
-  { x: 0.45, y: 2.5, width: 0.12, depth: 0.15, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
-  { x: 0.4, y: 2.12, width: 0.5, depth: 0.8, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet", name: "Spiegelschrank" },
-  { x: groundStairEndX - 0.6, y: 0.4, width: 0.9, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", name: "Garderobe" },
-  { x: groundStairEndX - 0.6, y: 1.3, width: 0.55, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe" },
+  { name: "Dusche (Bad EG)", x: groundInnerLeftX, y: groundInnerTopY, width: gableBathroomWidth, depth: 0.9, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
+  { name: "WC (Bad EG)", x: 0.38, y: 1.3, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 270 },
+  { name: "Waschtisch (Bad EG)", x: 0.4, y: 2.1, width: 0.5, depth: 0.8, height: 0.85, color: HAUS_THEME.oak.surface, type: "vanity" },
+  { name: "Wasserhahn (Bad EG)", x: 0.45, y: 2.5, width: 0.12, depth: 0.15, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
+  { name: "Spiegelschrank (Bad EG)", x: 0.4, y: 2.12, width: 0.5, depth: 0.8, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet" },
+  { name: "Garderobe (Flur) oben", x: groundStairEndX - 0.6, y: 0.4, width: 0.9, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet" },
+  { name: "Garderobe (Flur) unten", x: groundStairEndX - 0.6, y: 1.3, width: 0.55, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180 },
 );
 
 // Doors: entrance moves to the top wall, bathroom door moves to the hall side.
@@ -253,12 +253,12 @@ gable.walls.upperInner = basePlan.walls.upperInner
 
 // Stairs: rotated 90°, runs along x with the landing at the left wall.
 gable.stairs = {
-  steps: 8,
+  steps: 6,
   height: 1.35,
   treadThickness: 0.12,
   axis: 'x',
   entry: gableStairEntryX,
-  landing: 0.76,
+  landing: 1.36,
   outer: groundInnerLeftX,
   runA: { start: gableStairTopY, width: gableRunWidth },
   runB: { start: gableRunDividerY + innerWallThickness, width: gableRunWidth },

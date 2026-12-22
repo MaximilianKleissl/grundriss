@@ -19,9 +19,14 @@ function exteriorWallSurfaces(spec) {
   return surfaces;
 }
 
-function renderWall(group, spec) {
+function renderWall(group, spec, tag = '', serial = 0) {
   const { x, y, width, depth } = spec;
   const horizontal = width > depth;
+  const wallGroup = new THREE.Group();
+  group.add(wallGroup);
+  const base = spec.name || (spec.outer ? 'Außenwand' : 'Innenwand');
+  const wallName = spec.name ? base : `${base} ${tag} ${serial + 1}`;
+  wallGroup.userData.info = `${wallName}: ${fmt(horizontal ? width : depth)} × ${fmt(horizontal ? depth : width)} m`;
   const start = horizontal ? x : y;
   const end = start + (horizontal ? width : depth);
   const openings = spec.openings || [];
@@ -46,8 +51,8 @@ function renderWall(group, spec) {
       height = spec.outer ? upperRoofHeight(xm) : Math.min(2.5, upperRoofHeight(xm));
     }
     const segment = (bottom, top) => horizontal
-      ? box(group, from, y, to, y + depth, bottom, top, surfaces)
-      : box(group, x, from, x + width, to, bottom, top, surfaces);
+      ? box(wallGroup, from, y, to, y + depth, bottom, top, surfaces)
+      : box(wallGroup, x, from, x + width, to, bottom, top, surfaces);
     if (opening) {
       segment(0, Math.min(opening.bottom, height));
       if (height > opening.top) segment(opening.top, height);

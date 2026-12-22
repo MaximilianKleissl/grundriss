@@ -2,11 +2,11 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperInnerLeftX, y: upperKind1TopY, width: 2.96, depth: 4.95, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: upperInnerLeftX, y: 4.76, width: 2.88, depth: 0.58, height: 2, color: HAUS_THEME.textiles.sageDark, type: "wardrobe" },
-  { x: 0.55, y: 6.91, width: 1.11, depth: 1.58, height: 0.5, color: HAUS_THEME.textiles.sageDark, type: "bed", rotation: 270 },
-  { x: 2.98, y: 4.83, width: 0.3, depth: 0.3, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
-  { x: upperInnerLeftX, y: 9.27, width: 2.96, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
-  { x: 2.24, y: 8.85, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
+  { name: "Kleiderschrank (Kind 1)", x: upperInnerLeftX, y: 4.76, width: 2.88, depth: 0.58, height: 2, color: HAUS_THEME.textiles.sageDark, type: "wardrobe" },
+  { name: "Bett (Kind 1)", x: 0.55, y: 6.91, width: 1.11, depth: 1.58, height: 0.5, color: HAUS_THEME.textiles.sageDark, type: "bed", rotation: 270 },
+  { name: "Stehlampe (Kind 1)", x: 2.98, y: 4.83, width: 0.3, depth: 0.3, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
+  { name: "Schreibtisch (Kind 1)", x: upperInnerLeftX, y: 9.27, width: 2.96, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
+  { name: "Stuhl (Kind 1)", x: 2.24, y: 8.85, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Kind 1", x: 1.87, y: 7.08, sub: "2,97 × 4,96 m · 14,7 m²", rect: [upperInnerLeftX, upperKind1TopY, upperPartitionWallX, upperInnerBottomY] },

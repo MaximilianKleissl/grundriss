@@ -10,30 +10,35 @@ const fixedWindowPlanMaterial = new THREE.MeshBasicMaterial({
   depthWrite: false
 });
 
-function renderWindows(group, windows) {
-  windows.forEach(window => {
+function renderWindows(group, windows, tag = '') {
+  windows.forEach((window, index) => {
     const { x, y, width, depth, sill, height } = window;
     const horizontal = width >= depth;
+    const windowGroup = new THREE.Group();
+    group.add(windowGroup);
+    const span = horizontal ? width : depth;
+    const base = window.fixed === true ? 'Festverglasung' : 'Fenster';
+    windowGroup.userData.info = `${window.name || `${base} ${tag} ${index + 1}`}: ${fmt(span)} × ${fmt(height)} m`;
     const frameWidth = 0.032;
     const glassDepth = 0.016;
     const head = sill + height;
 
     if (horizontal) {
       const centerY = y + depth / 2;
-      box(group, x + frameWidth, centerY - glassDepth / 2, x + width - frameWidth, centerY + glassDepth / 2, sill + .05, head - .05, windowGlassMaterial);
-      box(group, x, y, x + frameWidth, y + depth, sill, head, windowFrameMaterial);
-      box(group, x + width - frameWidth, y, x + width, y + depth, sill, head, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (width > 1.18) box(group, x + width / 2 - 0.016, y, x + width / 2 + 0.016, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x + frameWidth, centerY - glassDepth / 2, x + width - frameWidth, centerY + glassDepth / 2, sill + .05, head - .05, windowGlassMaterial);
+      box(windowGroup, x, y, x + frameWidth, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x + width - frameWidth, y, x + width, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
+      if (width > 1.18) box(windowGroup, x + width / 2 - 0.016, y, x + width / 2 + 0.016, y + depth, sill, head, windowFrameMaterial);
     } else {
       const centerX = x + width / 2;
-      box(group, centerX - glassDepth / 2, y + frameWidth, centerX + glassDepth / 2, y + depth - frameWidth, sill + .05, head - .05, windowGlassMaterial);
-      box(group, x, y, x + width, y + frameWidth, sill, head, windowFrameMaterial);
-      box(group, x, y + depth - frameWidth, x + width, y + depth, sill, head, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
-      box(group, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
-      if (depth > 1.18) box(group, x, y + depth / 2 - 0.016, x + width, y + depth / 2 + 0.016, sill, head, windowFrameMaterial);
+      box(windowGroup, centerX - glassDepth / 2, y + frameWidth, centerX + glassDepth / 2, y + depth - frameWidth, sill + .05, head - .05, windowGlassMaterial);
+      box(windowGroup, x, y, x + width, y + frameWidth, sill, head, windowFrameMaterial);
+      box(windowGroup, x, y + depth - frameWidth, x + width, y + depth, sill, head, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, sill, sill + .05, windowFrameMaterial);
+      box(windowGroup, x, y, x + width, y + depth, head - .05, head, windowFrameMaterial);
+      if (depth > 1.18) box(windowGroup, x, y + depth / 2 - 0.016, x + width, y + depth / 2 + 0.016, sill, head, windowFrameMaterial);
     }
   });
 }
