@@ -313,6 +313,10 @@ window.HAUS_KONFIGURATION = (() => {
         { id: "standard", label: "Kücheninsel", enabled: false },
         { id: "with-seat", label: "Kücheninsel mit Sitzplatz", enabled: true },
       ],
+      floorPlan: [
+        { id: "standard", label: "Standard-Grundriss", enabled: true },
+        { id: "gable", label: "Eingang auf Giebelseite", enabled: false },
+      ],
     },
     floors: perFloor(),
     furniture: perFloor(),
@@ -477,10 +481,12 @@ window.HAUS_KONFIGURATION.stairs = {
   steps: 8,
   height: 1.35,
   treadThickness: 0.12,
-  leftStartX: groundStairLeftX,
-  runWidth: groundStairRunWidth,
-  rightStartX: groundStairRightX,
-  endX: groundStairEndX,
+  axis: 'y',
+  entry: 2.35,
+  landing: 0.75,
+  outer: groundInnerTopY,
+  runA: { start: groundStairLeftX, width: groundStairRunWidth },
+  runB: { start: groundStairRightX, width: groundStairEndX - groundStairRightX },
 };
 
 
@@ -528,7 +534,7 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperRoomStartX, y: upperInnerTopY, width: upperInnerRightX - upperRoomStartX, depth: 3.81, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { x: 6.22, y: 1.26, width: 1.62, depth: 2.01, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, name: "Boxspringbett", oakHeadboard: true },
+  { x: 6.22, y: 1.26, width: 2.62, depth: 2.01, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, name: "Boxspringbett", oakHeadboard: true },
   { x: 6.14, y: 3.72, width: 1.79, depth: 0.43, height: 0.9, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180, name: "Kommode" },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
@@ -818,20 +824,300 @@ window.HAUS_KONFIGURATION.ceiling = {
 };
 
 
+// ===== konfiguration/plan-giebel.js =====
+// Floor-plan variant "Eingang auf Giebelseite".
+// The entrance moves to the top gable wall (where the stairwell was) and the
+// stairwell rotates 90° into the former entrance zone on the left wall.
+// Built as a patched copy of the standard configuration so unchanged rooms
+// (living, kitchen, bedrooms) stay in sync automatically.
+
+// Gable-variant coordinates (floor-local metres)
+const gableEntranceStartX = 3.07;
+const gableStairTopY = 3.18;
+const gableStairBottomY = 5.46;
+const gableStairWallX = 2.52;
+const gableFlurWallX = 2.68;
+const gableStairEntryX = 2.36;
+const gableRunWidth = 1.06;
+const gableRunDividerY = gableStairTopY + gableRunWidth;
+const gableCorridorX = gableFlurWallX;
+const gableCorridorRightX = upperPartitionWallX;
+const gableBadDoorStart = 1.4;
+const gableCorridorDoorStart = 4.8;
+const gableKind1DoorStart = 5.62;
+const gableBathroomWidth = 1.8;
+const gableBathroomRight = groundInnerLeftX + gableBathroomWidth;
+
+const basePlan = window.HAUS_KONFIGURATION;
+const perFloor = () => ({ ground: [], upper: [] });
+const gable = window.HAUS_KONFIGURATION_GIEBEL = {
+  ...basePlan,
+  floors: perFloor(),
+  furniture: perFloor(),
+  labels: perFloor(),
+  windows: perFloor(),
+  doors: perFloor(),
+  walls: { ground: [], upperOuter: [], upperInner: [] },
+  stairs: null,
+  interiorViews: {},
+};
+
+// --- Ground floor -----------------------------------------------------------
+
+// Floors: drop the old stair strips and the hallway floor, add entry hall,
+// stairwell and remaining hallway strip.
+gable.floors.ground = basePlan.floors.ground.filter(row =>
+  !(row.x >= groundStairLeftX && row.x < groundStairEndX && row.y < groundHallTopY) &&
+  !(row.x < gableFlurWallX && row.y >= groundHallTopY && row.y < groundLivingTopY)
+).map(row => {
+  if (row.x === groundInnerLeftX && row.y === groundInnerTopY && row.width === groundBathroomWidth) {
+    return { ...row, width: gableBathroomWidth, depth: gableStairTopY - groundInnerTopY };
+  }
+  if (row.x === groundStairRightX && row.y === groundHallTopY) {
+    return { ...row, x: groundStairDividerX, width: groundInnerRightX - groundStairDividerX };
+  }
+  return row;
+});
+gable.floors.ground.push(
+  { x: gableBathroomRight + innerWallThickness, y: groundInnerTopY, width: groundStairEndX - gableBathroomRight - innerWallThickness, depth: 2.65, color: oakVinyl },
+  { x: groundInnerLeftX, y: gableStairTopY, width: gableStairWallX + innerWallThickness - groundInnerLeftX, depth: gableStairBottomY - gableStairTopY, color: oakVinyl },
+  { x: gableFlurWallX, y: groundHallTopY, width: groundStairDividerX - gableFlurWallX, depth: 2.46, color: oakVinyl },
+);
+
+// Furniture: the wardrobe hall no longer exists, drop its cabinets and the
+// concealed HWR door. The bathroom gets a new layout (shower at the door
+// wall, fixtures replaced), the kitchen run moves east to the wall where
+// the HWR door was.
+gable.furniture.ground = basePlan.furniture.ground.filter(row =>
+  !(row.name || '').startsWith('Garderobe') &&
+  !(row.name || '').startsWith('Hochschrank über Sitznische') &&
+  !(row.name || '').startsWith('Hochschrank über HWR-Tür') &&
+  row.type !== 'hiddenDoor' &&
+  !['shower', 'toilet', 'vanity', 'faucet'].includes(row.type) &&
+  row.name !== 'Spiegelschrank'
+).map(row => {
+  if (row.y >= 2.9 && row.y <= 3.75 && row.x >= groundStairRightX) {
+    return { ...row, x: row.x + 0.95 };
+  }
+  return row;
+});
+gable.furniture.ground.push(
+  { x: groundInnerLeftX, y: groundInnerTopY, width: gableBathroomWidth, depth: 0.9, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
+  { x: 0.38, y: 1.3, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 270 },
+  { x: 0.4, y: 2.1, width: 0.5, depth: 0.8, height: 0.85, color: HAUS_THEME.oak.surface, type: "vanity" },
+  { x: 0.45, y: 2.5, width: 0.12, depth: 0.15, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
+  { x: 0.4, y: 2.12, width: 0.5, depth: 0.8, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet", name: "Spiegelschrank" },
+  { x: groundStairEndX - 0.6, y: 0.4, width: 0.9, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", name: "Garderobe" },
+  { x: groundStairEndX - 0.6, y: 1.3, width: 0.55, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 180, name: "Garderobe" },
+);
+
+// Doors: entrance moves to the top wall, bathroom door moves to the hall side.
+gable.doors.ground = basePlan.doors.ground.filter(door =>
+  !door.entrance &&
+  !(door.axis === 'horizontal' && door.fixed === groundBadWallY) &&
+  !(door.axis === 'vertical' && door.fixed === groundStairDividerX + innerWallThickness / 2)
+);
+gable.doors.ground.push(
+  { axis: "horizontal", fixed: outerWallThickness / 2, start: gableEntranceStartX, width: entranceDoorWidth, leafWidth: entranceDoorLeafWidth, sideGlassPanel: true, hinge: "start", swing: 1, entrance: true },
+  { axis: "vertical", fixed: gableBathroomRight + innerWallThickness / 2, start: 2.3, width: 0.88, hinge: "start", swing: -1 },
+  { axis: "vertical", fixed: groundStairEndX + innerWallThickness / 2, start: 1.9, width: 0.88, hinge: "start", swing: 1 },
+);
+
+// Labels: hallway label moves to the entry hall, stair label to the stairwell.
+gable.labels.ground = basePlan.labels.ground.map(label => {
+  if (label.text === 'Bad') {
+    return { text: 'Bad', x: (groundInnerLeftX + gableBathroomRight) / 2, y: (groundInnerTopY + gableStairTopY) / 2, sub: '1,80 × 2,83 m · 5,1 m²', rect: [groundInnerLeftX, groundInnerTopY, gableBathroomRight, gableStairTopY] };
+  }
+  if (label.text === 'Flur') {
+    return { text: 'Flur', x: (gableBathroomRight + innerWallThickness + groundStairEndX) / 2, y: 1.7, sub: '2,59 × 2,65 m · 6,9 m²', rect: [gableBathroomRight + innerWallThickness, groundInnerTopY, groundStairEndX, groundHallTopY] };
+  }
+  if (label.text === 'Küche') {
+    return { text: 'Küche', x: (groundStairDividerX + groundInnerRightX) / 2, y: 4.06, sub: '4,45 × 2,57 m · 11,4 m²', rect: [groundStairDividerX, groundHallTopY, groundInnerRightX, groundLivingTopY] };
+  }
+  if (label.text === 'Treppe') {
+    return { text: 'Treppe', x: (groundInnerLeftX + gableStairWallX) / 2, y: (gableStairTopY + gableStairBottomY) / 2, sub: '2,16 × 2,28 m · 4,9 m²', rect: [groundInnerLeftX, gableStairTopY, gableStairWallX, gableStairBottomY] };
+  }
+  return label;
+});
+
+gable.windows.ground = basePlan.windows.ground.slice();
+gable.interiorViews = {
+  ...basePlan.interiorViews,
+  flurEg: { floor: 'ground', x: 3.7, y: 1.5, yaw: 180 },
+  badEg: { floor: 'ground', x: 1.26, y: 1.76, yaw: 135 },
+};
+
+// Walls: outer walls stay, the top wall gains the entrance opening and the
+// left wall becomes solid.
+gable.walls.ground = [
+  { x: groundOuterLeftX, y: groundOuterTopY, width: groundOuterRightX - groundOuterLeftX, depth: outerWallThickness, openings: [opening(gableEntranceStartX, entranceDoorWidth, 0, 2.2)], outer: true },
+  { x: groundOuterLeftX, y: groundInnerBottomY, width: groundOuterRightX - groundOuterLeftX, depth: outerWallThickness, openings: [], outer: true },
+  { x: groundOuterLeftX, y: groundInnerTopY, width: outerWallThickness, depth: groundInnerBottomY - groundInnerTopY, openings: [], outer: true },
+  {
+    x: groundInnerRightX,
+    y: groundInnerTopY,
+    width: outerWallThickness,
+    depth: groundInnerBottomY - groundInnerTopY,
+    openings: [
+      opening(terraceKitchenDoorStart, terraceDoorWidth, 0, 2.2),
+      opening(terraceDiningDoorStart, terraceDiningOpeningWidth, 0, 2.2),
+    ],
+    outer: true,
+  },
+  // Bathroom side wall with the door to the entry hall, extended to the stairwell wall.
+  { x: gableBathroomRight, y: groundInnerTopY, width: innerWallThickness, depth: gableStairTopY + innerWallThickness - groundInnerTopY, openings: [opening(2.3, 0.88, 0, 2.05)] },
+  // Bathroom/stairwell wall, flush with the top of the stairwell.
+  { x: groundInnerLeftX, y: gableStairTopY, width: gableStairWallX + innerWallThickness - groundInnerLeftX, depth: innerWallThickness, openings: [] },
+  // Divider between the two stair runs (entry side).
+  { x: gableStairEntryX - 0.98, y: gableRunDividerY, width: gableFlurWallX - (gableStairEntryX - 0.98), depth: innerWallThickness, openings: [] },
+  // Stairwell south wall.
+  { x: groundInnerLeftX, y: gableStairBottomY, width: gableStairWallX + innerWallThickness - groundInnerLeftX, depth: innerWallThickness, openings: [] },
+  // Remaining hallway strip south wall, merged with the stairwell wall.
+  { x: gableFlurWallX, y: gableStairBottomY, width: groundStairDividerX - gableFlurWallX, depth: innerWallThickness, openings: [] },
+  // Utility room wall, starting at the stairwell end.
+  { x: groundStairEndX, y: groundBadWallY, width: groundInnerRightX - groundStairEndX, depth: innerWallThickness, openings: [] },
+  // HWR partition wall separating it from the entry hall, with the new door.
+  { x: groundStairEndX, y: groundInnerTopY, width: innerWallThickness, depth: groundBadWallY + innerWallThickness - groundInnerTopY, openings: [opening(1.9, 0.88, 0, 2.05)] },
+];
+
+// --- Upper floor ------------------------------------------------------------
+// The stairwell void lands in the upper bathroom: the bathroom shrinks to the
+// north band, a corridor connects the stair exit to the hallway.
+
+// Floors: replace the bathroom rects with the north band, shrink Kind 1 below
+// the corridor, add corridor and upper landing strip.
+gable.floors.upper = basePlan.floors.upper.map(row => {
+  if (row.x === upperInnerLeftX &&
+      (row.y === upperInnerTopY || row.y === upperBadWallTopY || row.y === upperBadWallBottomY)) {
+    return row.y === upperInnerTopY
+      ? { x: row.x, y: row.y, width: 2.96, depth: 2.5, color: tile }
+      : null;
+  }
+  if (row.x === upperInnerLeftX && row.y === upperKind1TopY) {
+    return { ...row, y: 5.62, depth: upperInnerBottomY - 5.62 };
+  }
+  if (row.x === upperPartitionInnerX && row.y === upperBadWallTopY) {
+    return { ...row, y: upperInnerTopY, depth: upperKind2WallY - upperInnerTopY };
+  }
+  return row;
+}).filter(Boolean);
+gable.floors.upper.push(
+  { x: gableCorridorX, y: 2.86, width: gableCorridorRightX - gableCorridorX, depth: 2.6, color: oakVinyl },
+  { x: gableStairEntryX, y: gableRunDividerY + innerWallThickness, width: gableFlurWallX - gableStairEntryX, depth: gableRunWidth, color: oakVinyl },
+);
+
+// Furniture: rearrange the bathroom into the north band, move Kind 1 items
+// out of the stairwell zone.
+gable.furniture.upper = basePlan.furniture.upper.map(row => {
+  if (row.name === 'Shower') return { ...row, x: 0.37, y: 1.35 };
+  if (row.name === 'Toilet') return { ...row, x: 1.35, y: 1.6 };
+  if (row.name === 'Vanity' || row.type === 'vanity') return { ...row, x: 1.9, y: 2.41 };
+  if (row.type === 'faucet') return { ...row, x: 2.3, y: 2.4 };
+  if (row.type === 'tallCabinet' && row.x > 2) return { ...row, x: 2.72, y: 0.42 };
+  if (row.type === 'wardrobe' && row.x === upperInnerLeftX) return { ...row, y: 5.7 };
+  if (row.type === 'floorLamp' && row.x < upperPartitionWallX && row.y < 5.46) return { ...row, x: 2.5, y: 6.6 };
+  return row;
+});
+
+// Labels: bathroom and Kind 1 get their new rects.
+gable.labels.upper = basePlan.labels.upper.map(label => {
+  if (label.text === 'Bad') {
+    return { text: 'Bad', x: 1.85, y: 1.6, sub: '6,5 m²', rect: [upperInnerLeftX, upperInnerTopY, upperPartitionWallX, 2.86] };
+  }
+  if (label.text === 'Flur') {
+    return { text: 'Flur', x: 4.2, y: 3.4, sub: '1,43 × 6,12 m · 8,7 m²', rect: [upperPartitionInnerX, upperInnerTopY, upperStairRightX, upperKind2WallY] };
+  }
+  if (label.text === 'Kind 1') {
+    return { text: 'Kind 1', x: 1.85, y: 7.66, sub: '2,96 × 4,08 m · 12,1 m²', rect: [upperInnerLeftX, 5.62, upperPartitionWallX, upperInnerBottomY] };
+  }
+  return label;
+});
+
+// Doors: bathroom door moves north, Kind 1 door shifts down, new corridor door.
+gable.doors.upper = basePlan.doors.upper.map(door => {
+  if (door.fixed === upperPartitionWallX + innerWallThickness / 2 && door.start === upperBathroomDoorStart) {
+    return { ...door, start: gableBadDoorStart };
+  }
+  if (door.fixed === upperPartitionWallX + innerWallThickness / 2 && door.start === 5.44) {
+    return { ...door, start: gableKind1DoorStart, width: 0.85 };
+  }
+  return door;
+});
+gable.doors.upper.push(
+  { axis: "vertical", fixed: upperPartitionWallX + innerWallThickness / 2, start: gableCorridorDoorStart, width: 0.9, hinge: "start", swing: 1 },
+);
+
+gable.windows.upper = basePlan.windows.upper.map(win =>
+  win.y === 1.51 ? { ...win, depth: 1.35 } : win
+);
+gable.interiorViews = {
+  ...gable.interiorViews,
+  badOg: { floor: 'upper', x: 1.6, y: 1.6, yaw: 180 },
+  kind1: { floor: 'upper', x: 1.85, y: 7.66, yaw: 225 },
+};
+
+// Walls: outer walls unchanged. Inner walls lose the bathroom side wall,
+// gain the stairwell enclosure and the run divider, Kind 1 wall moves down.
+gable.walls.upperOuter = basePlan.walls.upperOuter.slice();
+gable.walls.upperInner = basePlan.walls.upperInner
+  .filter(wall => !(wall.x === upperBathroomRight && wall.y === upperInnerTopY))
+  .map(wall => {
+    if (wall.x === upperInnerLeftX && wall.y === upperKind1WallY) return { ...wall, y: 5.46 };
+    if (wall.x === upperPartitionWallX) {
+      return {
+        ...wall,
+        y: upperInnerTopY,
+        depth: upperInnerBottomY - upperInnerTopY,
+        openings: [opening(gableBadDoorStart, 0.91), opening(gableCorridorDoorStart, 0.9), opening(gableKind1DoorStart, 0.85)],
+      };
+    }
+    return wall;
+  }).concat([
+    { x: upperInnerLeftX, y: 2.86, width: 2.96, depth: innerWallThickness, openings: [] },
+    { x: gableStairWallX, y: gableStairTopY, width: innerWallThickness, depth: gableStairBottomY - gableStairTopY, openings: [opening(4.35, 0.9, 0, 2.1)] },
+    { x: gableStairEntryX - 0.98, y: gableRunDividerY, width: 0.98, depth: innerWallThickness, openings: [] },
+  ]);
+
+// Stairs: rotated 90°, runs along x with the landing at the left wall.
+gable.stairs = {
+  steps: 8,
+  height: 1.35,
+  treadThickness: 0.12,
+  axis: 'x',
+  entry: gableStairEntryX,
+  landing: 0.76,
+  outer: groundInnerLeftX,
+  runA: { start: gableStairTopY, width: gableRunWidth },
+  runB: { start: gableRunDividerY + innerWallThickness, width: gableRunWidth },
+};
+
+// Derive window openings in the new walls, same as for the standard plan.
+addWindowOpenings(gable.walls.ground, gable.windows.ground);
+addWindowOpenings([...gable.walls.upperOuter, ...gable.walls.upperInner], gable.windows.upper);
+
+
 // ===== haus-3d.js =====
-const config = window.HAUS_KONFIGURATION;
+let config = window.HAUS_KONFIGURATION;
+function selectPlan(planId) {
+  config = planId === 'gable'
+    ? window.HAUS_KONFIGURATION_GIEBEL
+    : window.HAUS_KONFIGURATION;
+}
 const plot = config.plot;
 const neighborConfig = config.siteFeatures.neighbors;
 if (
   !config.variants.cellar.length ||
   !config.variants.kitchenIsland ||
-  !config.variants.kitchenIsland.length
+  !config.variants.kitchenIsland.length ||
+  !config.variants.floorPlan ||
+  !config.variants.floorPlan.length
 ) {
   throw new Error('Keller- und Kücheninselvarianten müssen konfiguriert sein.');
 }
 let activeVariant = {
   cellar: config.variants.cellar[0],
   kitchenIsland: config.variants.kitchenIsland[0],
+  floorPlan: config.variants.floorPlan[0],
 };
 const houseStartZ =
   plot.length - plot.rearSetback - 3.5 - plot.houseLength + .5;
@@ -1407,26 +1693,33 @@ addBoundaryWall(
 
 // ===== haus-3d/05-eingang-terrasse.js =====
 
-const entranceDoor = config.doors.ground.find(door => door.entrance);
-if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
-const entrancePoint = housePlanPoint(
-  0,
-  entranceDoor.start + entranceDoor.width / 2
-);
 const entranceGroup = new THREE.Group();
 entranceGroup.name = 'entrance';
-entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
-entranceGroup.rotation.y = houseYaw;
+siteGroup.add(entranceGroup);
 const stepCount = 1;
 const stepDepth = 0.5;
 const stepWidth = 1.9;
-const entranceGroundY = plot.slope * entrancePoint.z + .02;
-const stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
 const stepMaterial = material(HAUS_THEME.neutrals.stone, .88);
 const stepTreadMaterial = material(HAUS_THEME.neutrals.linen, .78);
 const stepTreadThickness = .045;
 const entranceStepMeshes = [];
-for (let step = 0; step < stepCount; step++) {
+let stepRise = 0;
+
+function buildEntrance() {
+  entranceGroup.children.slice().forEach(child => entranceGroup.remove(child));
+  entranceStepMeshes.length = 0;
+  const entranceDoor = config.doors.ground.find(door => door.entrance);
+  if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
+  const doorCenter = entranceDoor.start + entranceDoor.width / 2;
+  const onTopWall = entranceDoor.axis === 'horizontal';
+  const entrancePoint = onTopWall
+    ? housePlanPoint(doorCenter, 0)
+    : housePlanPoint(0, doorCenter);
+  entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
+  entranceGroup.rotation.y = onTopWall ? houseYaw - Math.PI / 2 : houseYaw;
+  const entranceGroundY = plot.slope * entrancePoint.z + .02;
+  stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
+  for (let step = 0; step < stepCount; step++) {
   const stepX = -(step + .5) * stepDepth;
   const stepMesh = addSiteBox(
     entranceGroup,
@@ -1448,16 +1741,17 @@ for (let step = 0; step < stepCount; step++) {
     -step * stepRise - stepTreadThickness / 2 + .005,
     0
   );
-  entranceStepMeshes.push({ stepMesh, treadMesh, index: step });
+    entranceStepMeshes.push({ stepMesh, treadMesh, index: step });
+  }
+  const canopyMaterial = outerWallMaterial;
+  addSiteBox(entranceGroup, 1.05, .08, 1.55, canopyMaterial, -.48, 2.38, 0);
+  addSiteBox(entranceGroup, .9, .025, 1.4, canopyMaterial, -.48, 2.325, 0);
+  [-.62, .62].forEach(z => {
+    const brace = addSiteBox(entranceGroup, .9, .035, .035, canopyMaterial, -.43, 2.18, z);
+    brace.rotation.z = Math.atan2(.32, -.8);
+  });
 }
-const canopyMaterial = outerWallMaterial;
-addSiteBox(entranceGroup, 1.05, .08, 1.55, canopyMaterial, -.48, 2.38, 0);
-addSiteBox(entranceGroup, .9, .025, 1.4, canopyMaterial, -.48, 2.325, 0);
-[-.62, .62].forEach(z => {
-  const brace = addSiteBox(entranceGroup, .9, .035, .035, canopyMaterial, -.43, 2.18, z);
-  brace.rotation.z = Math.atan2(.32, -.8);
-});
-siteGroup.add(entranceGroup);
+buildEntrance();
 
 const terraceConfig = config.siteFeatures.terrace;
 const terraceAccessDoors = config.doors.ground.filter(door => door.terraceAccess);
@@ -3466,31 +3760,43 @@ function renderDoors(parentGroup, doors) {
 
 // ===== haus-3d/render/stairs.js =====
 // Staircase: treads and risers between ground and upper floor.
+// config.stairs describes a switchback stair along `axis` ('x' or 'y'):
+// two runs side by side in the cross direction, a landing at the `outer`
+// end and the entry at the `entry` end.
 function renderStairs() {
   const stairMaterial = material(HAUS_THEME.oak.surface);
   const riserMaterial = material(HAUS_THEME.walls.interior);
-  const treadThickness = config.stairs.treadThickness;
-  const count = config.stairs.steps;
-  const { leftStartX, runWidth, rightStartX, endX } = config.stairs;
+  const s = config.stairs;
+  const count = s.steps;
+  const treadThickness = s.treadThickness;
   const riserDepth = 0.023;
-  const y0 = 2.35;
-  const y1 = 0.75;
-  const dy = (y0 - y1) / count;
+  const dy = (s.entry - s.landing) / count;
+  const horizontal = s.axis === 'x';
+  // boxUV(v0, u0, v1, u1): u runs along the stair, v across it.
+  const boxUV = (v0, u0, v1, u1, bottom, top, meshMaterial) => {
+    const [x0, y0] = horizontal ? [u0, v0] : [v0, u0];
+    const [x1, y1] = horizontal ? [u1, v1] : [v1, u1];
+    box(stairGroup, x0, y0, x1, y1, bottom, top, meshMaterial);
+  };
+  const runEnd = run => run.start + run.width;
+  const crossMin = Math.min(s.runA.start, s.runB.start);
+  const crossMax = Math.max(runEnd(s.runA), runEnd(s.runB));
+
   for (let i = 0; i < count; i++) {
-    const top = y0 - dy * (i + 1);
-    const treadHeight = config.stairs.height * (i + 1) / count;
-    const previousHeight = config.stairs.height * i / count;
-    box(stairGroup, leftStartX, top, leftStartX + runWidth, top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
-    box(stairGroup, leftStartX, top + dy - riserDepth, leftStartX + runWidth, top + dy,
+    const top = s.entry - dy * (i + 1);
+    const treadHeight = s.height * (i + 1) / count;
+    const previousHeight = s.height * i / count;
+    boxUV(s.runA.start, top, runEnd(s.runA), top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
+    boxUV(s.runA.start, top + dy - riserDepth, runEnd(s.runA), top + dy,
       previousHeight, treadHeight - treadThickness, riserMaterial);
   }
-  box(stairGroup, leftStartX, groundInnerTopY, endX, y1, config.stairs.height - treadThickness, config.stairs.height, stairMaterial);
+  boxUV(crossMin, s.outer, crossMax, s.landing, s.height - treadThickness, s.height, stairMaterial);
   for (let i = 0; i < count; i++) {
-    const top = y1 + dy * i;
-    const treadHeight = config.stairs.height + config.stairs.height * (i + 1) / count;
-    const previousHeight = config.stairs.height + config.stairs.height * i / count;
-    box(stairGroup, rightStartX, top, endX, top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
-    box(stairGroup, rightStartX, top, endX, top + riserDepth,
+    const top = s.landing + dy * i;
+    const treadHeight = s.height + s.height * (i + 1) / count;
+    const previousHeight = s.height + s.height * i / count;
+    boxUV(s.runB.start, top, runEnd(s.runB), top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
+    boxUV(s.runB.start, top, runEnd(s.runB), top + riserDepth,
       previousHeight, treadHeight - treadThickness, riserMaterial);
   }
 }
@@ -3507,35 +3813,40 @@ const upperRoofHeight = x =>
 const groundCeilingGroup = new THREE.Group();
 groundCeilingGroup.name = 'groundCeiling';
 groundCeilingGroup.position.y = F.upper.y;
-const ceilingAreas = [
-  ...config.floors.upper,
-  ...config.walls.upperOuter,
-  ...config.walls.upperInner,
-];
-const ceilingXCoordinates = [...new Set(
-  ceilingAreas.flatMap(area => [area.x, area.x + area.width])
-)].sort((a, b) => a - b);
-for (let index = 0; index < ceilingXCoordinates.length - 1; index++) {
-  const x0 = ceilingXCoordinates[index];
-  const x1 = ceilingXCoordinates[index + 1];
-  const intervals = ceilingAreas
-    .filter(area => area.x < x1 && area.x + area.width > x0)
-    .map(area => [area.y, area.y + area.depth])
-    .sort((a, b) => a[0] - b[0]);
-  const mergedIntervals = [];
-  intervals.forEach(([start, end]) => {
-    const previous = mergedIntervals[mergedIntervals.length - 1];
-    if (previous && start <= previous[1]) {
-      previous[1] = Math.max(previous[1], end);
-    } else {
-      mergedIntervals.push([start, end]);
-    }
-  });
-  mergedIntervals.forEach(([y0, y1]) => {
-    box(groundCeilingGroup, x0, y0, x1, y1, -.2, 0, wallMaterial);
-  });
-}
 houseRoot.add(groundCeilingGroup);
+
+function buildGroundCeiling() {
+  groundCeilingGroup.children.slice().forEach(child => groundCeilingGroup.remove(child));
+  const ceilingAreas = [
+    ...config.floors.upper,
+    ...config.walls.upperOuter,
+    ...config.walls.upperInner,
+  ];
+  const ceilingXCoordinates = [...new Set(
+    ceilingAreas.flatMap(area => [area.x, area.x + area.width])
+  )].sort((a, b) => a - b);
+  for (let index = 0; index < ceilingXCoordinates.length - 1; index++) {
+    const x0 = ceilingXCoordinates[index];
+    const x1 = ceilingXCoordinates[index + 1];
+    const intervals = ceilingAreas
+      .filter(area => area.x < x1 && area.x + area.width > x0)
+      .map(area => [area.y, area.y + area.depth])
+      .sort((a, b) => a[0] - b[0]);
+    const mergedIntervals = [];
+    intervals.forEach(([start, end]) => {
+      const previous = mergedIntervals[mergedIntervals.length - 1];
+      if (previous && start <= previous[1]) {
+        previous[1] = Math.max(previous[1], end);
+      } else {
+        mergedIntervals.push([start, end]);
+      }
+    });
+    mergedIntervals.forEach(([y0, y1]) => {
+      box(groundCeilingGroup, x0, y0, x1, y1, -.2, 0, wallMaterial);
+    });
+  }
+}
+buildGroundCeiling();
 
 function buildUpperRoof(upperGroup) {
   const ceilingConfig = config.ceiling;
@@ -3606,8 +3917,10 @@ const cellarGroup = new THREE.Group();
 cellarGroup.name = 'cellar';
 cellarGroup.position.y = -cellarConfig.depth;
 houseRoot.add(cellarGroup);
-const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
-box(cellarGroup,
+function buildCellar() {
+  cellarGroup.children.slice().forEach(child => cellarGroup.remove(child));
+  const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
+  box(cellarGroup,
   outlines.ground[0],
   outlines.ground[1],
   outlines.ground[2],
@@ -3640,6 +3953,8 @@ config.walls.ground
   .filter(wall => !wall.outer)
   .forEach(wall => renderWall(cellarGroup, { ...wall, height: cellarConfig.depth }));
 renderWindows(cellarGroup, cellarConfig.windows);
+}
+buildCellar();
 renderWindowPlanMarks(cellarGroup, cellarConfig.windows, outlines.ground, .12);
 cellarGroup.visible = activeVariant.cellar.enabled;
 
@@ -3648,17 +3963,37 @@ cellarGroup.visible = activeVariant.cellar.enabled;
 // Model assembly: builds the ground floor contents, then defines buildUpper()
 // (called by haus-3d-bedienung.js). Requires the render/* modules above.
 
-renderFloors(groundGroup, config.floors.ground, .1);
-renderWallFloors(groundGroup, config.walls.ground, config.floors.ground, .1);
-renderFurniture(groundGroup, F.ground, config.furniture.ground);
-config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
-config.walls.ground.forEach(spec => renderWall(groundGroup, spec));
-renderWindows(groundGroup, config.windows.ground);
-renderWindowPlanMarks(groundGroup, config.windows.ground, outlines.ground, .12);
-renderDimensions(groundGroup, config.labels.ground, outlines.ground);
-renderDoorSymbols(groundGroup, config.doors.ground, .12);
-groundDoorActuators = renderDoors(groundGroup, config.doors.ground);
-renderStairs();
+function buildGround() {
+  groundGroup.children.slice().forEach(child => groundGroup.remove(child));
+  renderFloors(groundGroup, config.floors.ground, .1);
+  renderWallFloors(groundGroup, config.walls.ground, config.floors.ground, .1);
+  renderFurniture(groundGroup, F.ground, config.furniture.ground);
+  config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
+  config.walls.ground.forEach(spec => renderWall(groundGroup, spec));
+  renderWindows(groundGroup, config.windows.ground);
+  renderWindowPlanMarks(groundGroup, config.windows.ground, outlines.ground, .12);
+  renderDimensions(groundGroup, config.labels.ground, outlines.ground);
+  renderDoorSymbols(groundGroup, config.doors.ground, .12);
+  groundDoorActuators = renderDoors(groundGroup, config.doors.ground);
+}
+
+function buildStairs() {
+  stairGroup.children.slice().forEach(child => stairGroup.remove(child));
+  renderStairs();
+}
+
+function rebuildModel() {
+  buildGround();
+  buildStairs();
+  buildUpper();
+  buildCellar();
+  buildGroundCeiling();
+  buildEntrance();
+  view();
+}
+
+buildGround();
+buildStairs();
 
 function buildUpper() {
   upperGroup.children.slice().forEach(child => upperGroup.remove(child));
@@ -3718,6 +4053,12 @@ function applyHouseVariant(type, variantId) {
   const nextVariant = options.find(variant => variant.id === variantId);
   if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
   if (nextVariant.id === activeVariant[type].id) return;
+  if (type === 'floorPlan') {
+    selectPlan(nextVariant.id);
+    activeVariant = { ...activeVariant, [type]: nextVariant };
+    rebuildModel();
+    return;
+  }
   if (type === 'kitchenIsland') {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
@@ -3800,6 +4141,14 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});
+document.querySelectorAll('[data-floor-plan]').forEach(button => {
+  button.addEventListener('click', () => {
+    applyHouseVariant('floorPlan', button.dataset.floorPlan);
+    if (state.plan) focusPlanFloor();
+    if (state.firstPerson) updateFirstPersonView();
+    view();
+  });
 });
 
 
@@ -4480,6 +4829,9 @@ function view() {
   document.getElementById('bFP').classList.toggle('on', state.firstPerson);
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
+  document.querySelectorAll('[data-floor-plan]').forEach(button => {
+    button.classList.toggle('on', button.dataset.floorPlan === activeVariant.floorPlan.id);
+  });
   document.getElementById('bR').classList.toggle('on', state.roof);
   document.getElementById('bL').classList.toggle('off', state.lab);
   document.getElementById('bD').classList.toggle('off', state.dim);

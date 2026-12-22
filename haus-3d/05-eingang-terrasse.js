@@ -1,24 +1,31 @@
 
-const entranceDoor = config.doors.ground.find(door => door.entrance);
-if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
-const entrancePoint = housePlanPoint(
-  0,
-  entranceDoor.start + entranceDoor.width / 2
-);
 const entranceGroup = new THREE.Group();
 entranceGroup.name = 'entrance';
-entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
-entranceGroup.rotation.y = houseYaw;
+siteGroup.add(entranceGroup);
 const stepCount = 1;
 const stepDepth = 0.5;
 const stepWidth = 1.9;
-const entranceGroundY = plot.slope * entrancePoint.z + .02;
-const stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
 const stepMaterial = material(HAUS_THEME.neutrals.stone, .88);
 const stepTreadMaterial = material(HAUS_THEME.neutrals.linen, .78);
 const stepTreadThickness = .045;
 const entranceStepMeshes = [];
-for (let step = 0; step < stepCount; step++) {
+let stepRise = 0;
+
+function buildEntrance() {
+  entranceGroup.children.slice().forEach(child => entranceGroup.remove(child));
+  entranceStepMeshes.length = 0;
+  const entranceDoor = config.doors.ground.find(door => door.entrance);
+  if (!entranceDoor) throw new Error('Die Haustür ist nicht konfiguriert.');
+  const doorCenter = entranceDoor.start + entranceDoor.width / 2;
+  const onTopWall = entranceDoor.axis === 'horizontal';
+  const entrancePoint = onTopWall
+    ? housePlanPoint(doorCenter, 0)
+    : housePlanPoint(0, doorCenter);
+  entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
+  entranceGroup.rotation.y = onTopWall ? houseYaw - Math.PI / 2 : houseYaw;
+  const entranceGroundY = plot.slope * entrancePoint.z + .02;
+  stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
+  for (let step = 0; step < stepCount; step++) {
   const stepX = -(step + .5) * stepDepth;
   const stepMesh = addSiteBox(
     entranceGroup,
@@ -40,16 +47,17 @@ for (let step = 0; step < stepCount; step++) {
     -step * stepRise - stepTreadThickness / 2 + .005,
     0
   );
-  entranceStepMeshes.push({ stepMesh, treadMesh, index: step });
+    entranceStepMeshes.push({ stepMesh, treadMesh, index: step });
+  }
+  const canopyMaterial = outerWallMaterial;
+  addSiteBox(entranceGroup, 1.05, .08, 1.55, canopyMaterial, -.48, 2.38, 0);
+  addSiteBox(entranceGroup, .9, .025, 1.4, canopyMaterial, -.48, 2.325, 0);
+  [-.62, .62].forEach(z => {
+    const brace = addSiteBox(entranceGroup, .9, .035, .035, canopyMaterial, -.43, 2.18, z);
+    brace.rotation.z = Math.atan2(.32, -.8);
+  });
 }
-const canopyMaterial = outerWallMaterial;
-addSiteBox(entranceGroup, 1.05, .08, 1.55, canopyMaterial, -.48, 2.38, 0);
-addSiteBox(entranceGroup, .9, .025, 1.4, canopyMaterial, -.48, 2.325, 0);
-[-.62, .62].forEach(z => {
-  const brace = addSiteBox(entranceGroup, .9, .035, .035, canopyMaterial, -.43, 2.18, z);
-  brace.rotation.z = Math.atan2(.32, -.8);
-});
-siteGroup.add(entranceGroup);
+buildEntrance();
 
 const terraceConfig = config.siteFeatures.terrace;
 const terraceAccessDoors = config.doors.ground.filter(door => door.terraceAccess);

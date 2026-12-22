@@ -27,6 +27,7 @@ const files = [
   'konfiguration/og-ankleide.js',
   'konfiguration/waende.js',
   'konfiguration/dach.js',
+  'konfiguration/plan-giebel.js',
   'haus-3d.js',
   'haus-3d/01-grundstueck.js',
   'haus-3d/02-fundament-nachbarfenster.js',

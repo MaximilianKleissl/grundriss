@@ -56,6 +56,9 @@ function view() {
   document.getElementById('bFP').classList.toggle('on', state.firstPerson);
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
+  document.querySelectorAll('[data-floor-plan]').forEach(button => {
+    button.classList.toggle('on', button.dataset.floorPlan === activeVariant.floorPlan.id);
+  });
   document.getElementById('bR').classList.toggle('on', state.roof);
   document.getElementById('bL').classList.toggle('off', state.lab);
   document.getElementById('bD').classList.toggle('off', state.dim);

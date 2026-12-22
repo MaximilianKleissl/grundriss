@@ -36,6 +36,10 @@ window.HAUS_KONFIGURATION = (() => {
         { id: "standard", label: "Kücheninsel", enabled: false },
         { id: "with-seat", label: "Kücheninsel mit Sitzplatz", enabled: true },
       ],
+      floorPlan: [
+        { id: "standard", label: "Standard-Grundriss", enabled: true },
+        { id: "gable", label: "Eingang auf Giebelseite", enabled: false },
+      ],
     },
     floors: perFloor(),
     furniture: perFloor(),

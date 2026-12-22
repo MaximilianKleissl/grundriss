@@ -24,6 +24,7 @@ canvas{display:block}
 #variantSettings{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)}
 #variantSettings .variant-toggle{display:flex;align-items:center;gap:8px;padding:7px 8px;background:var(--bg);border:1px solid var(--bd);border-radius:7px;cursor:pointer}
 #variantSettings input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--ac)}
+#variantSettings .floor-plan-toggle{flex:1;margin:0}
 #ui input[type=range]{width:100%}
 #fpPanel{margin-top:8px;border-top:1px solid var(--bd);padding-top:6px}
 #fpPanel select{width:100%;margin-top:3px;padding:5px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px}

@@ -1,17 +1,37 @@
 // Model assembly: builds the ground floor contents, then defines buildUpper()
 // (called by haus-3d-bedienung.js). Requires the render/* modules above.
 
-renderFloors(groundGroup, config.floors.ground, .1);
-renderWallFloors(groundGroup, config.walls.ground, config.floors.ground, .1);
-renderFurniture(groundGroup, F.ground, config.furniture.ground);
-config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
-config.walls.ground.forEach(spec => renderWall(groundGroup, spec));
-renderWindows(groundGroup, config.windows.ground);
-renderWindowPlanMarks(groundGroup, config.windows.ground, outlines.ground, .12);
-renderDimensions(groundGroup, config.labels.ground, outlines.ground);
-renderDoorSymbols(groundGroup, config.doors.ground, .12);
-groundDoorActuators = renderDoors(groundGroup, config.doors.ground);
-renderStairs();
+function buildGround() {
+  groundGroup.children.slice().forEach(child => groundGroup.remove(child));
+  renderFloors(groundGroup, config.floors.ground, .1);
+  renderWallFloors(groundGroup, config.walls.ground, config.floors.ground, .1);
+  renderFurniture(groundGroup, F.ground, config.furniture.ground);
+  config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
+  config.walls.ground.forEach(spec => renderWall(groundGroup, spec));
+  renderWindows(groundGroup, config.windows.ground);
+  renderWindowPlanMarks(groundGroup, config.windows.ground, outlines.ground, .12);
+  renderDimensions(groundGroup, config.labels.ground, outlines.ground);
+  renderDoorSymbols(groundGroup, config.doors.ground, .12);
+  groundDoorActuators = renderDoors(groundGroup, config.doors.ground);
+}
+
+function buildStairs() {
+  stairGroup.children.slice().forEach(child => stairGroup.remove(child));
+  renderStairs();
+}
+
+function rebuildModel() {
+  buildGround();
+  buildStairs();
+  buildUpper();
+  buildCellar();
+  buildGroundCeiling();
+  buildEntrance();
+  view();
+}
+
+buildGround();
+buildStairs();
 
 function buildUpper() {
   upperGroup.children.slice().forEach(child => upperGroup.remove(child));

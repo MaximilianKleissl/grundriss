@@ -4,6 +4,12 @@ function applyHouseVariant(type, variantId) {
   const nextVariant = options.find(variant => variant.id === variantId);
   if (!nextVariant) throw new Error(`Unbekannte Hausvariante: ${variantId}`);
   if (nextVariant.id === activeVariant[type].id) return;
+  if (type === 'floorPlan') {
+    selectPlan(nextVariant.id);
+    activeVariant = { ...activeVariant, [type]: nextVariant };
+    rebuildModel();
+    return;
+  }
   if (type === 'kitchenIsland') {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
@@ -86,4 +92,12 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});
+document.querySelectorAll('[data-floor-plan]').forEach(button => {
+  button.addEventListener('click', () => {
+    applyHouseVariant('floorPlan', button.dataset.floorPlan);
+    if (state.plan) focusPlanFloor();
+    if (state.firstPerson) updateFirstPersonView();
+    view();
+  });
 });

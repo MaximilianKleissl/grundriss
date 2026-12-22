@@ -1,29 +1,41 @@
 // Staircase: treads and risers between ground and upper floor.
+// config.stairs describes a switchback stair along `axis` ('x' or 'y'):
+// two runs side by side in the cross direction, a landing at the `outer`
+// end and the entry at the `entry` end.
 function renderStairs() {
   const stairMaterial = material(HAUS_THEME.oak.surface);
   const riserMaterial = material(HAUS_THEME.walls.interior);
-  const treadThickness = config.stairs.treadThickness;
-  const count = config.stairs.steps;
-  const { leftStartX, runWidth, rightStartX, endX } = config.stairs;
+  const s = config.stairs;
+  const count = s.steps;
+  const treadThickness = s.treadThickness;
   const riserDepth = 0.023;
-  const y0 = 2.35;
-  const y1 = 0.75;
-  const dy = (y0 - y1) / count;
+  const dy = (s.entry - s.landing) / count;
+  const horizontal = s.axis === 'x';
+  // boxUV(v0, u0, v1, u1): u runs along the stair, v across it.
+  const boxUV = (v0, u0, v1, u1, bottom, top, meshMaterial) => {
+    const [x0, y0] = horizontal ? [u0, v0] : [v0, u0];
+    const [x1, y1] = horizontal ? [u1, v1] : [v1, u1];
+    box(stairGroup, x0, y0, x1, y1, bottom, top, meshMaterial);
+  };
+  const runEnd = run => run.start + run.width;
+  const crossMin = Math.min(s.runA.start, s.runB.start);
+  const crossMax = Math.max(runEnd(s.runA), runEnd(s.runB));
+
   for (let i = 0; i < count; i++) {
-    const top = y0 - dy * (i + 1);
-    const treadHeight = config.stairs.height * (i + 1) / count;
-    const previousHeight = config.stairs.height * i / count;
-    box(stairGroup, leftStartX, top, leftStartX + runWidth, top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
-    box(stairGroup, leftStartX, top + dy - riserDepth, leftStartX + runWidth, top + dy,
+    const top = s.entry - dy * (i + 1);
+    const treadHeight = s.height * (i + 1) / count;
+    const previousHeight = s.height * i / count;
+    boxUV(s.runA.start, top, runEnd(s.runA), top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
+    boxUV(s.runA.start, top + dy - riserDepth, runEnd(s.runA), top + dy,
       previousHeight, treadHeight - treadThickness, riserMaterial);
   }
-  box(stairGroup, leftStartX, groundInnerTopY, endX, y1, config.stairs.height - treadThickness, config.stairs.height, stairMaterial);
+  boxUV(crossMin, s.outer, crossMax, s.landing, s.height - treadThickness, s.height, stairMaterial);
   for (let i = 0; i < count; i++) {
-    const top = y1 + dy * i;
-    const treadHeight = config.stairs.height + config.stairs.height * (i + 1) / count;
-    const previousHeight = config.stairs.height + config.stairs.height * i / count;
-    box(stairGroup, rightStartX, top, endX, top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
-    box(stairGroup, rightStartX, top, endX, top + riserDepth,
+    const top = s.landing + dy * i;
+    const treadHeight = s.height + s.height * (i + 1) / count;
+    const previousHeight = s.height + s.height * i / count;
+    boxUV(s.runB.start, top, runEnd(s.runB), top + dy, treadHeight - treadThickness, treadHeight, stairMaterial);
+    boxUV(s.runB.start, top, runEnd(s.runB), top + riserDepth,
       previousHeight, treadHeight - treadThickness, riserMaterial);
   }
 }

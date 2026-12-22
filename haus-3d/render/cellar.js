@@ -4,8 +4,10 @@ const cellarGroup = new THREE.Group();
 cellarGroup.name = 'cellar';
 cellarGroup.position.y = -cellarConfig.depth;
 houseRoot.add(cellarGroup);
-const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
-box(cellarGroup,
+function buildCellar() {
+  cellarGroup.children.slice().forEach(child => cellarGroup.remove(child));
+  const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
+  box(cellarGroup,
   outlines.ground[0],
   outlines.ground[1],
   outlines.ground[2],
@@ -38,5 +40,7 @@ config.walls.ground
   .filter(wall => !wall.outer)
   .forEach(wall => renderWall(cellarGroup, { ...wall, height: cellarConfig.depth }));
 renderWindows(cellarGroup, cellarConfig.windows);
+}
+buildCellar();
 renderWindowPlanMarks(cellarGroup, cellarConfig.windows, outlines.ground, .12);
 cellarGroup.visible = activeVariant.cellar.enabled;

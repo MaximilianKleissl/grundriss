@@ -1,16 +1,24 @@
-const config = window.HAUS_KONFIGURATION;
+let config = window.HAUS_KONFIGURATION;
+function selectPlan(planId) {
+  config = planId === 'gable'
+    ? window.HAUS_KONFIGURATION_GIEBEL
+    : window.HAUS_KONFIGURATION;
+}
 const plot = config.plot;
 const neighborConfig = config.siteFeatures.neighbors;
 if (
   !config.variants.cellar.length ||
   !config.variants.kitchenIsland ||
-  !config.variants.kitchenIsland.length
+  !config.variants.kitchenIsland.length ||
+  !config.variants.floorPlan ||
+  !config.variants.floorPlan.length
 ) {
   throw new Error('Keller- und Kücheninselvarianten müssen konfiguriert sein.');
 }
 let activeVariant = {
   cellar: config.variants.cellar[0],
   kitchenIsland: config.variants.kitchenIsland[0],
+  floorPlan: config.variants.floorPlan[0],
 };
 const houseStartZ =
   plot.length - plot.rearSetback - 3.5 - plot.houseLength + .5;
