@@ -37,7 +37,8 @@ function buildGroundCeiling() {
       }
     });
     mergedIntervals.forEach(([y0, y1]) => {
-      box(groundCeilingGroup, x0, y0, x1, y1, -.2, 0, wallMaterial);
+      // Exterior wall colour: the slab edge is visible from outside.
+      box(groundCeilingGroup, x0, y0, x1, y1, -.2, 0, outerWallMaterial);
     });
   }
 }

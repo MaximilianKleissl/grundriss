@@ -21,19 +21,23 @@ function closestFloorColor(floors, x, y) {
 }
 
 function renderWallFloors(group, walls, floors, thickness) {
+  const slabMaterial = color => {
+    const base = material(color);
+    return wall => wall.outer ? exteriorWallSurfaces(wall, base) : base;
+  };
   walls.forEach(wall => {
     if (wall.width > wall.depth) {
       const middleY = wall.y + wall.depth / 2;
       const colorBefore = closestFloorColor(floors, wall.x + wall.width / 2, wall.y - 0.01);
       const colorAfter = closestFloorColor(floors, wall.x + wall.width / 2, wall.y + wall.depth + 0.01);
-      box(group, wall.x, wall.y, wall.x + wall.width, middleY, -thickness, 0, material(colorBefore));
-      box(group, wall.x, middleY, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
+      box(group, wall.x, wall.y, wall.x + wall.width, middleY, -thickness, 0, slabMaterial(colorBefore)(wall));
+      box(group, wall.x, middleY, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, slabMaterial(colorAfter)(wall));
     } else {
       const middleX = wall.x + wall.width / 2;
       const colorBefore = closestFloorColor(floors, wall.x - 0.01, wall.y + wall.depth / 2);
       const colorAfter = closestFloorColor(floors, wall.x + wall.width + 0.01, wall.y + wall.depth / 2);
-      box(group, wall.x, wall.y, middleX, wall.y + wall.depth, -thickness, 0, material(colorBefore));
-      box(group, middleX, wall.y, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
+      box(group, wall.x, wall.y, middleX, wall.y + wall.depth, -thickness, 0, slabMaterial(colorBefore)(wall));
+      box(group, middleX, wall.y, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, slabMaterial(colorAfter)(wall));
     }
   });
 }

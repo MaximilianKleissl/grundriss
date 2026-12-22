@@ -1,6 +1,7 @@
 window.HAUS_KONFIGURATION.walls = {
   ground: [
     {
+      name: "Außenwand oben (Bad/HWR)",
       x: groundOuterLeftX,
       y: groundOuterTopY,
       width: 8.5,
@@ -9,6 +10,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Außenwand unten (Wohnen/Essen)",
       x: groundOuterLeftX,
       y: groundInnerBottomY,
       width: 8.5,
@@ -17,6 +19,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Außenwand links (Eingang)",
       x: groundOuterLeftX,
       y: groundInnerTopY,
       width: outerWallThickness,
@@ -27,6 +30,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Außenwand rechts (Terrasse)",
       x: groundInnerRightX,
       y: groundInnerTopY,
       width: outerWallThickness,
@@ -38,6 +42,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Wand Bad–Treppe",
       x: groundBathroomRight,
       y: groundInnerTopY,
       width: innerWallThickness,
@@ -45,6 +50,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [],
     },
     {
+      name: "Wand Bad–Flur",
       x: groundInnerLeftX,
       y: groundBadWallY,
       width: groundStairLeftX - groundInnerLeftX,
@@ -52,6 +58,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(0.51, 0.88)],
     },
     {
+      name: "Wand Treppenmitte/Flur–Küche",
       x: groundStairDividerX,
       y: 1.37,
       width: innerWallThickness,
@@ -59,6 +66,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(3.73, 0.88, 0, 2.05)],
     },
     {
+      name: "Wand HWR–Küche (versteckter Durchgang)",
       x: groundStairRightX,
       y: groundBadWallY,
       width: groundInnerRightX - groundStairRightX,
@@ -66,6 +74,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(hwrPassageStart, hwrPassageWidth)],
     },
     {
+      name: "Wand Flur–Wohnen/Essen (hinter Garderobe)",
       x: groundInnerLeftX,
       y: hallwayWardrobeY + hallwayWardrobeDepth,
       width: groundStairRightX - groundInnerLeftX,
@@ -75,6 +84,7 @@ window.HAUS_KONFIGURATION.walls = {
   ],
   upperOuter: [
     {
+      name: "Außenwand oben (Bad/Schlafzimmer)",
       x: upperOuterLeftX,
       y: upperOuterTopY,
       width: 8.5,
@@ -84,6 +94,7 @@ window.HAUS_KONFIGURATION.walls = {
       upper: true,
     },
     {
+      name: "Außenwand unten (Kind 1/Kind 2)",
       x: upperOuterLeftX,
       y: upperInnerBottomY,
       width: 8.5,
@@ -93,6 +104,7 @@ window.HAUS_KONFIGURATION.walls = {
       upper: true,
     },
     {
+      name: "Außenwand links (Bad/Kind 1)",
       x: upperOuterLeftX,
       y: upperInnerTopY,
       width: outerWallThickness,
@@ -102,6 +114,7 @@ window.HAUS_KONFIGURATION.walls = {
       upper: true,
     },
     {
+      name: "Außenwand rechts (Schlafzimmer/Ankleide/Kind 2)",
       x: upperInnerRightX,
       y: upperInnerTopY,
       width: outerWallThickness,
@@ -113,15 +126,17 @@ window.HAUS_KONFIGURATION.walls = {
   ],
   upperInner: [
     {
+      name: "Wand Bad–Treppe",
       x: upperBathroomRight,
       y: upperInnerTopY,
       width: innerWallThickness,
       depth: 2.01,
       openings: [],
     },
-    { x: upperBathroomRight, y: upperBadWallTopY, width: upperStairDividerX + innerWallThickness - upperBathroomRight, depth: innerWallThickness, openings: [] },
-    { x: upperStairDividerX, y: 1.37, width: innerWallThickness, depth: 0.99, openings: [] },
+    { name: "Wand Bad/Flur–Treppe (waagerecht)", x: upperBathroomRight, y: upperBadWallTopY, width: upperStairDividerX + innerWallThickness - upperBathroomRight, depth: innerWallThickness, openings: [] },
+    { name: "Wand Treppe (senkrecht)", x: upperStairDividerX, y: 1.37, width: innerWallThickness, depth: 0.99, openings: [] },
     {
+      name: "Trennwand Bad/Kind 1–Flur/Ankleide/Kind 2",
       x: upperPartitionWallX,
       y: upperBadWallBottomY,
       width: innerWallThickness,
@@ -129,6 +144,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(upperBathroomDoorStart, 0.91), opening(5.44, 0.9)],
     },
     {
+      name: "Wand Bad–Kind 1",
       x: upperInnerLeftX,
       y: upperKind1WallY,
       width: 2.96,
@@ -136,6 +152,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [],
     },
     {
+      name: "Wand Flur–Schlafzimmer/Ankleide",
       x: upperStairRightX,
       y: upperInnerTopY,
       width: innerWallThickness,
@@ -146,6 +163,7 @@ window.HAUS_KONFIGURATION.walls = {
       ],
     },
     {
+      name: "Wand Schlafzimmer–Ankleide",
       x: upperRoomStartX,
       y: upperAnkleideWallY,
       width: upperInnerRightX - upperRoomStartX,
@@ -153,6 +171,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [],
     },
     {
+      name: "Wand Flur/Ankleide–Kind 2",
       x: upperPartitionInnerX,
       y: upperKind2WallY,
       width: 4.64,

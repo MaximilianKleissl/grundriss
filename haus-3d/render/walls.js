@@ -1,11 +1,11 @@
 // Wall rendering: segments walls around openings, applies roof-height caps.
-function exteriorWallSurfaces(spec) {
+function exteriorWallSurfaces(spec, baseMaterial = wallMaterial) {
   const bounds = spec.upper ? outlines.upper : outlines.ground;
   const horizontal = spec.width > spec.depth;
   const exteriorFace = horizontal
     ? (spec.y + spec.depth / 2 < (bounds[1] + bounds[3]) / 2 ? 5 : 4)
     : (spec.x + spec.width / 2 < (bounds[0] + bounds[2]) / 2 ? 1 : 0);
-  const surfaces = Array(6).fill(wallMaterial);
+  const surfaces = Array(6).fill(baseMaterial);
   surfaces[exteriorFace] = outerWallMaterial;
   surfaces[2] = outerWallMaterial;
   surfaces[3] = outerWallMaterial;

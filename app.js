@@ -623,6 +623,7 @@ window.HAUS_KONFIGURATION.interiorViews.ankleide = { floor: "upper", x: 6.53, y:
 window.HAUS_KONFIGURATION.walls = {
   ground: [
     {
+      name: "Außenwand oben (Bad/HWR)",
       x: groundOuterLeftX,
       y: groundOuterTopY,
       width: 8.5,
@@ -631,6 +632,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Außenwand unten (Wohnen/Essen)",
       x: groundOuterLeftX,
       y: groundInnerBottomY,
       width: 8.5,
@@ -639,6 +641,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Außenwand links (Eingang)",
       x: groundOuterLeftX,
       y: groundInnerTopY,
       width: outerWallThickness,
@@ -649,6 +652,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Außenwand rechts (Terrasse)",
       x: groundInnerRightX,
       y: groundInnerTopY,
       width: outerWallThickness,
@@ -660,6 +664,7 @@ window.HAUS_KONFIGURATION.walls = {
       outer: true,
     },
     {
+      name: "Wand Bad–Treppe",
       x: groundBathroomRight,
       y: groundInnerTopY,
       width: innerWallThickness,
@@ -667,6 +672,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [],
     },
     {
+      name: "Wand Bad–Flur",
       x: groundInnerLeftX,
       y: groundBadWallY,
       width: groundStairLeftX - groundInnerLeftX,
@@ -674,6 +680,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(0.51, 0.88)],
     },
     {
+      name: "Wand Treppenmitte/Flur–Küche",
       x: groundStairDividerX,
       y: 1.37,
       width: innerWallThickness,
@@ -681,6 +688,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(3.73, 0.88, 0, 2.05)],
     },
     {
+      name: "Wand HWR–Küche (versteckter Durchgang)",
       x: groundStairRightX,
       y: groundBadWallY,
       width: groundInnerRightX - groundStairRightX,
@@ -688,6 +696,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(hwrPassageStart, hwrPassageWidth)],
     },
     {
+      name: "Wand Flur–Wohnen/Essen (hinter Garderobe)",
       x: groundInnerLeftX,
       y: hallwayWardrobeY + hallwayWardrobeDepth,
       width: groundStairRightX - groundInnerLeftX,
@@ -697,6 +706,7 @@ window.HAUS_KONFIGURATION.walls = {
   ],
   upperOuter: [
     {
+      name: "Außenwand oben (Bad/Schlafzimmer)",
       x: upperOuterLeftX,
       y: upperOuterTopY,
       width: 8.5,
@@ -706,6 +716,7 @@ window.HAUS_KONFIGURATION.walls = {
       upper: true,
     },
     {
+      name: "Außenwand unten (Kind 1/Kind 2)",
       x: upperOuterLeftX,
       y: upperInnerBottomY,
       width: 8.5,
@@ -715,6 +726,7 @@ window.HAUS_KONFIGURATION.walls = {
       upper: true,
     },
     {
+      name: "Außenwand links (Bad/Kind 1)",
       x: upperOuterLeftX,
       y: upperInnerTopY,
       width: outerWallThickness,
@@ -724,6 +736,7 @@ window.HAUS_KONFIGURATION.walls = {
       upper: true,
     },
     {
+      name: "Außenwand rechts (Schlafzimmer/Ankleide/Kind 2)",
       x: upperInnerRightX,
       y: upperInnerTopY,
       width: outerWallThickness,
@@ -735,15 +748,17 @@ window.HAUS_KONFIGURATION.walls = {
   ],
   upperInner: [
     {
+      name: "Wand Bad–Treppe",
       x: upperBathroomRight,
       y: upperInnerTopY,
       width: innerWallThickness,
       depth: 2.01,
       openings: [],
     },
-    { x: upperBathroomRight, y: upperBadWallTopY, width: upperStairDividerX + innerWallThickness - upperBathroomRight, depth: innerWallThickness, openings: [] },
-    { x: upperStairDividerX, y: 1.37, width: innerWallThickness, depth: 0.99, openings: [] },
+    { name: "Wand Bad/Flur–Treppe (waagerecht)", x: upperBathroomRight, y: upperBadWallTopY, width: upperStairDividerX + innerWallThickness - upperBathroomRight, depth: innerWallThickness, openings: [] },
+    { name: "Wand Treppe (senkrecht)", x: upperStairDividerX, y: 1.37, width: innerWallThickness, depth: 0.99, openings: [] },
     {
+      name: "Trennwand Bad/Kind 1–Flur/Ankleide/Kind 2",
       x: upperPartitionWallX,
       y: upperBadWallBottomY,
       width: innerWallThickness,
@@ -751,6 +766,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [opening(upperBathroomDoorStart, 0.91), opening(5.44, 0.9)],
     },
     {
+      name: "Wand Bad–Kind 1",
       x: upperInnerLeftX,
       y: upperKind1WallY,
       width: 2.96,
@@ -758,6 +774,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [],
     },
     {
+      name: "Wand Flur–Schlafzimmer/Ankleide",
       x: upperStairRightX,
       y: upperInnerTopY,
       width: innerWallThickness,
@@ -768,6 +785,7 @@ window.HAUS_KONFIGURATION.walls = {
       ],
     },
     {
+      name: "Wand Schlafzimmer–Ankleide",
       x: upperRoomStartX,
       y: upperAnkleideWallY,
       width: upperInnerRightX - upperRoomStartX,
@@ -775,6 +793,7 @@ window.HAUS_KONFIGURATION.walls = {
       openings: [],
     },
     {
+      name: "Wand Flur/Ankleide–Kind 2",
       x: upperPartitionInnerX,
       y: upperKind2WallY,
       width: 4.64,
@@ -837,14 +856,15 @@ const gableStairBottomY = 5.46;
 const gableStairWallX = 2.52;
 const gableFlurWallX = 2.68;
 const gableStairEntryX = 2.36;
+// HWR west wall, moved 0.5 m toward the entry hall (HWR is wider).
+const gableHwrWallX = 4.6;
 const gableRunWidth = 1.06;
 const gableRunDividerY = gableStairTopY + gableRunWidth;
 const gableCorridorX = gableFlurWallX;
 const gableBadDoorStart = 3.5;       // x position, door in the south wall
-const gableKitchenDoorStart = 4.0;   // y position, hallway -> kitchen
 const gableKind1DoorStart = 5.70;
 const gableUpperBadWallY = gableStairTopY - innerWallThickness;
-const gableBathroomWidth = 1.8;
+const gableBathroomWidth = 1.6;
 const gableBathroomRight = groundInnerLeftX + gableBathroomWidth;
 
 const basePlan = window.HAUS_KONFIGURATION;
@@ -873,14 +893,20 @@ gable.floors.ground = basePlan.floors.ground.filter(row =>
     return { ...row, width: gableBathroomWidth, depth: gableStairTopY - groundInnerTopY };
   }
   if (row.x === groundStairRightX && row.y === groundHallTopY) {
-    return { ...row, x: groundStairDividerX, width: groundInnerRightX - groundStairDividerX };
+    // West of the HWR wall the kitchen floor keeps its full depth; east of
+    // it the floor starts at the hallway-top wall (added below).
+    return { ...row, x: groundStairDividerX, width: gableHwrWallX - groundStairDividerX };
+  }
+  if (row.x === groundStairEndX && row.y === groundInnerTopY) {
+    return { ...row, x: gableHwrWallX, width: groundInnerRightX - gableHwrWallX, depth: gableStairTopY - groundInnerTopY };
   }
   return row;
 });
 gable.floors.ground.push(
-  { x: gableBathroomRight + innerWallThickness, y: groundInnerTopY, width: groundStairEndX - gableBathroomRight - innerWallThickness, depth: 2.65, color: oakVinyl },
+  { x: gableBathroomRight + innerWallThickness, y: groundInnerTopY, width: gableHwrWallX - gableBathroomRight - innerWallThickness, depth: 2.65, color: oakVinyl },
   { x: groundInnerLeftX, y: gableStairTopY, width: gableStairWallX + innerWallThickness - groundInnerLeftX, depth: gableStairBottomY - gableStairTopY, color: oakVinyl },
   { x: gableFlurWallX, y: groundHallTopY, width: groundStairDividerX - gableFlurWallX, depth: 2.46, color: oakVinyl },
+  { x: gableHwrWallX, y: gableStairTopY, width: groundInnerRightX - gableHwrWallX, depth: 2.57 - (gableStairTopY - groundHallTopY), color: oakVinyl },
   { x: gableBathroomRight + innerWallThickness, y: groundHallTopY, width: gableFlurWallX - gableBathroomRight - innerWallThickness, depth: gableStairTopY - groundHallTopY, color: oakVinyl },
 );
 
@@ -900,20 +926,16 @@ gable.furniture.ground = basePlan.furniture.ground.filter(row =>
 const isKitchenRun = row => row.y >= 2.9 && row.y <= 3.75 && row.x >= groundStairRightX;
 const kitchenRun = gable.furniture.ground.filter(isKitchenRun);
 const kitchenShift = groundInnerRightX - Math.max(...kitchenRun.map(row => row.x + row.width));
-const kitchenRunStart = Math.min(...kitchenRun.map(row => row.x)) + kitchenShift;
-const pantryX = groundStairDividerX + innerWallThickness;
+const kitchenYShift = gableStairTopY - groundBadWallY;
 gable.furniture.ground = gable.furniture.ground.map(row =>
-  isKitchenRun(row) ? { ...row, x: row.x + kitchenShift } : row);
-gable.furniture.ground.push(
-  { name: "Vorratsschrank (Küche)", x: pantryX, y: groundBadWallY + innerWallThickness, width: kitchenRunStart - pantryX, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet" },
-);
+  isKitchenRun(row) ? { ...row, x: row.x + kitchenShift, y: row.y + kitchenYShift } : row);
 gable.furniture.ground.push(
   { name: "Dusche (Bad EG)", x: groundInnerLeftX, y: groundInnerTopY, width: gableBathroomWidth, depth: 0.9, height: 0.05, color: HAUS_THEME.bath.water, type: "shower" },
   { name: "WC (Bad EG)", x: 0.38, y: 1.3, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 270 },
   { name: "Waschtisch (Bad EG)", x: 0.4, y: 2.1, width: 0.5, depth: 0.8, height: 0.85, color: HAUS_THEME.oak.surface, type: "vanity" },
   { name: "Wasserhahn (Bad EG)", x: 0.45, y: 2.5, width: 0.12, depth: 0.15, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
   { name: "Spiegelschrank (Bad EG)", x: 0.4, y: 2.12, width: 0.5, depth: 0.8, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet" },
-  { name: "Garderobe (Flur)", x: groundStairEndX - 0.6, y: 0.75, width: 0.6, depth: 1.1, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 90 },
+  { name: "Garderobe (Bad EG)", x: gableBathroomRight + innerWallThickness - 0.3, y: groundInnerTopY + outerWallThickness + 0.05, width: 1.2, depth: 0.6, height: 2.5, color: HAUS_THEME.oak.surface, type: "tallCabinet", rotation: 270 },
 );
 
 // Doors: entrance moves to the top wall, bathroom door moves to the hall side.
@@ -924,21 +946,27 @@ gable.doors.ground = basePlan.doors.ground.filter(door =>
 );
 gable.doors.ground.push(
   { axis: "horizontal", fixed: outerWallThickness / 2, start: gableEntranceStartX, width: entranceDoorWidth, leafWidth: entranceDoorLeafWidth, sideGlassPanel: true, hinge: "start", swing: 1, entrance: true },
-  { axis: "vertical", fixed: gableBathroomRight + innerWallThickness / 2, start: 2.3, width: 0.88, hinge: "start", swing: -1 },
-  { axis: "vertical", fixed: groundStairEndX + innerWallThickness / 2, start: 1.9, width: 0.88, hinge: "start", swing: 1 },
-  { axis: "vertical", fixed: groundStairDividerX + innerWallThickness / 2, start: gableKitchenDoorStart, width: 0.9, hinge: "start", swing: 1 },
+  { axis: "vertical", fixed: gableBathroomRight + innerWallThickness / 2, start: 2.3, width: 0.88, hinge: "start", swing: 1 },
+  { axis: "vertical", fixed: gableHwrWallX + innerWallThickness / 2, start: 1.9, width: 0.88, hinge: "start", swing: 1 },
+  // Door under the stairs, opening toward the hallway/living area.
+  { axis: "vertical", fixed: gableStairWallX + innerWallThickness / 2, start: 4.48, width: 0.9, hinge: "start", swing: 1 },
+  // Door in the hallway-top wall, centered in the wide opening.
+  { axis: "horizontal", fixed: gableStairTopY + innerWallThickness / 2, start: gableFlurWallX + (gableHwrWallX - gableFlurWallX - 0.9) / 2, width: 0.9, hinge: "start", swing: 1 },
 );
 
 // Labels: hallway label moves to the entry hall, stair label to the stairwell.
 gable.labels.ground = basePlan.labels.ground.map(label => {
   if (label.text === 'Bad') {
-    return { text: 'Bad', x: (groundInnerLeftX + gableBathroomRight) / 2, y: (groundInnerTopY + gableStairTopY) / 2, sub: '1,80 × 2,83 m · 5,1 m²', rect: [groundInnerLeftX, groundInnerTopY, gableBathroomRight, gableStairTopY] };
+    return { text: 'Bad', x: (groundInnerLeftX + gableBathroomRight) / 2, y: (groundInnerTopY + gableStairTopY) / 2, sub: '1,60 × 2,83 m · 4,5 m²', rect: [groundInnerLeftX, groundInnerTopY, gableBathroomRight, gableStairTopY] };
   }
   if (label.text === 'Flur') {
-    return { text: 'Flur', x: (gableBathroomRight + innerWallThickness + groundStairEndX) / 2, y: 1.7, sub: '2,59 × 2,65 m · 6,9 m²', rect: [gableBathroomRight + innerWallThickness, groundInnerTopY, groundStairEndX, groundHallTopY] };
+    return { text: 'Flur', x: (gableBathroomRight + innerWallThickness + gableHwrWallX) / 2, y: 1.7, sub: '2,28 × 2,65 m · 6,0 m²', rect: [gableBathroomRight + innerWallThickness, groundInnerTopY, gableHwrWallX, groundHallTopY] };
   }
   if (label.text === 'Küche') {
     return { text: 'Küche', x: (groundStairDividerX + groundInnerRightX) / 2, y: 4.06, sub: '', rect: [groundStairDividerX + innerWallThickness, groundHallTopY, groundInnerRightX, groundLivingTopY] };
+  }
+  if (label.text === 'HWR') {
+    return { text: 'HWR', x: (gableHwrWallX + groundInnerRightX) / 2, y: (groundInnerTopY + gableStairTopY) / 2, sub: '10,0 m²' };
   }
   if (label.text === 'Treppe') {
     return { text: 'Treppe', x: (groundInnerLeftX + gableStairWallX) / 2, y: (gableStairTopY + gableStairBottomY) / 2, sub: '2,16 × 2,28 m · 4,9 m²', rect: [groundInnerLeftX, gableStairTopY, gableStairWallX, gableStairBottomY] };
@@ -956,10 +984,11 @@ gable.interiorViews = {
 // Walls: outer walls stay, the top wall gains the entrance opening and the
 // left wall becomes solid.
 gable.walls.ground = [
-  { x: groundOuterLeftX, y: groundOuterTopY, width: groundOuterRightX - groundOuterLeftX, depth: outerWallThickness, openings: [opening(gableEntranceStartX, entranceDoorWidth, 0, 2.2)], outer: true },
-  { x: groundOuterLeftX, y: groundInnerBottomY, width: groundOuterRightX - groundOuterLeftX, depth: outerWallThickness, openings: [], outer: true },
-  { x: groundOuterLeftX, y: groundInnerTopY, width: outerWallThickness, depth: groundInnerBottomY - groundInnerTopY, openings: [], outer: true },
+  { name: "Außenwand oben (Eingang)", x: groundOuterLeftX, y: groundOuterTopY, width: groundOuterRightX - groundOuterLeftX, depth: outerWallThickness, openings: [opening(gableEntranceStartX, entranceDoorWidth, 0, 2.2)], outer: true },
+  { name: "Außenwand unten (Wohnen/Essen)", x: groundOuterLeftX, y: groundInnerBottomY, width: groundOuterRightX - groundOuterLeftX, depth: outerWallThickness, openings: [], outer: true },
+  { name: "Außenwand links (Bad/Treppe)", x: groundOuterLeftX, y: groundInnerTopY, width: outerWallThickness, depth: groundInnerBottomY - groundInnerTopY, openings: [], outer: true },
   {
+    name: "Außenwand rechts (Terrasse)",
     x: groundInnerRightX,
     y: groundInnerTopY,
     width: outerWallThickness,
@@ -971,22 +1000,21 @@ gable.walls.ground = [
     outer: true,
   },
   // Bathroom side wall with the door to the entry hall, extended to the stairwell wall.
-  { x: gableBathroomRight, y: groundInnerTopY, width: innerWallThickness, depth: gableStairTopY + innerWallThickness - groundInnerTopY, openings: [opening(2.3, 0.88, 0, 2.05)] },
-  // Bathroom/stairwell wall, flush with the top of the stairwell.
-  { x: groundInnerLeftX, y: gableStairTopY, width: gableStairWallX + innerWallThickness - groundInnerLeftX, depth: innerWallThickness, openings: [] },
-  // Divider between the two stair runs (entry side).
-  { x: gableStairEntryX - 0.98, y: gableRunDividerY, width: gableFlurWallX - (gableStairEntryX - 0.98), depth: innerWallThickness, openings: [] },
-  // Stairwell south wall.
-  { x: groundInnerLeftX, y: gableStairBottomY, width: gableStairWallX + innerWallThickness - groundInnerLeftX, depth: innerWallThickness, openings: [] },
-  // Remaining hallway strip south wall, merged with the stairwell wall.
-  { x: gableFlurWallX, y: gableStairBottomY, width: groundStairDividerX - gableFlurWallX, depth: innerWallThickness, openings: [] },
-  // Hallway / kitchen: wall with door, plus the extension of the utility room wall.
-  { x: groundStairDividerX, y: groundBadWallY, width: innerWallThickness, depth: gableStairBottomY + innerWallThickness - groundBadWallY, openings: [opening(gableKitchenDoorStart, 0.9, 0, 2.05)] },
-  { x: groundStairDividerX, y: groundBadWallY, width: groundStairEndX - groundStairDividerX, depth: innerWallThickness, openings: [] },
-  // Utility room wall, starting at the stairwell end.
-  { x: groundStairEndX, y: groundBadWallY, width: groundInnerRightX - groundStairEndX, depth: innerWallThickness, openings: [] },
-  // HWR partition wall separating it from the entry hall, with the new door.
-  { x: groundStairEndX, y: groundInnerTopY, width: innerWallThickness, depth: groundBadWallY + innerWallThickness - groundInnerTopY, openings: [opening(1.9, 0.88, 0, 2.05)] },
+  { name: "Wand Bad–Flur (mit Tür)", x: gableBathroomRight, y: groundInnerTopY, width: innerWallThickness, depth: gableStairTopY + innerWallThickness - groundInnerTopY, openings: [opening(2.3, 0.88, 0, 2.05)] },
+  // One continuous wall at the hallway top separating the south rooms
+  // (bathroom, HWR, entrance hall) from the stairwell, kitchen and living
+  // room. Open along the hall strip and the kitchen side of the HWR wall.
+  { name: "Querwand Flur/HWR–Treppe/Küche", x: groundInnerLeftX, y: gableStairTopY, width: groundInnerRightX - groundInnerLeftX, depth: innerWallThickness, openings: [opening(gableFlurWallX, gableHwrWallX - gableFlurWallX, 0, 2.05)] },
+  // Divider between the two stair runs, only inside the stairwell.
+  { name: "Wand zwischen Treppenläufen (EG)", x: gableStairEntryX - 0.98, y: gableRunDividerY, width: gableFlurWallX - (gableStairEntryX - 0.98), depth: innerWallThickness, openings: [] },
+  // Stairwell south wall, ending at the stairwell edge.
+  { name: "Wand Treppe–Wohnen/Essen", x: groundInnerLeftX, y: gableStairBottomY, width: gableStairWallX - groundInnerLeftX, depth: innerWallThickness, openings: [] },
+  // Stairwell east wall connecting the run divider to the south wall, with
+  // a door to the space under the stairs.
+  { name: "Wand Treppe–Flur (EG) (mit Tür)", x: gableStairWallX, y: gableRunDividerY + innerWallThickness, width: innerWallThickness, depth: gableStairBottomY - gableRunDividerY, openings: [opening(4.48, 0.9, 0, 2.05)] },
+  // HWR partition wall separating it from the entry hall and the kitchen
+  // strip, running to the hallway-top wall, with the door.
+  { name: "Wand Flur–HWR (mit Tür)", x: gableHwrWallX, y: groundInnerTopY, width: innerWallThickness, depth: gableStairTopY - groundInnerTopY, openings: [opening(1.9, 0.88, 0, 2.05)] },
 ];
 
 // --- Upper floor ------------------------------------------------------------
@@ -1074,21 +1102,26 @@ gable.walls.upperOuter = basePlan.walls.upperOuter.slice();
 gable.walls.upperInner = basePlan.walls.upperInner
   .filter(wall => !(wall.x === upperBathroomRight && wall.y === upperInnerTopY))
   .flatMap(wall => {
-    if (wall.x === upperInnerLeftX && wall.y === upperKind1WallY) return { ...wall, y: gableStairBottomY };
+    if (wall.x === upperInnerLeftX && wall.y === upperKind1WallY) {
+      return { ...wall, name: "Wand Treppe/Flur–Kind 1", y: gableStairBottomY };
+    }
     if (wall.x === upperPartitionWallX) {
       // Open along the stairwell, so that landing and hallway form one space.
       return [
-        { ...wall, y: gableStairBottomY, depth: upperInnerBottomY - gableStairBottomY, openings: [opening(gableKind1DoorStart, 0.85)] },
+        { ...wall, name: "Wand Kind 1–Flur/Kind 2", y: gableStairBottomY, depth: upperInnerBottomY - gableStairBottomY, openings: [opening(gableKind1DoorStart, 0.85)] },
       ];
+    }
+    if (wall.x === upperStairRightX && wall.y === upperInnerTopY) {
+      return { ...wall, name: "Wand Bad/Flur–Schlafzimmer/Ankleide" };
     }
     return wall;
   })
   // Drop the leftover L-shaped wall next to the bathroom door.
   .filter(wall => !(wall.x > 2.4 && wall.x < 4 && wall.y > 1.2 && wall.y < 2.6))
   .concat([
-    { x: upperInnerLeftX, y: gableUpperBadWallY, width: upperStairRightX - upperInnerLeftX, depth: innerWallThickness, openings: [opening(gableBadDoorStart, 0.91, 0, 2.05)] },
-    { x: gableStairWallX, y: gableStairTopY, width: innerWallThickness, depth: gableRunDividerY + innerWallThickness - gableStairTopY, openings: [] },
-    { x: gableStairEntryX - 0.98, y: gableRunDividerY, width: 0.98, depth: innerWallThickness, openings: [] },
+    { name: "Wand Bad–Flur (mit Tür)", x: upperInnerLeftX, y: gableUpperBadWallY, width: upperStairRightX - upperInnerLeftX, depth: innerWallThickness, openings: [opening(gableBadDoorStart, 0.91, 0, 2.05)] },
+    { name: "Wand Treppe–Flur", x: gableStairWallX, y: gableStairTopY, width: innerWallThickness, depth: gableRunDividerY + innerWallThickness - gableStairTopY, openings: [] },
+    { name: "Wand zwischen Treppenläufen (OG)", x: gableStairEntryX - 0.98, y: gableRunDividerY, width: 0.98, depth: innerWallThickness, openings: [] },
   ]);
 
 // Stairs: rotated 90°, runs along x with the landing at the left wall.
@@ -1797,7 +1830,7 @@ entranceGroup.name = 'entrance';
 siteGroup.add(entranceGroup);
 const stepCount = 1;
 const stepDepth = 0.5;
-const stepWidth = 1.9;
+const stepWidth = 1.4;
 const stepMaterial = material(HAUS_THEME.neutrals.stone, .88);
 const stepTreadMaterial = material(HAUS_THEME.neutrals.linen, .78);
 const stepTreadThickness = .045;
@@ -1832,11 +1865,11 @@ function buildEntrance() {
   );
   const treadMesh = addSiteBox(
     entranceGroup,
-    stepDepth + .03,
+    stepDepth,
     stepTreadThickness,
-    stepWidth + .1,
+    stepWidth,
     stepTreadMaterial,
-    stepX - .015,
+    stepX,
     -step * stepRise - stepTreadThickness / 2 + .005,
     0
   );
@@ -3445,19 +3478,23 @@ function closestFloorColor(floors, x, y) {
 }
 
 function renderWallFloors(group, walls, floors, thickness) {
+  const slabMaterial = color => {
+    const base = material(color);
+    return wall => wall.outer ? exteriorWallSurfaces(wall, base) : base;
+  };
   walls.forEach(wall => {
     if (wall.width > wall.depth) {
       const middleY = wall.y + wall.depth / 2;
       const colorBefore = closestFloorColor(floors, wall.x + wall.width / 2, wall.y - 0.01);
       const colorAfter = closestFloorColor(floors, wall.x + wall.width / 2, wall.y + wall.depth + 0.01);
-      box(group, wall.x, wall.y, wall.x + wall.width, middleY, -thickness, 0, material(colorBefore));
-      box(group, wall.x, middleY, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
+      box(group, wall.x, wall.y, wall.x + wall.width, middleY, -thickness, 0, slabMaterial(colorBefore)(wall));
+      box(group, wall.x, middleY, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, slabMaterial(colorAfter)(wall));
     } else {
       const middleX = wall.x + wall.width / 2;
       const colorBefore = closestFloorColor(floors, wall.x - 0.01, wall.y + wall.depth / 2);
       const colorAfter = closestFloorColor(floors, wall.x + wall.width + 0.01, wall.y + wall.depth / 2);
-      box(group, wall.x, wall.y, middleX, wall.y + wall.depth, -thickness, 0, material(colorBefore));
-      box(group, middleX, wall.y, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, material(colorAfter));
+      box(group, wall.x, wall.y, middleX, wall.y + wall.depth, -thickness, 0, slabMaterial(colorBefore)(wall));
+      box(group, middleX, wall.y, wall.x + wall.width, wall.y + wall.depth, -thickness, 0, slabMaterial(colorAfter)(wall));
     }
   });
 }
@@ -3486,13 +3523,13 @@ function renderFurniture(parentGroup, factor, rows) {
 
 // ===== haus-3d/render/walls.js =====
 // Wall rendering: segments walls around openings, applies roof-height caps.
-function exteriorWallSurfaces(spec) {
+function exteriorWallSurfaces(spec, baseMaterial = wallMaterial) {
   const bounds = spec.upper ? outlines.upper : outlines.ground;
   const horizontal = spec.width > spec.depth;
   const exteriorFace = horizontal
     ? (spec.y + spec.depth / 2 < (bounds[1] + bounds[3]) / 2 ? 5 : 4)
     : (spec.x + spec.width / 2 < (bounds[0] + bounds[2]) / 2 ? 1 : 0);
-  const surfaces = Array(6).fill(wallMaterial);
+  const surfaces = Array(6).fill(baseMaterial);
   surfaces[exteriorFace] = outerWallMaterial;
   surfaces[2] = outerWallMaterial;
   surfaces[3] = outerWallMaterial;
@@ -4029,7 +4066,8 @@ function buildGroundCeiling() {
       }
     });
     mergedIntervals.forEach(([y0, y1]) => {
-      box(groundCeilingGroup, x0, y0, x1, y1, -.2, 0, wallMaterial);
+      // Exterior wall colour: the slab edge is visible from outside.
+      box(groundCeilingGroup, x0, y0, x1, y1, -.2, 0, outerWallMaterial);
     });
   }
 }

@@ -4,7 +4,7 @@ entranceGroup.name = 'entrance';
 siteGroup.add(entranceGroup);
 const stepCount = 1;
 const stepDepth = 0.5;
-const stepWidth = 1.9;
+const stepWidth = 1.4;
 const stepMaterial = material(HAUS_THEME.neutrals.stone, .88);
 const stepTreadMaterial = material(HAUS_THEME.neutrals.linen, .78);
 const stepTreadThickness = .045;
@@ -39,11 +39,11 @@ function buildEntrance() {
   );
   const treadMesh = addSiteBox(
     entranceGroup,
-    stepDepth + .03,
+    stepDepth,
     stepTreadThickness,
-    stepWidth + .1,
+    stepWidth,
     stepTreadMaterial,
-    stepX - .015,
+    stepX,
     -step * stepRise - stepTreadThickness / 2 + .005,
     0
   );
