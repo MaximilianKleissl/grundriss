@@ -175,4 +175,94 @@ for (let step = 0; step < terraceStepCount; step++) {
   );
   terraceStepMeshes.push({ stepMesh, treadMesh, index: step });
 }
+
+// Terrace life: dining set near the house wall, lounge set mid-deck,
+// planters, pergola hint at the outer edge, LED strips and a low railing.
+const deckFabricMaterial = material(HAUS_THEME.neutrals.linen, .85);
+const deckFrameMaterial = material(HAUS_THEME.neutrals.dark, .55, .25);
+const deckPotMaterial = material(HAUS_THEME.neutrals.stone, .9);
+const deckSoilMaterial = material(HAUS_THEME.garden.soil, .98);
+const deckLeafMaterial = material(HAUS_THEME.garden.greenDark, .9);
+const deckGlowMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color(HAUS_THEME.garden.pathLight).convertSRGBToLinear(),
+  emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+  emissiveIntensity: .55,
+  roughness: .4,
+});
+const deckBox = (width, height, depth, meshMaterial, x, bottom, z) =>
+  addSiteBox(terraceGroup, width, height, depth, meshMaterial, x, bottom + height / 2, z);
+const deckSphereGeometry = new THREE.SphereGeometry(1, 10, 8);
+const addDeckSphere = (x, y, z, scale) => {
+  const mesh = new THREE.Mesh(deckSphereGeometry, deckLeafMaterial);
+  mesh.position.set(x, y, z);
+  mesh.scale.setScalar(scale);
+  mesh.castShadow = true;
+  terraceGroup.add(mesh);
+};
+
+// Dining table with four chairs (left half, clear of the door swings).
+const diningX = 1.7, diningZ = -2.5;
+deckBox(1.6, .05, .9, terraceBaseMaterial, diningX, .72, diningZ);
+[[-.7, -.38], [.7, -.38], [-.7, .38], [.7, .38]].forEach(([lx, lz]) =>
+  deckBox(.06, .72, .06, deckFrameMaterial, diningX + lx, 0, diningZ + lz));
+[[-.45, -.68, -.2], [.45, -.68, -.2], [-.45, .68, .2], [.45, .68, .2]]
+  .forEach(([lx, lz, back]) => {
+    const cx = diningX + lx, cz = diningZ + lz;
+    deckBox(.45, .05, .45, deckFabricMaterial, cx, .45, cz);
+    deckBox(.45, .5, .05, deckFabricMaterial, cx, .45, cz + back);
+  });
+
+// Lounge corner: sofa, armchair and low table (right half).
+const sofaX = 3.9, sofaZ = -1.5;
+deckBox(1.9, .35, .85, deckFabricMaterial, sofaX, .3, sofaZ);
+deckBox(1.9, .55, .18, deckFabricMaterial, sofaX, .3, sofaZ - .34);
+deckBox(.18, .55, .85, deckFabricMaterial, sofaX - .86, .3, sofaZ);
+deckBox(.18, .55, .85, deckFabricMaterial, sofaX + .86, .3, sofaZ);
+deckBox(.6, .08, .6, deckFabricMaterial, 2.8, .25, .4);
+deckBox(.6, .55, .12, deckFabricMaterial, 2.8, .25, .12);
+deckBox(.95, .05, .55, terraceBaseMaterial, 3.6, .35, .3);
+[[-.4, -.2], [.4, -.2], [-.4, .2], [.4, .2]].forEach(([lx, lz]) =>
+  deckBox(.05, .35, .05, deckFrameMaterial, 3.6 + lx, 0, .3 + lz));
+
+// Planters: two at the outer corners, two against the house wall between
+// the terrace doors.
+[[.45, 3.35], [4.55, 3.35], [2.2, -3.5], [2.8, -3.5]].forEach(([px, pz]) => {
+  deckBox(.55, .5, .55, deckPotMaterial, px, 0, pz);
+  deckBox(.48, .04, .48, deckSoilMaterial, px, .5, pz);
+  addDeckSphere(px - .12, .72, pz - .1, .26);
+  addDeckSphere(px + .14, .7, pz + .12, .3);
+});
+
+// Pergola hint over the outer deck area.
+[.7, 4.3].forEach(px => [2.3, 3.6].forEach(pz =>
+  deckBox(.09, 2.3, .09, deckFrameMaterial, px, 0, pz)));
+deckBox(3.8, .07, .1, deckFrameMaterial, 2.5, 2.3, 2.3);
+deckBox(3.8, .07, .1, deckFrameMaterial, 2.5, 2.3, 3.6);
+for (let slat = 0; slat < 6; slat++) {
+  deckBox(.06, .04, 1.5, deckFrameMaterial, 1 + slat * .6, 2.38, 2.95);
+}
+
+// Low railing along the outer deck edge.
+[.4, 1.6, 2.8, 4.0].forEach(rx =>
+  deckBox(.05, .55, .05, deckFrameMaterial, rx, 0, 3.95));
+deckBox(4.7, .05, .04, deckFrameMaterial, 2.5, .55, 3.95);
+deckBox(4.7, .04, .04, deckFrameMaterial, 2.5, .3, 3.95);
+
+// Subtle LED strips: house-side edge, outer edge and step nosings.
+deckBox(4.6, .015, .025, deckGlowMaterial, 2.5, .004, -3.82);
+deckBox(4.6, .015, .025, deckGlowMaterial, 2.5, .004, 3.88);
+for (let step = 0; step < terraceStepCount; step++) {
+  const stepTop = terraceDeckTopY - step * terraceStepRise;
+  const stepZ = terraceConfig.length / 2 + (step + .5) * terraceStepDepth;
+  addSiteBox(
+    terraceGroup,
+    terraceStepWidth + .1,
+    .012,
+    .02,
+    deckGlowMaterial,
+    terraceConfig.width / 2,
+    stepTop - houseBaseY + .006,
+    stepZ + terraceStepDepth / 2 - .02
+  );
+}
 siteGroup.add(terraceGroup);

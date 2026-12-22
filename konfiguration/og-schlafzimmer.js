@@ -2,7 +2,7 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperRoomStartX, y: upperInnerTopY, width: upperInnerRightX - upperRoomStartX, depth: 3.81, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { name: "Boxspringbett", x: 6.22, y: 1.26, width: 2.62, depth: 2.01, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90,  oakHeadboard: true },
+  { name: "Boxspringbett", x: 5.6, y: 1.27, width: 2, depth: 2, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, headboardHeight: 0.2 },
   { name: "Kommode", x: 6.14, y: 3.72, width: 1.79, depth: 0.43, height: 0.9, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(

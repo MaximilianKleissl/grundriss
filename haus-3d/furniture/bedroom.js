@@ -4,7 +4,8 @@ function buildBed(row, t) {
   put(x, y, width, depth, .24, height - .06, HAUS_THEME.neutrals.white);
   const headDepth = Math.min(28, depth * .18);
   if (!row.oakHeadboard) {
-    put(x - 2, y - 2, width + 4, headDepth, height - .12, height + .12, HAUS_THEME.oak.surface);
+    const headboardHeight = row.headboardHeight || 0.24;
+    put(x - 2, y - 2, width + 4, headDepth, height - .12, height - .12 + headboardHeight, HAUS_THEME.oak.surface);
   }
   put(x + width * .08, y + headDepth, width * .38, depth * .16, height - .05, height + .03, HAUS_THEME.neutrals.white);
   put(x + width * .54, y + headDepth, width * .38, depth * .16, height - .05, height + .03, HAUS_THEME.neutrals.white);
