@@ -46,6 +46,15 @@ for (const pattern of sourceFiles) {
     for (const m of src.matchAll(/^const\s*\[([^\]]+)\]/gm)) {
       for (const name of m[1].matchAll(/[A-Za-z_$][\w$]*/g)) appGlobals[name[0]] = 'readonly';
     }
+    for (const m of src.matchAll(/^const\s*\{([^}]+)\}/gm)) {
+      // Object destructuring: the bound name is the last identifier of each
+      // entry (`a`, `a: b`, `a = 1`, `...rest`).
+      for (const entry of m[1].split(',')) {
+        const name = entry.trim().match(/([A-Za-z_$][\w$]*)\s*(?::\s*([A-Za-z_$][\w$]*)\s*)?(?==|$)/);
+        const bound = name?.[2] ?? name?.[1];
+        if (bound) appGlobals[bound] = 'readonly';
+      }
+    }
     for (const m of src.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=/g)) {
       appGlobals[m[1]] = 'writable';
     }

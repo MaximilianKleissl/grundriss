@@ -4,10 +4,12 @@ const foundationMaterial = new THREE.MeshStandardMaterial({
   roughness: .9,
   side: THREE.DoubleSide
 });
-const foundationBottomAtLocalZ0 = plot.slope * houseRoot.position.z - houseBaseY - .02;
-const foundationBottomAtLocalZEnd = plot.slope * (
-  houseRoot.position.z + Math.cos(houseRoot.rotation.y) * plot.houseLength
-) - houseBaseY - .02;
+const foundationBottomAt = localZ => {
+  const point = housePlanPoint(plot.houseWidth / 2, localZ);
+  return terrainAt(point.x, point.z) - houseBaseY - .02;
+};
+const foundationBottomAtLocalZ0 = foundationBottomAt(0);
+const foundationBottomAtLocalZEnd = foundationBottomAt(plot.houseLength);
 const foundationVertices = [
   [0, -.1, 0],
   [plot.houseWidth, -.1, 0],

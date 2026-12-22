@@ -1,9 +1,9 @@
 const treeConfig = gardenConfig.tree;
 const treeGroup = new THREE.Group();
-treeGroup.position.set(treeConfig.x, plot.slope * treeConfig.z + .02, treeConfig.z);
+treeGroup.position.set(treeConfig.x, terrainY(treeConfig.z) + .02, treeConfig.z);
 gardenGroup.add(treeGroup);
 const treeBase = new THREE.Group();
-treeBase.rotation.x = -Math.atan(plot.slope);
+treeBase.rotation.x = -Math.atan(terrainSlope(treeConfig.z));
 treeGroup.add(treeBase);
 const treeMulch = new THREE.Mesh(
   new THREE.CylinderGeometry(1.45, 1.45, .06, 24),
@@ -56,10 +56,10 @@ const frontBorderConfig = gardenConfig.frontBorder;
 const frontBorder = new THREE.Group();
 frontBorder.position.set(
   frontBorderConfig.x,
-  plot.slope * frontBorderConfig.z + .02,
+  terrainY(frontBorderConfig.z) + .02,
   frontBorderConfig.z
 );
-frontBorder.rotation.x = -Math.atan(plot.slope);
+frontBorder.rotation.x = -Math.atan(terrainGrade(frontBorderConfig.z - frontBorderConfig.length / 2, frontBorderConfig.z + frontBorderConfig.length / 2));
 gardenGroup.add(frontBorder);
 addSiteBox(
   frontBorder,
@@ -117,8 +117,8 @@ const terraceBedOffset = terraceConfig.width + terraceBedConfig.offset + terrace
 const terraceBedX = terraceAnchor.x + terraceOutward.x * terraceBedOffset;
 const terraceBedZ = terraceAnchor.z + terraceOutward.z * terraceBedOffset;
 const terraceBed = new THREE.Group();
-terraceBed.position.set(terraceBedX, plot.slope * terraceBedZ + .02, terraceBedZ);
-terraceBed.rotation.x = -Math.atan(plot.slope);
+terraceBed.position.set(terraceBedX, terrainY(terraceBedZ) + .02, terraceBedZ);
+terraceBed.rotation.x = -Math.atan(terrainGrade(terraceBedZ - terraceBedConfig.length / 2, terraceBedZ + terraceBedConfig.length / 2));
 gardenGroup.add(terraceBed);
 addSiteBox(
   terraceBed,

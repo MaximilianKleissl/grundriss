@@ -23,7 +23,7 @@ function buildEntrance() {
     : housePlanPoint(0, doorCenter);
   entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
   entranceGroup.rotation.y = onTopWall ? houseYaw - Math.PI / 2 : houseYaw;
-  const entranceGroundY = plot.slope * entrancePoint.z + .02;
+  const entranceGroundY = terrainY(entrancePoint.z) + .02;
   stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
   for (let step = 0; step < stepCount; step++) {
   const stepX = -(step + .5) * stepDepth;
@@ -115,7 +115,7 @@ const terracePosts = [];
 [.14, terraceConfig.width - .14].forEach(x => {
   [-terraceConfig.length / 2 + .14, terraceConfig.length / 2 - .14].forEach(z => {
     const siteZ = terraceAnchor.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
-    const groundY = plot.slope * siteZ + .02;
+    const groundY = terrainY(siteZ) + .02;
     const postHeight = terraceDeckBottom - groundY;
     if (postHeight > .05) {
       const post = addSiteBox(
@@ -143,7 +143,7 @@ const terraceStepMidSiteZ =
   terraceGroup.position.z -
   Math.sin(houseYaw) * terraceConfig.width / 2 +
   Math.cos(houseYaw) * terraceStepMidLocalZ;
-const terraceStepGroundY = plot.slope * terraceStepMidSiteZ + .02;
+const terraceStepGroundY = terrainY(terraceStepMidSiteZ) + .02;
 const terraceDeckTopY = houseBaseY + .025;
 const terraceStepRise = Math.max(
   0,
@@ -212,41 +212,6 @@ deckBox(1.6, .05, .9, terraceBaseMaterial, diningX, .72, diningZ);
     deckBox(.45, .5, .05, deckFabricMaterial, cx, .45, cz + back);
   });
 
-// Lounge corner: sofa, armchair and low table (right half).
-const sofaX = 3.9, sofaZ = -1.5;
-deckBox(1.9, .35, .85, deckFabricMaterial, sofaX, .3, sofaZ);
-deckBox(1.9, .55, .18, deckFabricMaterial, sofaX, .3, sofaZ - .34);
-deckBox(.18, .55, .85, deckFabricMaterial, sofaX - .86, .3, sofaZ);
-deckBox(.18, .55, .85, deckFabricMaterial, sofaX + .86, .3, sofaZ);
-deckBox(.6, .08, .6, deckFabricMaterial, 2.8, .25, .4);
-deckBox(.6, .55, .12, deckFabricMaterial, 2.8, .25, .12);
-deckBox(.95, .05, .55, terraceBaseMaterial, 3.6, .35, .3);
-[[-.4, -.2], [.4, -.2], [-.4, .2], [.4, .2]].forEach(([lx, lz]) =>
-  deckBox(.05, .35, .05, deckFrameMaterial, 3.6 + lx, 0, .3 + lz));
-
-// Planters: two at the outer corners, two against the house wall between
-// the terrace doors.
-[[.45, 3.35], [4.55, 3.35], [2.2, -3.5], [2.8, -3.5]].forEach(([px, pz]) => {
-  deckBox(.55, .5, .55, deckPotMaterial, px, 0, pz);
-  deckBox(.48, .04, .48, deckSoilMaterial, px, .5, pz);
-  addDeckSphere(px - .12, .72, pz - .1, .26);
-  addDeckSphere(px + .14, .7, pz + .12, .3);
-});
-
-// Pergola hint over the outer deck area.
-[.7, 4.3].forEach(px => [2.3, 3.6].forEach(pz =>
-  deckBox(.09, 2.3, .09, deckFrameMaterial, px, 0, pz)));
-deckBox(3.8, .07, .1, deckFrameMaterial, 2.5, 2.3, 2.3);
-deckBox(3.8, .07, .1, deckFrameMaterial, 2.5, 2.3, 3.6);
-for (let slat = 0; slat < 6; slat++) {
-  deckBox(.06, .04, 1.5, deckFrameMaterial, 1 + slat * .6, 2.38, 2.95);
-}
-
-// Low railing along the outer deck edge.
-[.4, 1.6, 2.8, 4.0].forEach(rx =>
-  deckBox(.05, .55, .05, deckFrameMaterial, rx, 0, 3.95));
-deckBox(4.7, .05, .04, deckFrameMaterial, 2.5, .55, 3.95);
-deckBox(4.7, .04, .04, deckFrameMaterial, 2.5, .3, 3.95);
 
 // Subtle LED strips: house-side edge, outer edge and step nosings.
 deckBox(4.6, .015, .025, deckGlowMaterial, 2.5, .004, -3.82);

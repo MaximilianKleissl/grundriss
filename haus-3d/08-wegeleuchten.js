@@ -8,12 +8,13 @@ const pathLightLensMaterial = new THREE.MeshStandardMaterial({
 gardenConfig.pathLights.forEach(z => {
   const light = new THREE.Group();
   light.name = 'gardenPathLight';
+  const x = plotWidthAt(z) / 2 - plot.walkwayWidth - .3;
   light.position.set(
-    plotWidthAt(z) / 2 - plot.walkwayWidth - .3,
-    plot.slope * z + .02,
+    x,
+    terrainAt(x, z) + .02,
     z
   );
-  light.rotation.x = -Math.atan(plot.slope);
+  light.rotation.x = -Math.atan(terrainSlope(x, z));
   gardenGroup.add(light);
   const base = new THREE.Mesh(
     new THREE.CylinderGeometry(.1, .12, .07, 12),

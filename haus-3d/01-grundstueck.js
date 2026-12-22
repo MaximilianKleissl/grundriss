@@ -38,39 +38,81 @@ function plotSection(z) {
   const y = plot.slope * z;
   return [[-halfWidth, y, z], [halfWidth, y, z]];
 }
-const plotFront = plotSection(0);
-const plotRear = plotSection(plot.length);
 const plotBottomY = -1.5;
-addPlotQuad([
-  plotFront[1],
-  plotFront[0],
-  plotRear[0],
-  plotRear[1]
-], plotGrassMaterial);
-addPlotQuad([
-  plotFront[0],
-  plotRear[0],
-  [plotRear[0][0], plotBottomY, plot.length],
-  [plotFront[0][0], plotBottomY, 0]
-], plotSideMaterial);
-addPlotQuad([
-  plotFront[1],
-  plotRear[1],
-  [plotRear[1][0], plotBottomY, plot.length],
-  [plotFront[1][0], plotBottomY, 0]
-], plotSideMaterial);
-addPlotQuad([
-  plotFront[0],
-  plotFront[1],
-  [plotFront[1][0], plotBottomY, 0],
-  [plotFront[0][0], plotBottomY, 0]
-], plotSideMaterial);
-addPlotQuad([
-  plotRear[0],
-  plotRear[1],
-  [plotRear[1][0], plotBottomY, plot.length],
-  [plotRear[0][0], plotBottomY, plot.length]
-], plotSideMaterial);
+// Own land follows the terrain function (haus-3d/terrain.js); neighbouring
+// land, the road and the boundary walls keep the natural plot.slope.
+function addTerrainPatch(xRangeAt, zStart, zEnd, meshMaterial, zSegments, xSegments, lift = 0) {
+  const positions = [];
+  const indices = [];
+  const stride = xSegments + 1;
+  for (let j = 0; j <= zSegments; j++) {
+    const z = zStart + (zEnd - zStart) * j / zSegments;
+    const [x0, x1] = xRangeAt(z);
+    for (let i = 0; i <= xSegments; i++) {
+      const x = x0 + (x1 - x0) * i / xSegments;
+      positions.push(x, terrainAt(x, z) + lift, z);
+    }
+  }
+  for (let j = 0; j < zSegments; j++) {
+    for (let i = 0; i < xSegments; i++) {
+      const a = j * stride + i;
+      const b = a + 1;
+      const c = a + stride;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, meshMaterial);
+  mesh.receiveShadow = true;
+  plotGroup.add(mesh);
+}
+function addTerrainSkirt(pointAt, segments, meshMaterial) {
+  const positions = [];
+  const indices = [];
+  for (let i = 0; i <= segments; i++) {
+    const [x, y, z] = pointAt(i / segments);
+    positions.push(x, y, z, x, plotBottomY, z);
+  }
+  for (let i = 0; i < segments; i++) {
+    const a = i * 2;
+    indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, meshMaterial);
+  mesh.receiveShadow = true;
+  plotGroup.add(mesh);
+}
+addTerrainPatch(
+  z => { const half = plotWidthAt(z) / 2; return [-half, half]; },
+  0, plot.length, plotGrassMaterial, 72, 24
+);
+addTerrainSkirt(t => {
+  const half = plotWidthAt(0) / 2;
+  const x = -half + 2 * half * t;
+  return [x, terrainAt(x, 0), 0];
+}, 24, plotSideMaterial);
+addTerrainSkirt(t => {
+  const z = plot.length * t;
+  const x = -plotWidthAt(z) / 2;
+  return [x, terrainAt(x, z), z];
+}, 48, plotSideMaterial);
+addTerrainSkirt(t => {
+  const z = plot.length * t;
+  const x = plotWidthAt(z) / 2;
+  return [x, terrainAt(x, z), z];
+}, 48, plotSideMaterial);
+addTerrainSkirt(t => {
+  const half = plotWidthAt(plot.length) / 2;
+  const x = -half + 2 * half * t;
+  return [x, terrainAt(x, plot.length), plot.length];
+}, 24, plotSideMaterial);
 [-1, 1].forEach(side => {
   const frontInnerX = side * plot.widthAtStreet / 2;
   const rearInnerX = side * plot.widthAtRear / 2;
@@ -166,10 +208,8 @@ const houseWorldYaw = siteGroup.rotation.y + houseRoot.rotation.y;
 upperGroup.position.y = F.upper.y;
 houseRoot.add(groundGroup, upperGroup, stairGroup);
 siteGroup.add(houseRoot);
-addPlotQuad([
-  [plot.widthAtStreet / 2, .02, 0],
-  [plot.widthAtStreet / 2 - plot.walkwayWidth, .02, 0],
-  [plot.widthAtRear / 2 - plot.walkwayWidth, plot.slope * plot.length + .02, plot.length],
-  [plot.widthAtRear / 2, plot.slope * plot.length + .02, plot.length]
-], walkwayMaterial);
+addTerrainPatch(
+  z => [plotWidthAt(z) / 2 - plot.walkwayWidth, plotWidthAt(z) / 2],
+  0, plot.length, walkwayMaterial, 72, 2, .02
+);
 scene.add(siteGroup);

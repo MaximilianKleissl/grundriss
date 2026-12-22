@@ -42,7 +42,7 @@ function addGardenSphere(parent, x, y, z, scale, meshMaterial) {
 
 function addShrub(x, z, scale = 1, baseHeight = .02, parent = gardenGroup) {
   const shrub = new THREE.Group();
-  shrub.position.set(x, plot.slope * z + baseHeight, z);
+  shrub.position.set(x, terrainAt(x, z) + baseHeight, z);
   parent.add(shrub);
   addGardenSphere(shrub, 0, .28 * scale, 0, [.42 * scale, .34 * scale, .4 * scale], shrubMaterials[0]);
   addGardenSphere(shrub, -.22 * scale, .23 * scale, .04 * scale, [.29 * scale, .25 * scale, .3 * scale], shrubMaterials[1]);
@@ -52,7 +52,7 @@ function addShrub(x, z, scale = 1, baseHeight = .02, parent = gardenGroup) {
 const flowerStemGeometry = new THREE.CylinderGeometry(.012, .018, .34, 5);
 function addFlowerCluster(x, z, baseHeight = .02, scale = 1) {
   const flowers = new THREE.Group();
-  flowers.position.set(x, plot.slope * z + baseHeight, z);
+  flowers.position.set(x, terrainAt(x, z) + baseHeight, z);
   gardenGroup.add(flowers);
   for (let bloom = 0; bloom < 3; bloom++) {
     const xOffset = (bloom - 1) * .11 * scale;
@@ -74,7 +74,7 @@ function addFlowerCluster(x, z, baseHeight = .02, scale = 1) {
 
 function addOrnamentalGrass(x, z, baseHeight = .2, scale = 1) {
   const grass = new THREE.Group();
-  grass.position.set(x, plot.slope * z + baseHeight, z);
+  grass.position.set(x, terrainAt(x, z) + baseHeight, z);
   gardenGroup.add(grass);
   for (let blade = 0; blade < 7; blade++) {
     const angle = blade * Math.PI * 2 / 7;
@@ -98,19 +98,19 @@ const fenceConfig = config.siteFeatures.fence;
 const fenceGroup = new THREE.Group();
 fenceGroup.name = 'rearFence';
 gardenGroup.add(fenceGroup);
-const fenceBaseY = plot.slope * plot.length + .02;
 const fenceMinX = -plotWidthAt(plot.length) / 2;
 const fenceMaxX = plotWidthAt(plot.length) / 2 - plot.walkwayWidth;
 const fenceSpan = fenceMaxX - fenceMinX;
-const fenceCenterX = (fenceMinX + fenceMaxX) / 2;
 const fenceZ = plot.length - .08;
 const fencePostSize = .12;
 const fenceWoodMaterial = material(fenceConfig.color, .88);
 const fencePostMaterial = material(HAUS_THEME.oak.dark, .9);
 const fencePostCount = Math.ceil(fenceSpan / fenceConfig.postSpacing);
 const fencePostStep = (fenceSpan - fencePostSize) / fencePostCount;
+const fenceBaseAt = x => terrainAt(x, fenceZ) + .02;
 for (let index = 0; index <= fencePostCount; index++) {
   const x = fenceMinX + fencePostSize / 2 + index * fencePostStep;
+  const baseY = fenceBaseAt(x);
   addSiteBox(
     fenceGroup,
     fencePostSize,
@@ -118,7 +118,7 @@ for (let index = 0; index <= fencePostCount; index++) {
     fencePostSize,
     fencePostMaterial,
     x,
-    fenceBaseY + (fenceConfig.height + .06) / 2,
+    baseY + (fenceConfig.height + .06) / 2,
     fenceZ
   );
 }
@@ -126,17 +126,23 @@ const fenceBoardCount = 9;
 const fenceBoardGap = .03;
 const fenceBoardHeight =
   (fenceConfig.height - fenceBoardGap * (fenceBoardCount - 1)) / fenceBoardCount;
+const fenceBoardSegments = 8;
+const fenceBoardSegmentLength = fenceSpan / fenceBoardSegments;
 for (let index = 0; index < fenceBoardCount; index++) {
-  addSiteBox(
-    fenceGroup,
-    fenceSpan - fencePostSize,
-    fenceBoardHeight,
-    .035,
-    fenceWoodMaterial,
-    fenceCenterX,
-    fenceBaseY + index * (fenceBoardHeight + fenceBoardGap) + fenceBoardHeight / 2,
-    fenceZ + .04
-  );
+  const boardY = index * (fenceBoardHeight + fenceBoardGap) + fenceBoardHeight / 2;
+  for (let segment = 0; segment < fenceBoardSegments; segment++) {
+    const x = fenceMinX + (segment + .5) * fenceBoardSegmentLength;
+    addSiteBox(
+      fenceGroup,
+      fenceBoardSegmentLength,
+      fenceBoardHeight,
+      .035,
+      fenceWoodMaterial,
+      x,
+      fenceBaseAt(x) + boardY,
+      fenceZ + .04
+    );
+  }
 }
 
 const rearHedgeConfig = gardenConfig.rearHedge;
@@ -144,8 +150,8 @@ const rearHedgeGroup = new THREE.Group();
 rearHedgeGroup.name = 'rearHedge';
 gardenGroup.add(rearHedgeGroup);
 const rearHedgeZ = plot.length + rearHedgeConfig.zOffset;
-const rearHedgeBaseY = plot.slope * rearHedgeZ + .02;
 const rearHedgeCenterX = rearHedgeConfig.startX + rearHedgeConfig.width / 2;
+const rearHedgeBaseY = terrainAt(rearHedgeCenterX, rearHedgeZ) + .02;
 const rearHedgeCoreMaterial = material(HAUS_THEME.garden.greenDark, .96);
 const rearHedgeMaterials = [
   material(HAUS_THEME.garden.greenDark, .96),

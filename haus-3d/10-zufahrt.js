@@ -1,4 +1,4 @@
-const bungalowDrivewayY = z => plot.slope * z + .02;
+const bungalowDrivewayY = z => terrainY(z) + .02;
 const bungalowDrivewayHalfWidth = plot.walkwayWidth / 2;
 const bungalowDrivewayStartX = plotWidthAt(plot.length) / 2 - bungalowDrivewayHalfWidth;
 const bungalowDrivewayEndX = bungalowDrivewayHalfWidth;

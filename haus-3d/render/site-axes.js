@@ -16,7 +16,7 @@ siteAxesGroup.add(coordinateAxes);
 const gradeStart = new THREE.Vector3(-plot.widthAtStreet / 2 - .45, .06, 0);
 const gradeEnd = new THREE.Vector3(
   -plot.widthAtRear / 2 - .45,
-  plot.slope * plot.length + .06,
+  terrainAt(-plot.widthAtRear / 2 - .45, plot.length) + .06,
   plot.length
 );
 const gradeVector = gradeEnd.clone().sub(gradeStart);
@@ -28,7 +28,7 @@ siteAxesGroup.add(new THREE.ArrowHelper(
   .7,
   .32
 ));
-const gradeLabel = textSprite('Z+ bergauf · 7% · +2,04 m', null, 512, 160, 2.2, '#a5362b');
+const gradeLabel = textSprite('Z+ bergauf · +2,04 m', null, 512, 160, 2.2, '#a5362b');
 gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
 gradeLabel.position.y += .5;
 gradeLabel.position.x -= 1.1;

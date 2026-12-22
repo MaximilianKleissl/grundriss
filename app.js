@@ -534,8 +534,7 @@ window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperRoomStartX, y: upperInnerTopY, width: upperInnerRightX - upperRoomStartX, depth: 3.81, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
-  { name: "Boxspringbett", x: 5.6, y: 1.27, width: 2, depth: 2, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, headboardHeight: 0.2 },
-  { name: "Kommode", x: 6.14, y: 3.72, width: 1.79, depth: 0.43, height: 0.9, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180 },
+  { name: "Boxspringbett", x: 6.2, y: 1.27, width: 2, depth: 2, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, headboardHeight: 0.8, nightstands: true },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Schlafzimmer", x: (upperRoomStartX + upperInnerRightX) / 2, y: 1.94, sub: "3,05 × 3,80 m · 11,6 m²", rect: [upperRoomStartX, upperInnerTopY, upperInnerRightX, upperAnkleideWallY] },
@@ -1096,6 +1095,48 @@ addWindowOpenings(gable.walls.ground, gable.windows.ground);
 addWindowOpenings([...gable.walls.upperOuter, ...gable.walls.upperInner], gable.windows.upper);
 
 
+// ===== haus-3d/terrain.js =====
+// Terrain ("Erdarbeiten"): a level pad for the house, blended into the
+// natural grade (plot.slope) before reaching the property boundaries.
+function createTerrain(plot) {
+  const pad = {
+    startZ: 15.5,   // set to the front of your house, incl. margin
+    endZ: 26.5,     // set to the back of your house, incl. terrace
+  };
+  // Height at the pad's centre, so that cut and fill roughly balance
+  pad.y = plot.slope * (pad.startZ + pad.endZ) / 2;
+
+  const sideFade = 2.5;
+
+  const smooth = t => {
+    const u = THREE.MathUtils.clamp(t, 0, 1);
+    return u * u * (3 - 2 * u);
+  };
+
+  const widthAt = z =>
+    plot.widthAtStreet + (plot.widthAtRear - plot.widthAtStreet) * z / plot.length;
+
+  // 0 = natural ground, 1 = level pad
+  function padWeight(x, z) {
+    const front = smooth(z / pad.startZ);
+    const rear = smooth((plot.length - z) / (plot.length - pad.endZ));
+    const side = smooth((widthAt(z) / 2 - Math.abs(x)) / sideFade);
+    return front * rear * side;
+  }
+
+  function terrainAt(x, z) {
+    const natural = plot.slope * z;
+    return natural + (pad.y - natural) * padWeight(x, z);
+  }
+
+  const terrainY = z => terrainAt(0, z);
+  const terrainGrade = (x, z0, z1) =>
+    (terrainAt(x, z1) - terrainAt(x, z0)) / (z1 - z0);
+  const terrainSlope = (x, z) => terrainGrade(x, z - .5, z + .5);
+
+  return { terrainAt, terrainY, terrainGrade, terrainSlope, padY: pad.y };
+}
+
 // ===== haus-3d.js =====
 let config = window.HAUS_KONFIGURATION;
 function selectPlan(planId) {
@@ -1121,11 +1162,14 @@ let activeVariant = {
 };
 const houseStartZ =
   plot.length - plot.rearSetback - 3.5 - plot.houseLength + .5;
+// Terrain for the house's own plot — see haus-3d/terrain.js. Neighbouring
+// land, the road and everything off the property keep the natural plot.slope.
+const { terrainAt, terrainY, terrainGrade, terrainSlope } = createTerrain(plot);
 const houseBaseY =
-  plot.slope * (houseStartZ + plot.houseLength) + .4 +
+  terrainY(houseStartZ + plot.houseLength) + .4 +
   activeVariant.cellar.exposedHeight;
 const houseCenterZ = houseStartZ + plot.houseLength / 2;
-const plotCenterY = plot.slope * plot.length / 2;
+const plotCenterY = terrainY(plot.length / 2);
 const siteGroup = new THREE.Group();
 siteGroup.rotation.y = THREE.MathUtils.degToRad(plot.rotation);
 siteGroup.position.set(
@@ -1242,39 +1286,81 @@ function plotSection(z) {
   const y = plot.slope * z;
   return [[-halfWidth, y, z], [halfWidth, y, z]];
 }
-const plotFront = plotSection(0);
-const plotRear = plotSection(plot.length);
 const plotBottomY = -1.5;
-addPlotQuad([
-  plotFront[1],
-  plotFront[0],
-  plotRear[0],
-  plotRear[1]
-], plotGrassMaterial);
-addPlotQuad([
-  plotFront[0],
-  plotRear[0],
-  [plotRear[0][0], plotBottomY, plot.length],
-  [plotFront[0][0], plotBottomY, 0]
-], plotSideMaterial);
-addPlotQuad([
-  plotFront[1],
-  plotRear[1],
-  [plotRear[1][0], plotBottomY, plot.length],
-  [plotFront[1][0], plotBottomY, 0]
-], plotSideMaterial);
-addPlotQuad([
-  plotFront[0],
-  plotFront[1],
-  [plotFront[1][0], plotBottomY, 0],
-  [plotFront[0][0], plotBottomY, 0]
-], plotSideMaterial);
-addPlotQuad([
-  plotRear[0],
-  plotRear[1],
-  [plotRear[1][0], plotBottomY, plot.length],
-  [plotRear[0][0], plotBottomY, plot.length]
-], plotSideMaterial);
+// Own land follows the terrain function (haus-3d/terrain.js); neighbouring
+// land, the road and the boundary walls keep the natural plot.slope.
+function addTerrainPatch(xRangeAt, zStart, zEnd, meshMaterial, zSegments, xSegments, lift = 0) {
+  const positions = [];
+  const indices = [];
+  const stride = xSegments + 1;
+  for (let j = 0; j <= zSegments; j++) {
+    const z = zStart + (zEnd - zStart) * j / zSegments;
+    const [x0, x1] = xRangeAt(z);
+    for (let i = 0; i <= xSegments; i++) {
+      const x = x0 + (x1 - x0) * i / xSegments;
+      positions.push(x, terrainAt(x, z) + lift, z);
+    }
+  }
+  for (let j = 0; j < zSegments; j++) {
+    for (let i = 0; i < xSegments; i++) {
+      const a = j * stride + i;
+      const b = a + 1;
+      const c = a + stride;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, meshMaterial);
+  mesh.receiveShadow = true;
+  plotGroup.add(mesh);
+}
+function addTerrainSkirt(pointAt, segments, meshMaterial) {
+  const positions = [];
+  const indices = [];
+  for (let i = 0; i <= segments; i++) {
+    const [x, y, z] = pointAt(i / segments);
+    positions.push(x, y, z, x, plotBottomY, z);
+  }
+  for (let i = 0; i < segments; i++) {
+    const a = i * 2;
+    indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, meshMaterial);
+  mesh.receiveShadow = true;
+  plotGroup.add(mesh);
+}
+addTerrainPatch(
+  z => { const half = plotWidthAt(z) / 2; return [-half, half]; },
+  0, plot.length, plotGrassMaterial, 72, 24
+);
+addTerrainSkirt(t => {
+  const half = plotWidthAt(0) / 2;
+  const x = -half + 2 * half * t;
+  return [x, terrainAt(x, 0), 0];
+}, 24, plotSideMaterial);
+addTerrainSkirt(t => {
+  const z = plot.length * t;
+  const x = -plotWidthAt(z) / 2;
+  return [x, terrainAt(x, z), z];
+}, 48, plotSideMaterial);
+addTerrainSkirt(t => {
+  const z = plot.length * t;
+  const x = plotWidthAt(z) / 2;
+  return [x, terrainAt(x, z), z];
+}, 48, plotSideMaterial);
+addTerrainSkirt(t => {
+  const half = plotWidthAt(plot.length) / 2;
+  const x = -half + 2 * half * t;
+  return [x, terrainAt(x, plot.length), plot.length];
+}, 24, plotSideMaterial);
 [-1, 1].forEach(side => {
   const frontInnerX = side * plot.widthAtStreet / 2;
   const rearInnerX = side * plot.widthAtRear / 2;
@@ -1370,12 +1456,10 @@ const houseWorldYaw = siteGroup.rotation.y + houseRoot.rotation.y;
 upperGroup.position.y = F.upper.y;
 houseRoot.add(groundGroup, upperGroup, stairGroup);
 siteGroup.add(houseRoot);
-addPlotQuad([
-  [plot.widthAtStreet / 2, .02, 0],
-  [plot.widthAtStreet / 2 - plot.walkwayWidth, .02, 0],
-  [plot.widthAtRear / 2 - plot.walkwayWidth, plot.slope * plot.length + .02, plot.length],
-  [plot.widthAtRear / 2, plot.slope * plot.length + .02, plot.length]
-], walkwayMaterial);
+addTerrainPatch(
+  z => [plotWidthAt(z) / 2 - plot.walkwayWidth, plotWidthAt(z) / 2],
+  0, plot.length, walkwayMaterial, 72, 2, .02
+);
 scene.add(siteGroup);
 
 
@@ -1386,10 +1470,12 @@ const foundationMaterial = new THREE.MeshStandardMaterial({
   roughness: .9,
   side: THREE.DoubleSide
 });
-const foundationBottomAtLocalZ0 = plot.slope * houseRoot.position.z - houseBaseY - .02;
-const foundationBottomAtLocalZEnd = plot.slope * (
-  houseRoot.position.z + Math.cos(houseRoot.rotation.y) * plot.houseLength
-) - houseBaseY - .02;
+const foundationBottomAt = localZ => {
+  const point = housePlanPoint(plot.houseWidth / 2, localZ);
+  return terrainAt(point.x, point.z) - houseBaseY - .02;
+};
+const foundationBottomAtLocalZ0 = foundationBottomAt(0);
+const foundationBottomAtLocalZEnd = foundationBottomAt(plot.houseLength);
 const foundationVertices = [
   [0, -.1, 0],
   [plot.houseWidth, -.1, 0],
@@ -1717,7 +1803,7 @@ function buildEntrance() {
     : housePlanPoint(0, doorCenter);
   entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
   entranceGroup.rotation.y = onTopWall ? houseYaw - Math.PI / 2 : houseYaw;
-  const entranceGroundY = plot.slope * entrancePoint.z + .02;
+  const entranceGroundY = terrainY(entrancePoint.z) + .02;
   stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
   for (let step = 0; step < stepCount; step++) {
   const stepX = -(step + .5) * stepDepth;
@@ -1809,7 +1895,7 @@ const terracePosts = [];
 [.14, terraceConfig.width - .14].forEach(x => {
   [-terraceConfig.length / 2 + .14, terraceConfig.length / 2 - .14].forEach(z => {
     const siteZ = terraceAnchor.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
-    const groundY = plot.slope * siteZ + .02;
+    const groundY = terrainY(siteZ) + .02;
     const postHeight = terraceDeckBottom - groundY;
     if (postHeight > .05) {
       const post = addSiteBox(
@@ -1837,7 +1923,7 @@ const terraceStepMidSiteZ =
   terraceGroup.position.z -
   Math.sin(houseYaw) * terraceConfig.width / 2 +
   Math.cos(houseYaw) * terraceStepMidLocalZ;
-const terraceStepGroundY = plot.slope * terraceStepMidSiteZ + .02;
+const terraceStepGroundY = terrainY(terraceStepMidSiteZ) + .02;
 const terraceDeckTopY = houseBaseY + .025;
 const terraceStepRise = Math.max(
   0,
@@ -1906,41 +1992,6 @@ deckBox(1.6, .05, .9, terraceBaseMaterial, diningX, .72, diningZ);
     deckBox(.45, .5, .05, deckFabricMaterial, cx, .45, cz + back);
   });
 
-// Lounge corner: sofa, armchair and low table (right half).
-const sofaX = 3.9, sofaZ = -1.5;
-deckBox(1.9, .35, .85, deckFabricMaterial, sofaX, .3, sofaZ);
-deckBox(1.9, .55, .18, deckFabricMaterial, sofaX, .3, sofaZ - .34);
-deckBox(.18, .55, .85, deckFabricMaterial, sofaX - .86, .3, sofaZ);
-deckBox(.18, .55, .85, deckFabricMaterial, sofaX + .86, .3, sofaZ);
-deckBox(.6, .08, .6, deckFabricMaterial, 2.8, .25, .4);
-deckBox(.6, .55, .12, deckFabricMaterial, 2.8, .25, .12);
-deckBox(.95, .05, .55, terraceBaseMaterial, 3.6, .35, .3);
-[[-.4, -.2], [.4, -.2], [-.4, .2], [.4, .2]].forEach(([lx, lz]) =>
-  deckBox(.05, .35, .05, deckFrameMaterial, 3.6 + lx, 0, .3 + lz));
-
-// Planters: two at the outer corners, two against the house wall between
-// the terrace doors.
-[[.45, 3.35], [4.55, 3.35], [2.2, -3.5], [2.8, -3.5]].forEach(([px, pz]) => {
-  deckBox(.55, .5, .55, deckPotMaterial, px, 0, pz);
-  deckBox(.48, .04, .48, deckSoilMaterial, px, .5, pz);
-  addDeckSphere(px - .12, .72, pz - .1, .26);
-  addDeckSphere(px + .14, .7, pz + .12, .3);
-});
-
-// Pergola hint over the outer deck area.
-[.7, 4.3].forEach(px => [2.3, 3.6].forEach(pz =>
-  deckBox(.09, 2.3, .09, deckFrameMaterial, px, 0, pz)));
-deckBox(3.8, .07, .1, deckFrameMaterial, 2.5, 2.3, 2.3);
-deckBox(3.8, .07, .1, deckFrameMaterial, 2.5, 2.3, 3.6);
-for (let slat = 0; slat < 6; slat++) {
-  deckBox(.06, .04, 1.5, deckFrameMaterial, 1 + slat * .6, 2.38, 2.95);
-}
-
-// Low railing along the outer deck edge.
-[.4, 1.6, 2.8, 4.0].forEach(rx =>
-  deckBox(.05, .55, .05, deckFrameMaterial, rx, 0, 3.95));
-deckBox(4.7, .05, .04, deckFrameMaterial, 2.5, .55, 3.95);
-deckBox(4.7, .04, .04, deckFrameMaterial, 2.5, .3, 3.95);
 
 // Subtle LED strips: house-side edge, outer edge and step nosings.
 deckBox(4.6, .015, .025, deckGlowMaterial, 2.5, .004, -3.82);
@@ -2007,7 +2058,7 @@ function addGardenSphere(parent, x, y, z, scale, meshMaterial) {
 
 function addShrub(x, z, scale = 1, baseHeight = .02, parent = gardenGroup) {
   const shrub = new THREE.Group();
-  shrub.position.set(x, plot.slope * z + baseHeight, z);
+  shrub.position.set(x, terrainAt(x, z) + baseHeight, z);
   parent.add(shrub);
   addGardenSphere(shrub, 0, .28 * scale, 0, [.42 * scale, .34 * scale, .4 * scale], shrubMaterials[0]);
   addGardenSphere(shrub, -.22 * scale, .23 * scale, .04 * scale, [.29 * scale, .25 * scale, .3 * scale], shrubMaterials[1]);
@@ -2017,7 +2068,7 @@ function addShrub(x, z, scale = 1, baseHeight = .02, parent = gardenGroup) {
 const flowerStemGeometry = new THREE.CylinderGeometry(.012, .018, .34, 5);
 function addFlowerCluster(x, z, baseHeight = .02, scale = 1) {
   const flowers = new THREE.Group();
-  flowers.position.set(x, plot.slope * z + baseHeight, z);
+  flowers.position.set(x, terrainAt(x, z) + baseHeight, z);
   gardenGroup.add(flowers);
   for (let bloom = 0; bloom < 3; bloom++) {
     const xOffset = (bloom - 1) * .11 * scale;
@@ -2039,7 +2090,7 @@ function addFlowerCluster(x, z, baseHeight = .02, scale = 1) {
 
 function addOrnamentalGrass(x, z, baseHeight = .2, scale = 1) {
   const grass = new THREE.Group();
-  grass.position.set(x, plot.slope * z + baseHeight, z);
+  grass.position.set(x, terrainAt(x, z) + baseHeight, z);
   gardenGroup.add(grass);
   for (let blade = 0; blade < 7; blade++) {
     const angle = blade * Math.PI * 2 / 7;
@@ -2063,19 +2114,19 @@ const fenceConfig = config.siteFeatures.fence;
 const fenceGroup = new THREE.Group();
 fenceGroup.name = 'rearFence';
 gardenGroup.add(fenceGroup);
-const fenceBaseY = plot.slope * plot.length + .02;
 const fenceMinX = -plotWidthAt(plot.length) / 2;
 const fenceMaxX = plotWidthAt(plot.length) / 2 - plot.walkwayWidth;
 const fenceSpan = fenceMaxX - fenceMinX;
-const fenceCenterX = (fenceMinX + fenceMaxX) / 2;
 const fenceZ = plot.length - .08;
 const fencePostSize = .12;
 const fenceWoodMaterial = material(fenceConfig.color, .88);
 const fencePostMaterial = material(HAUS_THEME.oak.dark, .9);
 const fencePostCount = Math.ceil(fenceSpan / fenceConfig.postSpacing);
 const fencePostStep = (fenceSpan - fencePostSize) / fencePostCount;
+const fenceBaseAt = x => terrainAt(x, fenceZ) + .02;
 for (let index = 0; index <= fencePostCount; index++) {
   const x = fenceMinX + fencePostSize / 2 + index * fencePostStep;
+  const baseY = fenceBaseAt(x);
   addSiteBox(
     fenceGroup,
     fencePostSize,
@@ -2083,7 +2134,7 @@ for (let index = 0; index <= fencePostCount; index++) {
     fencePostSize,
     fencePostMaterial,
     x,
-    fenceBaseY + (fenceConfig.height + .06) / 2,
+    baseY + (fenceConfig.height + .06) / 2,
     fenceZ
   );
 }
@@ -2091,17 +2142,23 @@ const fenceBoardCount = 9;
 const fenceBoardGap = .03;
 const fenceBoardHeight =
   (fenceConfig.height - fenceBoardGap * (fenceBoardCount - 1)) / fenceBoardCount;
+const fenceBoardSegments = 8;
+const fenceBoardSegmentLength = fenceSpan / fenceBoardSegments;
 for (let index = 0; index < fenceBoardCount; index++) {
-  addSiteBox(
-    fenceGroup,
-    fenceSpan - fencePostSize,
-    fenceBoardHeight,
-    .035,
-    fenceWoodMaterial,
-    fenceCenterX,
-    fenceBaseY + index * (fenceBoardHeight + fenceBoardGap) + fenceBoardHeight / 2,
-    fenceZ + .04
-  );
+  const boardY = index * (fenceBoardHeight + fenceBoardGap) + fenceBoardHeight / 2;
+  for (let segment = 0; segment < fenceBoardSegments; segment++) {
+    const x = fenceMinX + (segment + .5) * fenceBoardSegmentLength;
+    addSiteBox(
+      fenceGroup,
+      fenceBoardSegmentLength,
+      fenceBoardHeight,
+      .035,
+      fenceWoodMaterial,
+      x,
+      fenceBaseAt(x) + boardY,
+      fenceZ + .04
+    );
+  }
 }
 
 const rearHedgeConfig = gardenConfig.rearHedge;
@@ -2109,8 +2166,8 @@ const rearHedgeGroup = new THREE.Group();
 rearHedgeGroup.name = 'rearHedge';
 gardenGroup.add(rearHedgeGroup);
 const rearHedgeZ = plot.length + rearHedgeConfig.zOffset;
-const rearHedgeBaseY = plot.slope * rearHedgeZ + .02;
 const rearHedgeCenterX = rearHedgeConfig.startX + rearHedgeConfig.width / 2;
+const rearHedgeBaseY = terrainAt(rearHedgeCenterX, rearHedgeZ) + .02;
 const rearHedgeCoreMaterial = material(HAUS_THEME.garden.greenDark, .96);
 const rearHedgeMaterials = [
   material(HAUS_THEME.garden.greenDark, .96),
@@ -2149,10 +2206,10 @@ for (let index = 0; index < rearHedgeModuleCount; index++) {
 // ===== haus-3d/07-baum-vorgarten-hochbeet.js =====
 const treeConfig = gardenConfig.tree;
 const treeGroup = new THREE.Group();
-treeGroup.position.set(treeConfig.x, plot.slope * treeConfig.z + .02, treeConfig.z);
+treeGroup.position.set(treeConfig.x, terrainY(treeConfig.z) + .02, treeConfig.z);
 gardenGroup.add(treeGroup);
 const treeBase = new THREE.Group();
-treeBase.rotation.x = -Math.atan(plot.slope);
+treeBase.rotation.x = -Math.atan(terrainSlope(treeConfig.z));
 treeGroup.add(treeBase);
 const treeMulch = new THREE.Mesh(
   new THREE.CylinderGeometry(1.45, 1.45, .06, 24),
@@ -2205,10 +2262,10 @@ const frontBorderConfig = gardenConfig.frontBorder;
 const frontBorder = new THREE.Group();
 frontBorder.position.set(
   frontBorderConfig.x,
-  plot.slope * frontBorderConfig.z + .02,
+  terrainY(frontBorderConfig.z) + .02,
   frontBorderConfig.z
 );
-frontBorder.rotation.x = -Math.atan(plot.slope);
+frontBorder.rotation.x = -Math.atan(terrainGrade(frontBorderConfig.z - frontBorderConfig.length / 2, frontBorderConfig.z + frontBorderConfig.length / 2));
 gardenGroup.add(frontBorder);
 addSiteBox(
   frontBorder,
@@ -2266,8 +2323,8 @@ const terraceBedOffset = terraceConfig.width + terraceBedConfig.offset + terrace
 const terraceBedX = terraceAnchor.x + terraceOutward.x * terraceBedOffset;
 const terraceBedZ = terraceAnchor.z + terraceOutward.z * terraceBedOffset;
 const terraceBed = new THREE.Group();
-terraceBed.position.set(terraceBedX, plot.slope * terraceBedZ + .02, terraceBedZ);
-terraceBed.rotation.x = -Math.atan(plot.slope);
+terraceBed.position.set(terraceBedX, terrainY(terraceBedZ) + .02, terraceBedZ);
+terraceBed.rotation.x = -Math.atan(terrainGrade(terraceBedZ - terraceBedConfig.length / 2, terraceBedZ + terraceBedConfig.length / 2));
 gardenGroup.add(terraceBed);
 addSiteBox(
   terraceBed,
@@ -2318,12 +2375,13 @@ const pathLightLensMaterial = new THREE.MeshStandardMaterial({
 gardenConfig.pathLights.forEach(z => {
   const light = new THREE.Group();
   light.name = 'gardenPathLight';
+  const x = plotWidthAt(z) / 2 - plot.walkwayWidth - .3;
   light.position.set(
-    plotWidthAt(z) / 2 - plot.walkwayWidth - .3,
-    plot.slope * z + .02,
+    x,
+    terrainAt(x, z) + .02,
     z
   );
-  light.rotation.x = -Math.atan(plot.slope);
+  light.rotation.x = -Math.atan(terrainSlope(x, z));
   gardenGroup.add(light);
   const base = new THREE.Mesh(
     new THREE.CylinderGeometry(.1, .12, .07, 12),
@@ -2519,7 +2577,7 @@ for (let z = -bungalowTerraceDepth + .06; z < 0; z += .14) {
 
 
 // ===== haus-3d/10-zufahrt.js =====
-const bungalowDrivewayY = z => plot.slope * z + .02;
+const bungalowDrivewayY = z => terrainY(z) + .02;
 const bungalowDrivewayHalfWidth = plot.walkwayWidth / 2;
 const bungalowDrivewayStartX = plotWidthAt(plot.length) / 2 - bungalowDrivewayHalfWidth;
 const bungalowDrivewayEndX = bungalowDrivewayHalfWidth;
@@ -3307,7 +3365,7 @@ siteAxesGroup.add(coordinateAxes);
 const gradeStart = new THREE.Vector3(-plot.widthAtStreet / 2 - .45, .06, 0);
 const gradeEnd = new THREE.Vector3(
   -plot.widthAtRear / 2 - .45,
-  plot.slope * plot.length + .06,
+  terrainAt(-plot.widthAtRear / 2 - .45, plot.length) + .06,
   plot.length
 );
 const gradeVector = gradeEnd.clone().sub(gradeStart);
@@ -3319,7 +3377,7 @@ siteAxesGroup.add(new THREE.ArrowHelper(
   .7,
   .32
 ));
-const gradeLabel = textSprite('Z+ bergauf · 7% · +2,04 m', null, 512, 160, 2.2, '#a5362b');
+const gradeLabel = textSprite('Z+ bergauf · +2,04 m', null, 512, 160, 2.2, '#a5362b');
 gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
 gradeLabel.position.y += .5;
 gradeLabel.position.x -= 1.1;
@@ -4187,7 +4245,7 @@ function applyHouseVariant(type, variantId) {
   );
   houseRoot.position.add(delta);
   [entranceGroup, terraceGroup, terraceBed].forEach(group => group.position.add(delta));
-  const entranceGroundHeight = plot.slope * entranceGroup.position.z + .02;
+  const entranceGroundHeight = terrainY(entranceGroup.position.z) + .02;
   const updatedStepRise = Math.max(
     0,
     (houseRoot.position.y - entranceGroundHeight) / stepCount
@@ -4199,7 +4257,7 @@ function applyHouseVariant(type, variantId) {
   });
   terracePosts.forEach(({ mesh, x, z, initialHeight }) => {
     const siteZ = terraceGroup.position.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
-    const groundHeight = plot.slope * siteZ + .02;
+    const groundHeight = terrainY(siteZ) + .02;
     const deckBottom = houseRoot.position.y - .14;
     const postHeight = deckBottom - groundHeight;
     mesh.scale.y = postHeight / initialHeight;
@@ -4209,7 +4267,7 @@ function applyHouseVariant(type, variantId) {
     const siteZ = terraceGroup.position.z -
       Math.sin(houseYaw) * terraceConfig.width / 2 +
       Math.cos(houseYaw) * terraceStepMidLocalZ;
-    const groundHeight = plot.slope * siteZ + .02;
+    const groundHeight = terrainY(siteZ) + .02;
     const deckTop = terraceGroup.position.y + .025;
     const updatedStepRise = Math.max(0, (deckTop - groundHeight) / terraceStepCount);
     stepMesh.scale.y = terraceStepRise > 0 ? updatedStepRise / terraceStepRise : 1;

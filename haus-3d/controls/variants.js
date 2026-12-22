@@ -22,7 +22,7 @@ function applyHouseVariant(type, variantId) {
   );
   houseRoot.position.add(delta);
   [entranceGroup, terraceGroup, terraceBed].forEach(group => group.position.add(delta));
-  const entranceGroundHeight = plot.slope * entranceGroup.position.z + .02;
+  const entranceGroundHeight = terrainY(entranceGroup.position.z) + .02;
   const updatedStepRise = Math.max(
     0,
     (houseRoot.position.y - entranceGroundHeight) / stepCount
@@ -34,7 +34,7 @@ function applyHouseVariant(type, variantId) {
   });
   terracePosts.forEach(({ mesh, x, z, initialHeight }) => {
     const siteZ = terraceGroup.position.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
-    const groundHeight = plot.slope * siteZ + .02;
+    const groundHeight = terrainY(siteZ) + .02;
     const deckBottom = houseRoot.position.y - .14;
     const postHeight = deckBottom - groundHeight;
     mesh.scale.y = postHeight / initialHeight;
@@ -44,7 +44,7 @@ function applyHouseVariant(type, variantId) {
     const siteZ = terraceGroup.position.z -
       Math.sin(houseYaw) * terraceConfig.width / 2 +
       Math.cos(houseYaw) * terraceStepMidLocalZ;
-    const groundHeight = plot.slope * siteZ + .02;
+    const groundHeight = terrainY(siteZ) + .02;
     const deckTop = terraceGroup.position.y + .025;
     const updatedStepRise = Math.max(0, (deckTop - groundHeight) / terraceStepCount);
     stepMesh.scale.y = terraceStepRise > 0 ? updatedStepRise / terraceStepRise : 1;

@@ -22,11 +22,14 @@ let activeVariant = {
 };
 const houseStartZ =
   plot.length - plot.rearSetback - 3.5 - plot.houseLength + .5;
+// Terrain for the house's own plot — see haus-3d/terrain.js. Neighbouring
+// land, the road and everything off the property keep the natural plot.slope.
+const { terrainAt, terrainY, terrainGrade, terrainSlope } = createTerrain(plot);
 const houseBaseY =
-  plot.slope * (houseStartZ + plot.houseLength) + .4 +
+  terrainY(houseStartZ + plot.houseLength) + .4 +
   activeVariant.cellar.exposedHeight;
 const houseCenterZ = houseStartZ + plot.houseLength / 2;
-const plotCenterY = plot.slope * plot.length / 2;
+const plotCenterY = terrainY(plot.length / 2);
 const siteGroup = new THREE.Group();
 siteGroup.rotation.y = THREE.MathUtils.degToRad(plot.rotation);
 siteGroup.position.set(
