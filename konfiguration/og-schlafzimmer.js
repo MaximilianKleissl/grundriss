@@ -3,6 +3,7 @@ window.HAUS_KONFIGURATION.floors.upper.push(
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "Boxspringbett", x: 6.2, y: 1.27, width: 2, depth: 2, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, headboardHeight: 0.8, nightstands: true },
+  { name: "Vorhang Schlafzimmer", x: 7.235, y: 2.185, width: 1.64, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.linen, type: "curtain", rotation: 90 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Schlafzimmer", x: (upperRoomStartX + upperInnerRightX) / 2, y: 1.94, sub: "3,05 × 3,80 m · 11,6 m²", rect: [upperRoomStartX, upperInnerTopY, upperInnerRightX, upperAnkleideWallY] },

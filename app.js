@@ -387,6 +387,7 @@ window.HAUS_KONFIGURATION.furniture.ground.push(
   { name: "WC (Bad EG)", x: 1.97, y: 1.4, width: 0.5, depth: 0.7, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
   { name: "Waschtisch (Bad EG)", x: 1.43, y: 2.42, width: 1, depth: 0.44, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
   { name: "Wasserhahn (Bad EG)", x: 1.87, y: 2.6, width: 0.11, depth: 0.09, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet" },
+  { name: "Vorhang Bad EG", x: 0.025, y: 2.145, width: 0.84, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain", rotation: 90 },
   { name: "Spiegelschrank (Bad EG)", x: 1.43, y: 2.67, width: 1, depth: 0.19, baseHeight: 1.3, height: 1.95, color: HAUS_THEME.neutrals.white, type: "wallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.ground.push(
@@ -470,7 +471,7 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundInnerLeftX, y: groundLivingTopY, width: 7.78, depth: 4.12, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.64, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2 },
+  { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.6, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2 },
   { name: "Wohnteppich", x: 0.94, y: 6.24, width: 2.61, depth: 2.69, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug" },
   { name: "TV-Akzentwand mit Eichenlamellen", x: groundInnerLeftX + 0.04 - (groundInnerBottomY - groundLivingTopY) / 2, y: (groundLivingTopY + groundInnerBottomY) / 2 - 0.04, width: groundInnerBottomY - groundLivingTopY, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270 },
   { name: "TV-Sideboard", x: -0.45, y: 7.43, width: 2, depth: 0.38, height: 0.46, color: HAUS_THEME.oak.surface, type: "mediaConsole", rotation: 270 },
@@ -525,6 +526,9 @@ window.HAUS_KONFIGURATION.stairs = {
 window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperPartitionInnerX, y: upperBadWallTopY, width: upperStairRightX - upperPartitionInnerX, depth: 4.12, color: oakVinyl },
 );
+window.HAUS_KONFIGURATION.furniture.upper.push(
+  { name: "Vorhang Flur OG", x: 3.61, y: 0.36, width: 1.15, depth: 0.17, height: 2.55, color: HAUS_THEME.neutrals.white, type: "curtain" },
+);
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Flur", x: (upperPartitionInnerX + upperStairRightX) / 2, y: 3.52, sub: "1,43 × 4,13 m · 5,9 m²", rect: [upperPartitionInnerX, upperBadWallTopY, upperStairRightX, upperKind2WallY] },
 );
@@ -546,6 +550,7 @@ window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "WC (Bad OG)", x: upperBathroomRight - 0.47, y: 1.59, width: 0.43, depth: 0.51, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
   { name: "Waschtisch (Bad OG)", x: 1.64, y: upperKind1WallY - 0.45, width: 1.11, depth: 0.45, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
   { name: "Wasserhahn (Bad OG)", x: 2.19, y: upperKind1WallY - 0.22, width: 0.2, depth: 0.16, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },
+  { name: "Vorhang Bad OG", x: -0.265, y: 2.145, width: 1.44, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain", rotation: 90 },
   { name: "Hochschrank (Bad OG)", x: 2.74, y: upperKind1WallY - 0.4, width: 0.59, depth: 0.4, height: 2.5, color: HAUS_THEME.neutrals.white, type: "tallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
@@ -566,6 +571,7 @@ window.HAUS_KONFIGURATION.floors.upper.push(
 );
 window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "Boxspringbett", x: 6.2, y: 1.27, width: 2, depth: 2, height: 0.5, color: HAUS_THEME.textiles.sage, type: "bed", rotation: 90, headboardHeight: 0.8, nightstands: true },
+  { name: "Vorhang Schlafzimmer", x: 7.235, y: 2.185, width: 1.64, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.linen, type: "curtain", rotation: 90 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Schlafzimmer", x: (upperRoomStartX + upperInnerRightX) / 2, y: 1.94, sub: "3,05 × 3,80 m · 11,6 m²", rect: [upperRoomStartX, upperInnerTopY, upperInnerRightX, upperAnkleideWallY] },
@@ -589,6 +595,8 @@ window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "Stehlampe (Kind 1)", x: 2.98, y: 4.83, width: 0.3, depth: 0.3, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
   { name: "Schreibtisch (Kind 1)", x: upperInnerLeftX, y: 9.27, width: 2.96, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
   { name: "Stuhl (Kind 1)", x: 2.24, y: 8.85, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
+  { name: "Vorhang Kind 1 links", x: -0.55, y: 7.62, width: 1.99, depth: 0.17, height: 2.35, color: HAUS_THEME.textiles.sage, type: "curtain", rotation: 90 },
+  { name: "Vorhang Kind 1 unten", x: 1.75, y: 9.53, width: 1.11, depth: 0.17, height: 2.35, color: HAUS_THEME.textiles.sage, type: "curtain" },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Kind 1", x: 1.87, y: 7.08, sub: "2,97 × 4,96 m · 14,7 m²", rect: [upperInnerLeftX, upperKind1TopY, upperPartitionWallX, upperInnerBottomY] },
@@ -616,6 +624,7 @@ window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "Stehlampe (Kind 2)", x: 6.81, y: 9.01, width: 0.3, depth: 0.3, height: 1.6, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
   { name: "Schreibtisch (Kind 2)", x: 2.96, y: 8.58, width: 1.58, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk", rotation: 90 },
   { name: "Stuhl (Kind 2)", x: 4.06, y: 7.84, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair", rotation: 90 },
+  { name: "Vorhang Kind 2 unten", x: 5.57, y: 9.53, width: 1.11, depth: 0.17, height: 2.35, color: HAUS_THEME.textiles.blue, type: "curtain" },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Kind 2", x: 5.82, y: 8.26, sub: "4,65 × 3,06 m · 14,2 m²", rect: [upperPartitionInnerX, upperKind2TopY, upperInnerRightX, upperInnerBottomY] },
@@ -637,6 +646,7 @@ window.HAUS_KONFIGURATION.floors.upper.push(
 window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "Kleiderschrank (Ankleide) 1", x: upperRoomStartX + 0.02, y: 4.31, width: 2.99, depth: 0.47, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe" },
   { name: "Kleiderschrank (Ankleide) 2", x: upperRoomStartX + 0.02, y: 6.05, width: 2.99, depth: 0.47, height: 2, color: HAUS_THEME.oak.surface, type: "wardrobe", rotation: 180 },
+  { name: "Vorhang Ankleide", x: 7.63, y: 5.32, width: 0.85, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.linen, type: "curtain", rotation: 90 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Ankleide", x: (upperRoomStartX + upperInnerRightX) / 2, y: 5.34, sub: "3,05 × 2,16 m · 6,6 m²", rect: [upperRoomStartX, upperAnkleideTopY, upperInnerRightX, upperKind2WallY] },
@@ -899,6 +909,28 @@ window.HAUS_KONFIGURATION.ceiling = {
 };
 
 
+// ===== konfiguration/beleuchtung.js =====
+window.HAUS_KONFIGURATION.interiorLights = {
+  ground: [
+    { name: "Wohnzimmer Pendelleuchte", x: 2.15, y: 7.55, style: "pendant", bottom: 1.95, radius: 0.27, intensity: 0.8, distance: 7, color: HAUS_THEME.neutrals.linen },
+    { name: "Essbereich Pendelleuchte", x: 6.16, y: 7.95, style: "pendant", bottom: 1.85, radius: 0.22, intensity: 0.65, distance: 6, color: HAUS_THEME.neutrals.linen },
+    { name: "Kücheninsel Pendelleuchte 1", x: 6.2, y: 5.08, style: "pendant", bottom: 1.86, radius: 0.105, intensity: 0.35, distance: 4, color: HAUS_THEME.neutrals.dark },
+    { name: "Kücheninsel Pendelleuchte 2", x: 7.25, y: 5.08, style: "pendant", bottom: 1.86, radius: 0.105, intensity: 0.35, distance: 4, color: HAUS_THEME.neutrals.dark },
+    { name: "Flur EG Deckenleuchte", x: 1.94, y: 4.2, style: "flush", radius: 0.16, intensity: 0.5, distance: 5, color: HAUS_THEME.neutrals.white },
+    { name: "Bad EG Deckenleuchte", x: 1.42, y: 1.7, style: "flush", radius: 0.14, intensity: 0.45, distance: 4, color: HAUS_THEME.neutrals.white },
+    { name: "HWR Deckenleuchte", x: 6.47, y: 1.67, style: "flush", radius: 0.15, intensity: 0.45, distance: 4.5, color: HAUS_THEME.neutrals.white },
+  ],
+  upper: [
+    { name: "Schlafzimmer Pendelleuchte", x: 6.6, y: 2.23, style: "pendant", bottom: 2.2, radius: 0.23, intensity: 0.7, distance: 6.5, color: HAUS_THEME.neutrals.linen },
+    { name: "Ankleide Pendelleuchte", x: 6.6, y: 5.4, style: "pendant", bottom: 2.25, radius: 0.16, intensity: 0.45, distance: 4.5, color: HAUS_THEME.neutrals.linen },
+    { name: "Bad OG Pendelleuchte", x: 1.45, y: 2.25, style: "pendant", bottom: 2.2, radius: 0.16, intensity: 0.5, distance: 5, color: HAUS_THEME.neutrals.white },
+    { name: "Flur OG Pendelleuchte", x: 4.2, y: 4.55, style: "pendant", bottom: 2.35, radius: 0.19, intensity: 0.65, distance: 6.5, color: HAUS_THEME.neutrals.linen },
+    { name: "Kind 1 Pendelleuchte", x: 1.85, y: 7.25, style: "pendant", bottom: 2.2, radius: 0.2, intensity: 0.65, distance: 6, color: HAUS_THEME.textiles.sage },
+    { name: "Kind 2 Pendelleuchte", x: 5.75, y: 8.3, style: "pendant", bottom: 2.2, radius: 0.21, intensity: 0.7, distance: 6, color: HAUS_THEME.textiles.blue },
+  ],
+};
+
+
 // ===== konfiguration/plan-giebel.js =====
 // Floor-plan variant "Eingang auf Giebelseite".
 // The entrance moves to the top gable wall (where the stairwell was) and the
@@ -972,6 +1004,7 @@ gable.floors.ground.push(
 // wall, fixtures replaced), the kitchen run moves east to the wall where
 // the HWR door was.
 gable.furniture.ground = basePlan.furniture.ground.filter(row =>
+  row.name !== 'Vorhang Bad EG' &&
   !(row.name || '').startsWith('Garderobe') &&
   !(row.name || '').startsWith('Hochschrank über Sitznische') &&
   !(row.name || '').startsWith('Hochschrank über HWR-Tür') &&
@@ -1032,6 +1065,15 @@ gable.labels.ground = basePlan.labels.ground.map(label => {
 });
 
 gable.windows.ground = basePlan.windows.ground.slice();
+gable.interiorLights = {
+  ground: basePlan.interiorLights.ground.map(lamp => {
+    if (lamp.name === 'Flur EG Deckenleuchte') return { ...lamp, x: 3.36, y: 1.7 };
+    if (lamp.name === 'Bad EG Deckenleuchte') return { ...lamp, x: 1.15, y: 1.75 };
+    if (lamp.name === 'HWR Deckenleuchte') return { ...lamp, x: 6.37, y: 1.67 };
+    return lamp;
+  }),
+  upper: basePlan.interiorLights.upper.slice(),
+};
 gable.interiorViews = {
   ...basePlan.interiorViews,
   flurEg: { floor: 'ground', x: 3.7, y: 1.5, yaw: 180 },
@@ -1103,6 +1145,7 @@ gable.floors.upper.push(
 // Furniture: rearrange the bathroom into the north band, move Kind 1 items
 // out of the stairwell zone.
 gable.furniture.upper = basePlan.furniture.upper.map(row => {
+  if (row.name === 'Vorhang Bad OG') return null;
   if (row.type === 'shower' || row.name === 'Shower') return { ...row, x: 0.37, y: 1.35 };
   if (row.name === 'Toilet') return { ...row, x: 1.35, y: 1.6 };
   if (row.name === 'Vanity' || row.type === 'vanity') return { ...row, x: 1.9, y: gableUpperBadWallY - row.depth };
@@ -1114,7 +1157,7 @@ gable.furniture.upper = basePlan.furniture.upper.map(row => {
   }
   if (row.type === 'floorLamp' && row.x < upperPartitionWallX && row.y < 5.46) return { ...row, x: 2.5, y: 6.6 };
   return row;
-});
+}).filter(Boolean);
 
 // Labels: bathroom and Kind 1 get their new rects.
 gable.labels.upper = basePlan.labels.upper.map(label => {
@@ -1707,7 +1750,7 @@ function resizePlanCamera() {
   planCam.updateProjectionMatrix();
 }
 resizePlanCamera();
-const ambientLight = new THREE.HemisphereLight(HAUS_THEME.scene.ambient, HAUS_THEME.scene.groundTint, .35);
+const ambientLight = new THREE.HemisphereLight(HAUS_THEME.scene.ambient, HAUS_THEME.scene.groundTint, .2);
 scene.add(ambientLight);
 const sun = new THREE.DirectionalLight(HAUS_THEME.scene.sun, .55);
 sun.castShadow = true;
@@ -3712,11 +3755,9 @@ function buildTvFeatureWall(row, t) {
 
 function buildSeatWindowFrame(row, t) {
   const { x, y, width, depth, height, color, accentColor, rawPut } = t;
-  const frameDepth = Math.min(24, depth * .3);
   const frameWidth = Math.min(14, width * .1);
-  const frameY = y + depth - frameDepth;
+  const frameY = y;
   const frameHeight = row.windowHead;
-  const sillHeight = row.windowSill;
   const woodColor = color || HAUS_THEME.oak.surface;
   const cushionColor = accentColor || HAUS_THEME.neutrals.linen;
   const cushionThickness = .08;
@@ -3736,13 +3777,10 @@ function buildSeatWindowFrame(row, t) {
 
   rawPut(x + 5, y + 6, width - 10, depth - 12, carcassTop, carcassTop + .025, woodColor);
   rawPut(x + 7, y + 7, width - 14, depth - 19, carcassTop + .025, height, cushionColor);
-  rawPut(x + 22, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
-  rawPut(x + width - 64, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
 
-  rawPut(x, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
-  rawPut(x + width - frameWidth, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
-  rawPut(x, frameY, width, frameDepth, frameHeight, frameHeight + .1, woodColor);
-  rawPut(x + frameWidth, frameY, width - 2 * frameWidth, frameDepth, sillHeight - .04, sillHeight + .04, woodColor);
+  rawPut(x, frameY, frameWidth, depth, height, frameHeight + .1, woodColor);
+  rawPut(x + width - frameWidth, frameY, frameWidth, depth, height, frameHeight + .1, woodColor);
+  rawPut(x, frameY, width, depth, frameHeight, frameHeight + .1, woodColor);
 }
 
 function buildSofa(row, t) {
@@ -5096,6 +5134,92 @@ function buildUpperRoof(upperGroup) {
 }
 
 
+// ===== haus-3d/render/interior-lights.js =====
+// Interior ceiling and pendant lights with warm point-light sources.
+const interiorLampCordMaterial = material(HAUS_THEME.neutrals.dark, .55, .3);
+const interiorLampGlowMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+  emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+  emissiveIntensity: .95,
+  roughness: .4,
+});
+const interiorLampShadeMaterials = new Map();
+function interiorLampShadeMaterial(color) {
+  if (!interiorLampShadeMaterials.has(color)) {
+    interiorLampShadeMaterials.set(color, new THREE.MeshStandardMaterial({
+      color: new THREE.Color(color).convertSRGBToLinear(),
+      emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+      emissiveIntensity: .22,
+      roughness: .86,
+      side: THREE.DoubleSide,
+    }));
+  }
+  return interiorLampShadeMaterials.get(color);
+}
+
+function interiorCeilingHeight(floorName) {
+  if (floorName === 'ground') return F.upper.y - .22;
+  return config.ceiling.height;
+}
+
+function addLampCylinder(group, radiusTop, radiusBottom, height, y, meshMaterial, openEnded = false) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radiusTop, radiusBottom, height, 24, 1, openEnded),
+    meshMaterial
+  );
+  mesh.position.y = y;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  group.add(mesh);
+  return mesh;
+}
+
+function renderInteriorLights(parentGroup, floorName) {
+  const lamps = config.interiorLights?.[floorName] || [];
+  lamps.forEach((lamp, index) => {
+    const group = new THREE.Group();
+    group.name = `interiorLamp${index + 1}`;
+    group.userData.interiorLamp = true;
+    const x = lamp.x;
+    const z = lamp.y;
+    const ceilY = interiorCeilingHeight(floorName);
+    const style = lamp.style || 'pendant';
+    const radius = lamp.radius || (style === 'flush' ? .15 : .18);
+    const shadeMaterial = interiorLampShadeMaterial(lamp.color || HAUS_THEME.neutrals.linen);
+    let lightY;
+
+    if (style === 'flush') {
+      addLampCylinder(group, radius, radius, .045, ceilY - .0225, interiorLampCordMaterial);
+      addLampCylinder(group, radius * .86, radius * .76, .075, ceilY - .082, interiorLampGlowMaterial);
+      lightY = ceilY - .13;
+    } else {
+      const shadeHeight = .17;
+      const shadeBottom = Math.min(lamp.bottom || 2.15, ceilY - .26);
+      const shadeTop = shadeBottom + shadeHeight;
+      addLampCylinder(group, radius * .78, radius, shadeHeight, shadeBottom + shadeHeight / 2, shadeMaterial, true);
+      addLampCylinder(group, radius * .74, radius * .74, .022, shadeBottom + .018, interiorLampGlowMaterial);
+      addLampCylinder(group, .055, .055, .025, ceilY - .0125, interiorLampCordMaterial);
+      const cordHeight = ceilY - shadeTop;
+      if (cordHeight > .015) {
+        addLampCylinder(group, .011, .011, cordHeight, shadeTop + cordHeight / 2, interiorLampCordMaterial);
+      }
+      lightY = shadeBottom - .04;
+    }
+
+    const light = new THREE.PointLight(
+      HAUS_THEME.scene.warmLight,
+      lamp.intensity ?? (style === 'flush' ? .5 : .65),
+      lamp.distance ?? (style === 'flush' ? 5 : 6),
+      2
+    );
+    light.position.set(0, lightY, 0);
+    group.add(light);
+    group.position.set(x, 0, z);
+    parentGroup.add(group);
+  });
+}
+
+
 // ===== haus-3d/render/cellar.js =====
 // Cellar variant: foundation slab and exterior walls below ground.
 const cellarConfig = config.siteFeatures.cellar;
@@ -5161,6 +5285,7 @@ function buildGround() {
   renderDimensions(groundGroup, config.labels.ground, outlines.ground);
   renderDoorSymbols(groundGroup, config.doors.ground, .12);
   groundDoorActuators = renderDoors(groundGroup, config.doors.ground, 'EG');
+  renderInteriorLights(groundGroup, 'ground');
 }
 
 function buildStairs() {
@@ -5195,6 +5320,7 @@ function buildUpper() {
   renderDoorSymbols(upperGroup, config.doors.upper, .22);
   upperDoorActuators = renderDoors(upperGroup, config.doors.upper, 'OG');
   applyDoorOpening();
+  renderInteriorLights(upperGroup, 'upper');
   buildUpperRoof(upperGroup);
   applyLabels();
 }
@@ -5807,13 +5933,43 @@ function updateFlight(delta) {
     runtime.lastPercent = percent;
     document.getElementById('flightProgress').textContent = `${percent} %`;
     document.getElementById('flightBar').style.width = `${(progress * 100).toFixed(1)}%`;
+    document.getElementById('flightSeek').setAttribute('aria-valuetext', `${percent} %`);
   }
+  const seekValue = String(Math.round(progress * 1000));
+  if (!runtime.seeking && flightSeekInput.value !== seekValue) flightSeekInput.value = seekValue;
+}
+
+function setFlightPaused(paused) {
+  if (!flightRuntime) return;
+  flightRuntime.paused = paused;
+  document.getElementById('flightPause').textContent = paused ? 'Weiter' : 'Pause';
 }
 
 function toggleFlightPause() {
   if (!flightRuntime) return;
-  flightRuntime.paused = !flightRuntime.paused;
-  document.getElementById('flightPause').textContent = flightRuntime.paused ? 'Weiter' : 'Pause';
+  setFlightPaused(!flightRuntime.paused);
+}
+
+function seekFlight(progress) {
+  if (!flightRuntime) return;
+  const runtime = flightRuntime;
+  const clamped = THREE.MathUtils.clamp(Number(progress) || 0, 0, 1);
+  const target = clamped * runtime.total;
+  const shots = runtime.shots;
+  let index = 0;
+  while (index < shots.length - 1 && target >= shots[index].start + shots[index].total) {
+    index++;
+  }
+  const shot = shots[index];
+  runtime.shotIndex = index;
+  runtime.shotTime = THREE.MathUtils.clamp(
+    target - shot.start,
+    0,
+    Math.max(0, shot.total - 1e-4)
+  );
+  runtime.flagsKey = null;
+  runtime.lastPercent = null;
+  updateFlight(0);
 }
 
 function startFlight() {
@@ -5854,6 +6010,7 @@ function startFlight() {
     shotIndex: 0,
     shotTime: 0,
     paused: false,
+    seeking: false,
     flagsKey: null,
     lastName: null,
     lastPercent: null,
@@ -5877,7 +6034,9 @@ function startFlight() {
   document.body.classList.add('flight-active');
   document.getElementById('flightHud').hidden = false;
   document.getElementById('flightPause').textContent = 'Pause';
-  document.getElementById('hint').textContent = 'Leertaste = Pause · Esc = Flug beenden';
+  document.getElementById('flightSeek').value = '0';
+  document.getElementById('hint').textContent =
+    'Leertaste = Pause · Fortschritt ziehen/scrollen = springen · Esc = Flug beenden';
   view();
   updateFlight(0);
 }
@@ -5898,6 +6057,8 @@ function stopFlight() {
   document.body.classList.remove('flight-active');
   document.getElementById('flightHud').hidden = true;
   document.getElementById('flightFade').style.opacity = '0';
+  document.getElementById('flightSeek').value = '0';
+  flightResumeAfterSeek = false;
   cam.position.copy(previous.cameraPosition);
   cam.quaternion.copy(previous.cameraQuaternion);
   cam.up.copy(previous.cameraUp);
@@ -5923,6 +6084,42 @@ if (flightSpeedInput) {
   flightSpeedInput.oninput = event => applyFlightSpeed(Number(event.target.value), false);
   applyFlightSpeed(flightSpeed);
 }
+
+const flightSeekInput = document.getElementById('flightSeek');
+let flightResumeAfterSeek = false;
+
+function endFlightSeek() {
+  if (!flightRuntime) return;
+  flightRuntime.seeking = false;
+  if (!flightResumeAfterSeek) return;
+  flightResumeAfterSeek = false;
+  setFlightPaused(false);
+}
+
+if (flightSeekInput) {
+  flightSeekInput.addEventListener('pointerdown', () => {
+    if (!flightRuntime) return;
+    flightRuntime.seeking = true;
+    flightResumeAfterSeek = !flightRuntime.paused;
+    if (!flightRuntime.paused) setFlightPaused(true);
+  });
+  flightSeekInput.addEventListener('input', event => {
+    seekFlight(Number(event.target.value) / 1000);
+  });
+  flightSeekInput.addEventListener('change', endFlightSeek);
+  addEventListener('pointerup', endFlightSeek);
+  addEventListener('pointercancel', endFlightSeek);
+}
+
+addEventListener('wheel', event => {
+  if (!flightRuntime || event.ctrlKey) return;
+  const direction = Math.sign(event.deltaY);
+  if (!direction) return;
+  event.preventDefault();
+  const shot = flightRuntime.shots[flightRuntime.shotIndex];
+  const progress = (shot.start + flightRuntime.shotTime) / flightRuntime.total;
+  seekFlight(progress + direction * .025);
+}, { passive: false });
 
 addEventListener('keydown', event => {
   if (!flightRuntime) return;
@@ -6353,6 +6550,11 @@ function view() {
   const showCellar = activeVariant.cellar.enabled && (!state.plan || cellarOnly);
   cellarGroup.visible = showCellar;
   groundCeilingGroup.visible = interiorMode && (state.mode === 'E' || state.mode === 'S');
+  [groundGroup, upperGroup].forEach(group => {
+    group.traverse(object => {
+      if (object.userData.interiorLamp) object.visible = !state.plan;
+    });
+  });
   stairGroup.visible = !cellarOnly;
   const foundation = houseRoot.getObjectByName('foundation');
   if (foundation) foundation.visible = !cellarOnly && !(showCellar && !state.plan);

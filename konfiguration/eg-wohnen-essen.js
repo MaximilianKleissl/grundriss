@@ -2,7 +2,7 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundInnerLeftX, y: groundLivingTopY, width: 7.78, depth: 4.12, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.64, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2 },
+  { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.6, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2 },
   { name: "Wohnteppich", x: 0.94, y: 6.24, width: 2.61, depth: 2.69, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug" },
   { name: "TV-Akzentwand mit Eichenlamellen", x: groundInnerLeftX + 0.04 - (groundInnerBottomY - groundLivingTopY) / 2, y: (groundLivingTopY + groundInnerBottomY) / 2 - 0.04, width: groundInnerBottomY - groundLivingTopY, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270 },
   { name: "TV-Sideboard", x: -0.45, y: 7.43, width: 2, depth: 0.38, height: 0.46, color: HAUS_THEME.oak.surface, type: "mediaConsole", rotation: 270 },

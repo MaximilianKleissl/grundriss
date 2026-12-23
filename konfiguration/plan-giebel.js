@@ -70,6 +70,7 @@ gable.floors.ground.push(
 // wall, fixtures replaced), the kitchen run moves east to the wall where
 // the HWR door was.
 gable.furniture.ground = basePlan.furniture.ground.filter(row =>
+  row.name !== 'Vorhang Bad EG' &&
   !(row.name || '').startsWith('Garderobe') &&
   !(row.name || '').startsWith('Hochschrank über Sitznische') &&
   !(row.name || '').startsWith('Hochschrank über HWR-Tür') &&
@@ -130,6 +131,15 @@ gable.labels.ground = basePlan.labels.ground.map(label => {
 });
 
 gable.windows.ground = basePlan.windows.ground.slice();
+gable.interiorLights = {
+  ground: basePlan.interiorLights.ground.map(lamp => {
+    if (lamp.name === 'Flur EG Deckenleuchte') return { ...lamp, x: 3.36, y: 1.7 };
+    if (lamp.name === 'Bad EG Deckenleuchte') return { ...lamp, x: 1.15, y: 1.75 };
+    if (lamp.name === 'HWR Deckenleuchte') return { ...lamp, x: 6.37, y: 1.67 };
+    return lamp;
+  }),
+  upper: basePlan.interiorLights.upper.slice(),
+};
 gable.interiorViews = {
   ...basePlan.interiorViews,
   flurEg: { floor: 'ground', x: 3.7, y: 1.5, yaw: 180 },
@@ -201,6 +211,7 @@ gable.floors.upper.push(
 // Furniture: rearrange the bathroom into the north band, move Kind 1 items
 // out of the stairwell zone.
 gable.furniture.upper = basePlan.furniture.upper.map(row => {
+  if (row.name === 'Vorhang Bad OG') return null;
   if (row.type === 'shower' || row.name === 'Shower') return { ...row, x: 0.37, y: 1.35 };
   if (row.name === 'Toilet') return { ...row, x: 1.35, y: 1.6 };
   if (row.name === 'Vanity' || row.type === 'vanity') return { ...row, x: 1.9, y: gableUpperBadWallY - row.depth };
@@ -212,7 +223,7 @@ gable.furniture.upper = basePlan.furniture.upper.map(row => {
   }
   if (row.type === 'floorLamp' && row.x < upperPartitionWallX && row.y < 5.46) return { ...row, x: 2.5, y: 6.6 };
   return row;
-});
+}).filter(Boolean);
 
 // Labels: bathroom and Kind 1 get their new rects.
 gable.labels.upper = basePlan.labels.upper.map(label => {

@@ -7,6 +7,8 @@ window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "Stehlampe (Kind 1)", x: 2.98, y: 4.83, width: 0.3, depth: 0.3, height: 1.55, color: HAUS_THEME.neutrals.linen, type: "floorLamp" },
   { name: "Schreibtisch (Kind 1)", x: upperInnerLeftX, y: 9.27, width: 2.96, depth: 0.43, height: 0.75, color: HAUS_THEME.oak.surface, type: "desk" },
   { name: "Stuhl (Kind 1)", x: 2.24, y: 8.85, width: 0.33, depth: 0.32, height: 0.85, color: HAUS_THEME.textiles.sage, type: "chair" },
+  { name: "Vorhang Kind 1 links", x: -0.55, y: 7.62, width: 1.99, depth: 0.17, height: 2.35, color: HAUS_THEME.textiles.sage, type: "curtain", rotation: 90 },
+  { name: "Vorhang Kind 1 unten", x: 1.75, y: 9.53, width: 1.11, depth: 0.17, height: 2.35, color: HAUS_THEME.textiles.sage, type: "curtain" },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Kind 1", x: 1.87, y: 7.08, sub: "2,97 × 4,96 m · 14,7 m²", rect: [upperInnerLeftX, upperKind1TopY, upperPartitionWallX, upperInnerBottomY] },

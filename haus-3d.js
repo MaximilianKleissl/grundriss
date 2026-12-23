@@ -91,7 +91,7 @@ function resizePlanCamera() {
   planCam.updateProjectionMatrix();
 }
 resizePlanCamera();
-const ambientLight = new THREE.HemisphereLight(HAUS_THEME.scene.ambient, HAUS_THEME.scene.groundTint, .35);
+const ambientLight = new THREE.HemisphereLight(HAUS_THEME.scene.ambient, HAUS_THEME.scene.groundTint, .2);
 scene.add(ambientLight);
 const sun = new THREE.DirectionalLight(HAUS_THEME.scene.sun, .55);
 sun.castShadow = true;

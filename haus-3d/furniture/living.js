@@ -16,11 +16,9 @@ function buildTvFeatureWall(row, t) {
 
 function buildSeatWindowFrame(row, t) {
   const { x, y, width, depth, height, color, accentColor, rawPut } = t;
-  const frameDepth = Math.min(24, depth * .3);
   const frameWidth = Math.min(14, width * .1);
-  const frameY = y + depth - frameDepth;
+  const frameY = y;
   const frameHeight = row.windowHead;
-  const sillHeight = row.windowSill;
   const woodColor = color || HAUS_THEME.oak.surface;
   const cushionColor = accentColor || HAUS_THEME.neutrals.linen;
   const cushionThickness = .08;
@@ -40,13 +38,10 @@ function buildSeatWindowFrame(row, t) {
 
   rawPut(x + 5, y + 6, width - 10, depth - 12, carcassTop, carcassTop + .025, woodColor);
   rawPut(x + 7, y + 7, width - 14, depth - 19, carcassTop + .025, height, cushionColor);
-  rawPut(x + 22, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
-  rawPut(x + width - 64, y + depth - 42, 42, 22, height, height + .2, HAUS_THEME.neutrals.linen);
 
-  rawPut(x, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
-  rawPut(x + width - frameWidth, frameY, frameWidth, frameDepth, height, frameHeight + .1, woodColor);
-  rawPut(x, frameY, width, frameDepth, frameHeight, frameHeight + .1, woodColor);
-  rawPut(x + frameWidth, frameY, width - 2 * frameWidth, frameDepth, sillHeight - .04, sillHeight + .04, woodColor);
+  rawPut(x, frameY, frameWidth, depth, height, frameHeight + .1, woodColor);
+  rawPut(x + width - frameWidth, frameY, frameWidth, depth, height, frameHeight + .1, woodColor);
+  rawPut(x, frameY, width, depth, frameHeight, frameHeight + .1, woodColor);
 }
 
 function buildSofa(row, t) {

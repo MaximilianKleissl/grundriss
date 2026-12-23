@@ -16,6 +16,11 @@ function view() {
   const showCellar = activeVariant.cellar.enabled && (!state.plan || cellarOnly);
   cellarGroup.visible = showCellar;
   groundCeilingGroup.visible = interiorMode && (state.mode === 'E' || state.mode === 'S');
+  [groundGroup, upperGroup].forEach(group => {
+    group.traverse(object => {
+      if (object.userData.interiorLamp) object.visible = !state.plan;
+    });
+  });
   stairGroup.visible = !cellarOnly;
   const foundation = houseRoot.getObjectByName('foundation');
   if (foundation) foundation.visible = !cellarOnly && !(showCellar && !state.plan);

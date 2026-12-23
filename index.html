@@ -118,8 +118,8 @@
           <label>Sonnenstärke: <span id="sunStrengthValue">0,85</span>
             <input id="sunStrength" type="range" min="0" max="2" step="0.05" value="0.85">
           </label>
-          <label>Umgebungslicht: <span id="ambientStrengthValue">0,60</span>
-            <input id="ambientStrength" type="range" min="0" max="1.5" step="0.05" value="0.6">
+          <label>Umgebungslicht: <span id="ambientStrengthValue">0,20</span>
+            <input id="ambientStrength" type="range" min="0" max="1.5" step="0.05" value="0.2">
           </label>
           <label>Belichtung: <span id="exposureValue">0,90</span>
             <input id="exposure" type="range" min="0.5" max="1.2" step="0.02" value="0.9">
@@ -148,7 +148,10 @@
       <span id="flightName">Rundflug</span>
       <span id="flightProgress">0 %</span>
     </div>
-    <div class="flight-track"><div id="flightBar"></div></div>
+    <div class="flight-track">
+      <div id="flightBar"></div>
+      <input id="flightSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Flugposition">
+    </div>
     <div class="flight-actions">
       <label class="flight-speed" for="flightSpeed">Tempo
         <input id="flightSpeed" type="range" min="0.5" max="2.5" step="0.25" value="1.5">

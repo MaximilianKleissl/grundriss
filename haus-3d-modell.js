@@ -13,6 +13,7 @@ function buildGround() {
   renderDimensions(groundGroup, config.labels.ground, outlines.ground);
   renderDoorSymbols(groundGroup, config.doors.ground, .12);
   groundDoorActuators = renderDoors(groundGroup, config.doors.ground, 'EG');
+  renderInteriorLights(groundGroup, 'ground');
 }
 
 function buildStairs() {
@@ -47,6 +48,7 @@ function buildUpper() {
   renderDoorSymbols(upperGroup, config.doors.upper, .22);
   upperDoorActuators = renderDoors(upperGroup, config.doors.upper, 'OG');
   applyDoorOpening();
+  renderInteriorLights(upperGroup, 'upper');
   buildUpperRoof(upperGroup);
   applyLabels();
 }

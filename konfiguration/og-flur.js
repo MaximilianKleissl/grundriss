@@ -1,6 +1,9 @@
 window.HAUS_KONFIGURATION.floors.upper.push(
   { x: upperPartitionInnerX, y: upperBadWallTopY, width: upperStairRightX - upperPartitionInnerX, depth: 4.12, color: oakVinyl },
 );
+window.HAUS_KONFIGURATION.furniture.upper.push(
+  { name: "Vorhang Flur OG", x: 3.61, y: 0.36, width: 1.15, depth: 0.17, height: 2.55, color: HAUS_THEME.neutrals.white, type: "curtain" },
+);
 window.HAUS_KONFIGURATION.labels.upper.push(
   { text: "Flur", x: (upperPartitionInnerX + upperStairRightX) / 2, y: 3.52, sub: "1,43 × 4,13 m · 5,9 m²", rect: [upperPartitionInnerX, upperBadWallTopY, upperStairRightX, upperKind2WallY] },
 );

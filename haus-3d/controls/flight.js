@@ -220,13 +220,43 @@ function updateFlight(delta) {
     runtime.lastPercent = percent;
     document.getElementById('flightProgress').textContent = `${percent} %`;
     document.getElementById('flightBar').style.width = `${(progress * 100).toFixed(1)}%`;
+    document.getElementById('flightSeek').setAttribute('aria-valuetext', `${percent} %`);
   }
+  const seekValue = String(Math.round(progress * 1000));
+  if (!runtime.seeking && flightSeekInput.value !== seekValue) flightSeekInput.value = seekValue;
+}
+
+function setFlightPaused(paused) {
+  if (!flightRuntime) return;
+  flightRuntime.paused = paused;
+  document.getElementById('flightPause').textContent = paused ? 'Weiter' : 'Pause';
 }
 
 function toggleFlightPause() {
   if (!flightRuntime) return;
-  flightRuntime.paused = !flightRuntime.paused;
-  document.getElementById('flightPause').textContent = flightRuntime.paused ? 'Weiter' : 'Pause';
+  setFlightPaused(!flightRuntime.paused);
+}
+
+function seekFlight(progress) {
+  if (!flightRuntime) return;
+  const runtime = flightRuntime;
+  const clamped = THREE.MathUtils.clamp(Number(progress) || 0, 0, 1);
+  const target = clamped * runtime.total;
+  const shots = runtime.shots;
+  let index = 0;
+  while (index < shots.length - 1 && target >= shots[index].start + shots[index].total) {
+    index++;
+  }
+  const shot = shots[index];
+  runtime.shotIndex = index;
+  runtime.shotTime = THREE.MathUtils.clamp(
+    target - shot.start,
+    0,
+    Math.max(0, shot.total - 1e-4)
+  );
+  runtime.flagsKey = null;
+  runtime.lastPercent = null;
+  updateFlight(0);
 }
 
 function startFlight() {
@@ -267,6 +297,7 @@ function startFlight() {
     shotIndex: 0,
     shotTime: 0,
     paused: false,
+    seeking: false,
     flagsKey: null,
     lastName: null,
     lastPercent: null,
@@ -290,7 +321,9 @@ function startFlight() {
   document.body.classList.add('flight-active');
   document.getElementById('flightHud').hidden = false;
   document.getElementById('flightPause').textContent = 'Pause';
-  document.getElementById('hint').textContent = 'Leertaste = Pause · Esc = Flug beenden';
+  document.getElementById('flightSeek').value = '0';
+  document.getElementById('hint').textContent =
+    'Leertaste = Pause · Fortschritt ziehen/scrollen = springen · Esc = Flug beenden';
   view();
   updateFlight(0);
 }
@@ -311,6 +344,8 @@ function stopFlight() {
   document.body.classList.remove('flight-active');
   document.getElementById('flightHud').hidden = true;
   document.getElementById('flightFade').style.opacity = '0';
+  document.getElementById('flightSeek').value = '0';
+  flightResumeAfterSeek = false;
   cam.position.copy(previous.cameraPosition);
   cam.quaternion.copy(previous.cameraQuaternion);
   cam.up.copy(previous.cameraUp);
@@ -336,6 +371,42 @@ if (flightSpeedInput) {
   flightSpeedInput.oninput = event => applyFlightSpeed(Number(event.target.value), false);
   applyFlightSpeed(flightSpeed);
 }
+
+const flightSeekInput = document.getElementById('flightSeek');
+let flightResumeAfterSeek = false;
+
+function endFlightSeek() {
+  if (!flightRuntime) return;
+  flightRuntime.seeking = false;
+  if (!flightResumeAfterSeek) return;
+  flightResumeAfterSeek = false;
+  setFlightPaused(false);
+}
+
+if (flightSeekInput) {
+  flightSeekInput.addEventListener('pointerdown', () => {
+    if (!flightRuntime) return;
+    flightRuntime.seeking = true;
+    flightResumeAfterSeek = !flightRuntime.paused;
+    if (!flightRuntime.paused) setFlightPaused(true);
+  });
+  flightSeekInput.addEventListener('input', event => {
+    seekFlight(Number(event.target.value) / 1000);
+  });
+  flightSeekInput.addEventListener('change', endFlightSeek);
+  addEventListener('pointerup', endFlightSeek);
+  addEventListener('pointercancel', endFlightSeek);
+}
+
+addEventListener('wheel', event => {
+  if (!flightRuntime || event.ctrlKey) return;
+  const direction = Math.sign(event.deltaY);
+  if (!direction) return;
+  event.preventDefault();
+  const shot = flightRuntime.shots[flightRuntime.shotIndex];
+  const progress = (shot.start + flightRuntime.shotTime) / flightRuntime.total;
+  seekFlight(progress + direction * .025);
+}, { passive: false });
 
 addEventListener('keydown', event => {
   if (!flightRuntime) return;

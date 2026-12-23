@@ -9,6 +9,7 @@ window.HAUS_KONFIGURATION.furniture.upper.push(
   { name: "WC (Bad OG)", x: upperBathroomRight - 0.47, y: 1.59, width: 0.43, depth: 0.51, height: 0.4, color: HAUS_THEME.neutrals.white, type: "toilet", rotation: 90 },
   { name: "Waschtisch (Bad OG)", x: 1.64, y: upperKind1WallY - 0.45, width: 1.11, depth: 0.45, height: 0.85, color: HAUS_THEME.neutrals.white, type: "vanity", rotation: 180 },
   { name: "Wasserhahn (Bad OG)", x: 2.19, y: upperKind1WallY - 0.22, width: 0.2, depth: 0.16, baseHeight: 0.85, height: 1.15, color: HAUS_THEME.neutrals.metal, type: "faucet", rotation: 180 },
+  { name: "Vorhang Bad OG", x: -0.265, y: 2.145, width: 1.44, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain", rotation: 90 },
   { name: "Hochschrank (Bad OG)", x: 2.74, y: upperKind1WallY - 0.4, width: 0.59, depth: 0.4, height: 2.5, color: HAUS_THEME.neutrals.white, type: "tallCabinet", rotation: 180 },
 );
 window.HAUS_KONFIGURATION.labels.upper.push(
