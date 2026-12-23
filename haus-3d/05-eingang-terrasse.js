@@ -13,6 +13,12 @@ const entranceStepMeshes = [];
 let stepRise = 0;
 const entranceSlatMaterial = material(HAUS_THEME.oak.surface, .78, .02);
 const entranceCoreMaterial = material(HAUS_THEME.oak.dark, .86, .02);
+const entryGlowMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+  emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+  emissiveIntensity: .8,
+  roughness: .4,
+});
 
 function buildEntrance() {
   entranceGroup.children.slice().forEach(child => entranceGroup.remove(child));
@@ -24,10 +30,11 @@ function buildEntrance() {
   const entrancePoint = onTopWall
     ? housePlanPoint(doorCenter, 0)
     : housePlanPoint(0, doorCenter);
-  entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
+  const entranceFloorY = houseRoot.position.y;
+  entranceGroup.position.set(entrancePoint.x, entranceFloorY, entrancePoint.z);
   entranceGroup.rotation.y = onTopWall ? houseYaw - Math.PI / 2 : houseYaw;
   const entranceGroundY = terrainY(entrancePoint.z) + .02;
-  stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
+  stepRise = Math.max(0, (entranceFloorY - entranceGroundY) / stepCount);
   for (let step = 0; step < stepCount; step++) {
     const stepX = -(step + .5) * stepDepth;
     const stepMesh = addSiteBox(
@@ -118,6 +125,100 @@ function buildEntrance() {
       );
     }
   });
+
+  if (activeVariant.houseOffset?.entryDecor) {
+    const lowerStepDepth = .55;
+    const lowerStepWidth = stepWidth + .5;
+    const lowerStepX = -stepDepth - lowerStepDepth / 2;
+    const lowerTop = -stepRise / 2;
+    entranceBox(
+      lowerStepDepth,
+      stepRise / 2,
+      lowerStepWidth,
+      stepMaterial,
+      lowerStepX,
+      -stepRise,
+      stepCenterZ
+    );
+    entranceBox(
+      lowerStepDepth + .02,
+      stepTreadThickness,
+      lowerStepWidth + .02,
+      stepTreadMaterial,
+      lowerStepX,
+      lowerTop - stepTreadThickness + .005,
+      stepCenterZ
+    );
+
+    const canopyDepth = 1.55;
+    const canopyWidth = 3.3;
+    const canopyBottom = 2.22;
+    [-1, 1].forEach(side => {
+      entranceBox(
+        canopyDepth,
+        .13,
+        .1,
+        entranceCoreMaterial,
+        -canopyDepth / 2,
+        canopyBottom,
+        stepCenterZ + side * (canopyWidth / 2 - .07)
+      );
+    });
+    entranceBox(
+      .08,
+      .12,
+      canopyWidth,
+      entranceCoreMaterial,
+      -.04,
+      canopyBottom,
+      stepCenterZ
+    );
+    entranceBox(
+      .1,
+      .13,
+      canopyWidth,
+      entranceCoreMaterial,
+      -canopyDepth + .07,
+      canopyBottom,
+      stepCenterZ
+    );
+    for (let z = -canopyWidth / 2 + .1; z <= canopyWidth / 2 - .1; z += .31) {
+      entranceBox(
+        canopyDepth,
+        .09,
+        .07,
+        entranceSlatMaterial,
+        -canopyDepth / 2,
+        canopyBottom + .13,
+        stepCenterZ + z
+      );
+    }
+    const postX = -stepDepth - lowerStepDepth + .11;
+    const postHeight = canopyBottom - lowerTop;
+    [-1, 1].forEach(side => {
+      entranceBox(
+        .1,
+        postHeight,
+        .1,
+        entranceCoreMaterial,
+        postX,
+        lowerTop,
+        stepCenterZ + side * (canopyWidth / 2 - .07)
+      );
+    });
+    entranceBox(
+      .42,
+      .025,
+      .09,
+      entryGlowMaterial,
+      -canopyDepth / 2,
+      canopyBottom - .03,
+      stepCenterZ
+    );
+    const entryLight = new THREE.PointLight(HAUS_THEME.scene.warmLight, .22, 3.4, 2);
+    entryLight.position.set(-canopyDepth / 2, canopyBottom - .12, stepCenterZ);
+    entranceGroup.add(entryLight);
+  }
 }
 
 buildEntrance();

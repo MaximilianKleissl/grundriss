@@ -59,6 +59,7 @@ function view() {
   document.getElementById('bFlight').classList.toggle('on', state.flight);
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
+  document.getElementById('houseOffsetVariant').checked = activeVariant.houseOffset.enabled;
   document.querySelectorAll('[data-floor-plan]').forEach(button => {
     button.classList.toggle('on', button.dataset.floorPlan === activeVariant.floorPlan.id);
   });

@@ -93,7 +93,7 @@ const siteFeatures = (() => {
       frontBorder: { x: -8.8, z: 7, width: 1.6, length: 11.6, flowerCount: 9 },
       terraceBed: { width: 1.1, length: 6.1, offset: 0.35, grassCount: 9, flowerCount: 5 },
       pathLights: [3, 7, 11, 15, 24.5],
-      rearHedge: { startX: -1.75, width: 8.5, depth: 0.9, height: 2, zOffset: 0.7 },
+      rearHedge: { startX: -10.1, width: 10.1, depth: 2.9, height: 2, zOffset: 1.7 },
     },
     fence: { height: 1.8, postSpacing: 2.05, color: HAUS_THEME.oak.surface },
   };

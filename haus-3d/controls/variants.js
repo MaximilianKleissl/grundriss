@@ -15,6 +15,16 @@ function applyHouseVariant(type, variantId) {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
   }
+  if (type === 'houseOffset') {
+    const shift = nextVariant.offset - activeVariant.houseOffset.offset;
+    activeVariant = { ...activeVariant, [type]: nextVariant };
+    houseRoot.position.x += shift;
+    [terraceGroup, terraceBed].forEach(group => {
+      group.position.x += shift;
+    });
+    buildEntrance();
+    return;
+  }
 
   const delta = new THREE.Vector3(
     0,
@@ -23,16 +33,6 @@ function applyHouseVariant(type, variantId) {
   );
   houseRoot.position.add(delta);
   [entranceGroup, terraceGroup, terraceBed].forEach(group => group.position.add(delta));
-  const entranceGroundHeight = terrainY(entranceGroup.position.z) + .02;
-  const updatedStepRise = Math.max(
-    0,
-    (houseRoot.position.y - entranceGroundHeight) / stepCount
-  );
-  entranceStepMeshes.forEach(({ stepMesh, treadMesh, index }) => {
-    stepMesh.scale.y = stepRise > 0 ? updatedStepRise / stepRise : 1;
-    stepMesh.position.y = -(index + .5) * updatedStepRise;
-    treadMesh.position.y = -index * updatedStepRise - stepTreadThickness / 2 + .005;
-  });
   terracePosts.forEach(({ mesh, x, z, initialHeight }) => {
     const siteZ = terraceGroup.position.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
     const groundHeight = terrainY(siteZ) + .02;
@@ -62,6 +62,7 @@ function applyHouseVariant(type, variantId) {
     });
   });
   activeVariant = { ...activeVariant, [type]: nextVariant };
+  buildEntrance();
 
   const foundation = houseRoot.getObjectByName('foundation');
   if (foundation) {
@@ -101,6 +102,9 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});
+document.getElementById('houseOffsetVariant').addEventListener('change', event => {
+  setVariantEnabled('houseOffset', event.currentTarget.checked);
 });
 document.querySelectorAll('[data-floor-plan]').forEach(button => {
   button.addEventListener('click', () => {

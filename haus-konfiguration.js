@@ -38,6 +38,10 @@ window.HAUS_KONFIGURATION = (() => {
         { id: "standard", label: "Kücheninsel", enabled: false },
         { id: "with-seat", label: "Kücheninsel mit Sitzplatz", enabled: true },
       ],
+      houseOffset: [
+        { id: "standard", label: "Standard", enabled: false, offset: 0, entryDecor: false },
+        { id: "terrace-shift", label: "Haus 50 cm zur Terrasse", enabled: true, offset: -0.5, entryDecor: true },
+      ],
       floorPlan: [
         { id: "standard", label: "Standard-Grundriss", enabled: true },
         { id: "gable", label: "Eingang auf Giebelseite", enabled: false },

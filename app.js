@@ -293,7 +293,7 @@ const siteFeatures = (() => {
       frontBorder: { x: -8.8, z: 7, width: 1.6, length: 11.6, flowerCount: 9 },
       terraceBed: { width: 1.1, length: 6.1, offset: 0.35, grassCount: 9, flowerCount: 5 },
       pathLights: [3, 7, 11, 15, 24.5],
-      rearHedge: { startX: -1.75, width: 8.5, depth: 0.9, height: 2, zOffset: 0.7 },
+      rearHedge: { startX: -10.1, width: 10.1, depth: 2.9, height: 2, zOffset: 1.7 },
     },
     fence: { height: 1.8, postSpacing: 2.05, color: HAUS_THEME.oak.surface },
   };
@@ -339,6 +339,10 @@ window.HAUS_KONFIGURATION = (() => {
       kitchenIsland: [
         { id: "standard", label: "Kücheninsel", enabled: false },
         { id: "with-seat", label: "Kücheninsel mit Sitzplatz", enabled: true },
+      ],
+      houseOffset: [
+        { id: "standard", label: "Standard", enabled: false, offset: 0, entryDecor: false },
+        { id: "terrace-shift", label: "Haus 50 cm zur Terrasse", enabled: true, offset: -0.5, entryDecor: true },
       ],
       floorPlan: [
         { id: "standard", label: "Standard-Grundriss", enabled: true },
@@ -468,7 +472,7 @@ window.HAUS_KONFIGURATION.floors.ground.push(
 window.HAUS_KONFIGURATION.furniture.ground.push(
   { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.64, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2 },
   { name: "Wohnteppich", x: 0.94, y: 6.24, width: 2.61, depth: 2.69, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug" },
-  { name: "TV-Akzentwand mit Eichenlamellen", x: -0.83, y: 7.59, width: 2.46, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270 },
+  { name: "TV-Akzentwand mit Eichenlamellen", x: groundInnerLeftX + 0.04 - (groundInnerBottomY - groundLivingTopY) / 2, y: (groundLivingTopY + groundInnerBottomY) / 2 - 0.04, width: groundInnerBottomY - groundLivingTopY, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270 },
   { name: "TV-Sideboard", x: -0.45, y: 7.43, width: 2, depth: 0.38, height: 0.46, color: HAUS_THEME.oak.surface, type: "mediaConsole", rotation: 270 },
   { name: "55-Zoll-Fernseher", x: -0.14, y: 7.61, width: 1.23, depth: 0.06, baseHeight: 0.72, height: 1.45, color: HAUS_THEME.neutrals.black, type: "tv", rotation: 270 },
   { name: "Dreisitzer-Sofa", x: 2.37, y: 7.19, width: 2.4, depth: 0.95, height: 0.8, color: HAUS_THEME.neutrals.linen, type: "sofa", rotation: 270 },
@@ -1623,13 +1627,16 @@ if (
   !config.variants.kitchenIsland ||
   !config.variants.kitchenIsland.length ||
   !config.variants.floorPlan ||
-  !config.variants.floorPlan.length
+  !config.variants.floorPlan.length ||
+  !config.variants.houseOffset ||
+  !config.variants.houseOffset.length
 ) {
   throw new Error('Keller- und Kücheninselvarianten müssen konfiguriert sein.');
 }
 let activeVariant = {
   cellar: config.variants.cellar[0],
   kitchenIsland: config.variants.kitchenIsland[0],
+  houseOffset: config.variants.houseOffset[0],
   floorPlan: config.variants.floorPlan[0],
 };
 const houseStartZ =
@@ -2259,6 +2266,12 @@ const entranceStepMeshes = [];
 let stepRise = 0;
 const entranceSlatMaterial = material(HAUS_THEME.oak.surface, .78, .02);
 const entranceCoreMaterial = material(HAUS_THEME.oak.dark, .86, .02);
+const entryGlowMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+  emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
+  emissiveIntensity: .8,
+  roughness: .4,
+});
 
 function buildEntrance() {
   entranceGroup.children.slice().forEach(child => entranceGroup.remove(child));
@@ -2270,10 +2283,11 @@ function buildEntrance() {
   const entrancePoint = onTopWall
     ? housePlanPoint(doorCenter, 0)
     : housePlanPoint(0, doorCenter);
-  entranceGroup.position.set(entrancePoint.x, houseBaseY, entrancePoint.z);
+  const entranceFloorY = houseRoot.position.y;
+  entranceGroup.position.set(entrancePoint.x, entranceFloorY, entrancePoint.z);
   entranceGroup.rotation.y = onTopWall ? houseYaw - Math.PI / 2 : houseYaw;
   const entranceGroundY = terrainY(entrancePoint.z) + .02;
-  stepRise = Math.max(0, (houseBaseY - entranceGroundY) / stepCount);
+  stepRise = Math.max(0, (entranceFloorY - entranceGroundY) / stepCount);
   for (let step = 0; step < stepCount; step++) {
     const stepX = -(step + .5) * stepDepth;
     const stepMesh = addSiteBox(
@@ -2364,6 +2378,100 @@ function buildEntrance() {
       );
     }
   });
+
+  if (activeVariant.houseOffset?.entryDecor) {
+    const lowerStepDepth = .55;
+    const lowerStepWidth = stepWidth + .5;
+    const lowerStepX = -stepDepth - lowerStepDepth / 2;
+    const lowerTop = -stepRise / 2;
+    entranceBox(
+      lowerStepDepth,
+      stepRise / 2,
+      lowerStepWidth,
+      stepMaterial,
+      lowerStepX,
+      -stepRise,
+      stepCenterZ
+    );
+    entranceBox(
+      lowerStepDepth + .02,
+      stepTreadThickness,
+      lowerStepWidth + .02,
+      stepTreadMaterial,
+      lowerStepX,
+      lowerTop - stepTreadThickness + .005,
+      stepCenterZ
+    );
+
+    const canopyDepth = 1.55;
+    const canopyWidth = 3.3;
+    const canopyBottom = 2.22;
+    [-1, 1].forEach(side => {
+      entranceBox(
+        canopyDepth,
+        .13,
+        .1,
+        entranceCoreMaterial,
+        -canopyDepth / 2,
+        canopyBottom,
+        stepCenterZ + side * (canopyWidth / 2 - .07)
+      );
+    });
+    entranceBox(
+      .08,
+      .12,
+      canopyWidth,
+      entranceCoreMaterial,
+      -.04,
+      canopyBottom,
+      stepCenterZ
+    );
+    entranceBox(
+      .1,
+      .13,
+      canopyWidth,
+      entranceCoreMaterial,
+      -canopyDepth + .07,
+      canopyBottom,
+      stepCenterZ
+    );
+    for (let z = -canopyWidth / 2 + .1; z <= canopyWidth / 2 - .1; z += .31) {
+      entranceBox(
+        canopyDepth,
+        .09,
+        .07,
+        entranceSlatMaterial,
+        -canopyDepth / 2,
+        canopyBottom + .13,
+        stepCenterZ + z
+      );
+    }
+    const postX = -stepDepth - lowerStepDepth + .11;
+    const postHeight = canopyBottom - lowerTop;
+    [-1, 1].forEach(side => {
+      entranceBox(
+        .1,
+        postHeight,
+        .1,
+        entranceCoreMaterial,
+        postX,
+        lowerTop,
+        stepCenterZ + side * (canopyWidth / 2 - .07)
+      );
+    });
+    entranceBox(
+      .42,
+      .025,
+      .09,
+      entryGlowMaterial,
+      -canopyDepth / 2,
+      canopyBottom - .03,
+      stepCenterZ
+    );
+    const entryLight = new THREE.PointLight(HAUS_THEME.scene.warmLight, .22, 3.4, 2);
+    entryLight.position.set(-canopyDepth / 2, canopyBottom - .12, stepCenterZ);
+    entranceGroup.add(entryLight);
+  }
 }
 
 buildEntrance();
@@ -5152,6 +5260,16 @@ function applyHouseVariant(type, variantId) {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
   }
+  if (type === 'houseOffset') {
+    const shift = nextVariant.offset - activeVariant.houseOffset.offset;
+    activeVariant = { ...activeVariant, [type]: nextVariant };
+    houseRoot.position.x += shift;
+    [terraceGroup, terraceBed].forEach(group => {
+      group.position.x += shift;
+    });
+    buildEntrance();
+    return;
+  }
 
   const delta = new THREE.Vector3(
     0,
@@ -5160,16 +5278,6 @@ function applyHouseVariant(type, variantId) {
   );
   houseRoot.position.add(delta);
   [entranceGroup, terraceGroup, terraceBed].forEach(group => group.position.add(delta));
-  const entranceGroundHeight = terrainY(entranceGroup.position.z) + .02;
-  const updatedStepRise = Math.max(
-    0,
-    (houseRoot.position.y - entranceGroundHeight) / stepCount
-  );
-  entranceStepMeshes.forEach(({ stepMesh, treadMesh, index }) => {
-    stepMesh.scale.y = stepRise > 0 ? updatedStepRise / stepRise : 1;
-    stepMesh.position.y = -(index + .5) * updatedStepRise;
-    treadMesh.position.y = -index * updatedStepRise - stepTreadThickness / 2 + .005;
-  });
   terracePosts.forEach(({ mesh, x, z, initialHeight }) => {
     const siteZ = terraceGroup.position.z - Math.sin(houseYaw) * x + Math.cos(houseYaw) * z;
     const groundHeight = terrainY(siteZ) + .02;
@@ -5199,6 +5307,7 @@ function applyHouseVariant(type, variantId) {
     });
   });
   activeVariant = { ...activeVariant, [type]: nextVariant };
+  buildEntrance();
 
   const foundation = houseRoot.getObjectByName('foundation');
   if (foundation) {
@@ -5238,6 +5347,9 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});
+document.getElementById('houseOffsetVariant').addEventListener('change', event => {
+  setVariantEnabled('houseOffset', event.currentTarget.checked);
 });
 document.querySelectorAll('[data-floor-plan]').forEach(button => {
   button.addEventListener('click', () => {
@@ -6284,6 +6396,7 @@ function view() {
   document.getElementById('bFlight').classList.toggle('on', state.flight);
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
+  document.getElementById('houseOffsetVariant').checked = activeVariant.houseOffset.enabled;
   document.querySelectorAll('[data-floor-plan]').forEach(button => {
     button.classList.toggle('on', button.dataset.floorPlan === activeVariant.floorPlan.id);
   });
