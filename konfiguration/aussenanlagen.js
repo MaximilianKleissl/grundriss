@@ -1,7 +1,7 @@
 // Everything outside the house. Requires theme.js and masse.js.
 const siteFeatures = (() => {
   const neighborYellow = "#e2bf58";
-  const neighborOrange = "#d88f4f";
+  const neighborOrange = "#ca6b30";
   const exteriorColors = (wallColor = HAUS_THEME.walls.exterior) => ({
     wallColor,
     roofColor: HAUS_THEME.walls.roof,
@@ -76,7 +76,11 @@ const siteFeatures = (() => {
       },
     },
     garden: {
-      tree: { x: -4.8, z: 8.8 },
+      // Distances from the street edge and the terrace-side (southern) boundary.
+      conifers: [
+        { crownDiameter: 5, trunkCircumference: .6, streetDistance: 2.7, southBoundaryDistance: 7, height: 8.5 },
+        { crownDiameter: 6, trunkCircumference: 1.1, streetDistance: 8.3, southBoundaryDistance: 5.7, height: 10.5 },
+      ],
       hedge: { x: -9.25, startZ: 2.5, spacing: 2.25, count: 6 },
       streetHedge: {
         z: 0.55,

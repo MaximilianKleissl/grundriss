@@ -34,6 +34,9 @@ const HAUS_THEME = {
     green: "#6c8654",
     greenDark: "#4f6b44",
     greenLight: "#8e9f63",
+    conifer: "#476552",
+    coniferDark: "#385344",
+    coniferLight: "#597762",
     soil: "#5b4b3b",
     sand: "#e7d3a3",
     pathLight: "#f2e7c9",
@@ -198,7 +201,7 @@ const terraceDiningOpeningWidth = 1.94;
 // Everything outside the house. Requires theme.js and masse.js.
 const siteFeatures = (() => {
   const neighborYellow = "#e2bf58";
-  const neighborOrange = "#d88f4f";
+  const neighborOrange = "#ca6b30";
   const exteriorColors = (wallColor = HAUS_THEME.walls.exterior) => ({
     wallColor,
     roofColor: HAUS_THEME.walls.roof,
@@ -273,7 +276,11 @@ const siteFeatures = (() => {
       },
     },
     garden: {
-      tree: { x: -4.8, z: 8.8 },
+      // Distances from the street edge and the terrace-side (southern) boundary.
+      conifers: [
+        { crownDiameter: 5, trunkCircumference: .6, streetDistance: 2.7, southBoundaryDistance: 7, height: 8.5 },
+        { crownDiameter: 6, trunkCircumference: 1.1, streetDistance: 8.3, southBoundaryDistance: 5.7, height: 10.5 },
+      ],
       hedge: { x: -9.25, startZ: 2.5, spacing: 2.25, count: 6 },
       streetHedge: {
         z: 0.55,
@@ -2744,13 +2751,12 @@ const shrubMaterials = [
   material(HAUS_THEME.garden.greenLight, .94),
   material(HAUS_THEME.garden.greenDark, .94),
 ];
-const treeLeafMaterials = [
-  material(HAUS_THEME.garden.green, .92),
-  material(HAUS_THEME.garden.greenLight, .92),
-  material(HAUS_THEME.garden.greenDark, .92),
+const coniferMaterials = [
+  material(HAUS_THEME.garden.conifer, .93),
+  material(HAUS_THEME.garden.coniferDark, .94),
+  material(HAUS_THEME.garden.coniferLight, .92),
 ];
 const barkMaterial = material(HAUS_THEME.oak.dark, .96);
-const mulchMaterial = material(HAUS_THEME.garden.soil, .98);
 const gardenEdgeMaterial = material(HAUS_THEME.neutrals.stone, .9);
 const gardenSoilMaterial = material(HAUS_THEME.garden.soil, .98);
 const grassMaterials = [
@@ -2774,6 +2780,48 @@ function addGardenSphere(parent, x, y, z, scale, meshMaterial) {
   parent.add(mesh);
   return mesh;
 }
+
+function addConifer(tree, index) {
+  const z = tree.streetDistance;
+  const x = -plotWidthAt(z) / 2 + tree.southBoundaryDistance;
+  const height = tree.height;
+  const crownRadius = tree.crownDiameter / 2;
+  const trunkRadius = tree.trunkCircumference / (2 * Math.PI);
+  const conifer = new THREE.Group();
+  conifer.name = `conifer${index + 1}`;
+  conifer.position.set(x, terrainAt(x, z) + .02, z);
+  gardenGroup.add(conifer);
+
+  const trunkHeight = height * .86;
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(trunkRadius * .55, trunkRadius, trunkHeight + .2, 10),
+    barkMaterial
+  );
+  trunk.position.y = (trunkHeight - .2) / 2;
+  trunk.castShadow = true;
+  trunk.receiveShadow = true;
+  conifer.add(trunk);
+
+  const crownBottom = height * .16;
+  const crownHeight = height - crownBottom;
+  const tierCount = 7;
+  const tierHeight = crownHeight * .36;
+  const tierSpan = crownHeight - tierHeight;
+  for (let tier = 0; tier < tierCount; tier++) {
+    const progress = tier / (tierCount - 1);
+    const mesh = new THREE.Mesh(
+      new THREE.ConeGeometry(crownRadius * (1 - progress * .82), tierHeight, 10),
+      coniferMaterials[tier % coniferMaterials.length]
+    );
+    mesh.position.y = crownBottom + tierSpan * progress + tierHeight / 2;
+    mesh.rotation.y = tier * .9 + index;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    conifer.add(mesh);
+  }
+  return conifer;
+}
+gardenConfig.conifers.forEach((tree, index) => addConifer(tree, index));
 
 function addShrub(x, z, scale = 1, baseHeight = .02, parent = gardenGroup) {
   const shrub = new THREE.Group();
@@ -2965,60 +3013,6 @@ for (let index = 0; index < rearHedgeModuleCount; index++) {
 
 
 // ===== haus-3d/07-baum-vorgarten-hochbeet.js =====
-const treeConfig = gardenConfig.tree;
-const treeGroup = new THREE.Group();
-treeGroup.position.set(treeConfig.x, terrainY(treeConfig.z) + .02, treeConfig.z);
-gardenGroup.add(treeGroup);
-const treeBase = new THREE.Group();
-treeBase.rotation.x = -Math.atan(terrainSlope(treeConfig.z));
-treeGroup.add(treeBase);
-const treeMulch = new THREE.Mesh(
-  new THREE.CylinderGeometry(1.45, 1.45, .06, 24),
-  mulchMaterial
-);
-treeMulch.position.y = .03;
-treeMulch.receiveShadow = true;
-treeBase.add(treeMulch);
-const gardenStoneGeometry = new THREE.DodecahedronGeometry(1, 0);
-const gardenStoneMaterial = material(HAUS_THEME.neutrals.stone, .94);
-[
-  [-1.22, .13, -.15, [.28, .17, .24]],
-  [.98, .13, -.78, [.32, .19, .23]],
-  [.62, .13, 1.18, [.24, .16, .2]],
-].forEach(([x, y, z, scale]) => {
-  const stone = new THREE.Mesh(gardenStoneGeometry, gardenStoneMaterial);
-  stone.position.set(x, y, z);
-  stone.scale.set(scale[0], scale[1], scale[2]);
-  stone.rotation.set(.18, x, -.12);
-  stone.castShadow = true;
-  treeBase.add(stone);
-});
-const treeTrunk = new THREE.Mesh(
-  new THREE.CylinderGeometry(.1, .17, 1.55, 8),
-  barkMaterial
-);
-treeTrunk.position.y = .78;
-treeTrunk.castShadow = true;
-treeGroup.add(treeTrunk);
-[
-  [0, 2.15, 0, [1.05, 1.05, 1.0], 0],
-  [-.63, 1.95, .18, [.72, .76, .72], 1],
-  [.58, 2.05, -.12, [.78, .82, .76], 2],
-  [.05, 2.75, .08, [.7, .74, .7], 1],
-].forEach(([x, y, z, scale, materialIndex]) => {
-  addGardenSphere(treeGroup, x, y, z, scale, treeLeafMaterials[materialIndex]);
-});
-[
-  [1.22, 0],
-  [-1.22, 0],
-  [0, 1.22],
-  [0, -1.22],
-  [.86, .86],
-  [-.86, -.86],
-].forEach(([x, z]) => {
-  addFlowerCluster(treeConfig.x + x, treeConfig.z + z, .08, .72);
-});
-
 const frontBorderConfig = gardenConfig.frontBorder;
 const frontBorder = new THREE.Group();
 frontBorder.position.set(

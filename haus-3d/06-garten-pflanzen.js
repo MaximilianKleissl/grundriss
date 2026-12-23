@@ -9,13 +9,12 @@ const shrubMaterials = [
   material(HAUS_THEME.garden.greenLight, .94),
   material(HAUS_THEME.garden.greenDark, .94),
 ];
-const treeLeafMaterials = [
-  material(HAUS_THEME.garden.green, .92),
-  material(HAUS_THEME.garden.greenLight, .92),
-  material(HAUS_THEME.garden.greenDark, .92),
+const coniferMaterials = [
+  material(HAUS_THEME.garden.conifer, .93),
+  material(HAUS_THEME.garden.coniferDark, .94),
+  material(HAUS_THEME.garden.coniferLight, .92),
 ];
 const barkMaterial = material(HAUS_THEME.oak.dark, .96);
-const mulchMaterial = material(HAUS_THEME.garden.soil, .98);
 const gardenEdgeMaterial = material(HAUS_THEME.neutrals.stone, .9);
 const gardenSoilMaterial = material(HAUS_THEME.garden.soil, .98);
 const grassMaterials = [
@@ -39,6 +38,48 @@ function addGardenSphere(parent, x, y, z, scale, meshMaterial) {
   parent.add(mesh);
   return mesh;
 }
+
+function addConifer(tree, index) {
+  const z = tree.streetDistance;
+  const x = -plotWidthAt(z) / 2 + tree.southBoundaryDistance;
+  const height = tree.height;
+  const crownRadius = tree.crownDiameter / 2;
+  const trunkRadius = tree.trunkCircumference / (2 * Math.PI);
+  const conifer = new THREE.Group();
+  conifer.name = `conifer${index + 1}`;
+  conifer.position.set(x, terrainAt(x, z) + .02, z);
+  gardenGroup.add(conifer);
+
+  const trunkHeight = height * .86;
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(trunkRadius * .55, trunkRadius, trunkHeight + .2, 10),
+    barkMaterial
+  );
+  trunk.position.y = (trunkHeight - .2) / 2;
+  trunk.castShadow = true;
+  trunk.receiveShadow = true;
+  conifer.add(trunk);
+
+  const crownBottom = height * .16;
+  const crownHeight = height - crownBottom;
+  const tierCount = 7;
+  const tierHeight = crownHeight * .36;
+  const tierSpan = crownHeight - tierHeight;
+  for (let tier = 0; tier < tierCount; tier++) {
+    const progress = tier / (tierCount - 1);
+    const mesh = new THREE.Mesh(
+      new THREE.ConeGeometry(crownRadius * (1 - progress * .82), tierHeight, 10),
+      coniferMaterials[tier % coniferMaterials.length]
+    );
+    mesh.position.y = crownBottom + tierSpan * progress + tierHeight / 2;
+    mesh.rotation.y = tier * .9 + index;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    conifer.add(mesh);
+  }
+  return conifer;
+}
+gardenConfig.conifers.forEach((tree, index) => addConifer(tree, index));
 
 function addShrub(x, z, scale = 1, baseHeight = .02, parent = gardenGroup) {
   const shrub = new THREE.Group();
