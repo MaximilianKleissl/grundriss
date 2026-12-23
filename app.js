@@ -1683,6 +1683,8 @@ sun.shadow.camera.left = -40;
 sun.shadow.camera.right = 40;
 sun.shadow.camera.top = 40;
 sun.shadow.camera.bottom = -40;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 300;
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun);
 const sunTarget = new THREE.Object3D();
