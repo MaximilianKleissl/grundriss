@@ -1,4 +1,5 @@
 function applyHouseVariant(type, variantId) {
+  if (state.flight) stopFlight();
   const options = config.variants[type];
   if (!options) throw new Error(`Unbekannte Variantenkategorie: ${type}`);
   const nextVariant = options.find(variant => variant.id === variantId);
@@ -40,17 +41,25 @@ function applyHouseVariant(type, variantId) {
     mesh.scale.y = postHeight / initialHeight;
     mesh.position.y = (groundHeight + deckBottom) / 2 - houseRoot.position.y;
   });
-  terraceStepMeshes.forEach(({ stepMesh, treadMesh, index }) => {
-    const siteZ = terraceGroup.position.z -
-      Math.sin(houseYaw) * terraceConfig.width / 2 +
-      Math.cos(houseYaw) * terraceStepMidLocalZ;
-    const groundHeight = terrainY(siteZ) + .02;
+  const stepGroundHeight =
+    terrainAt(terraceStepGroundPoint.x, terraceStepGroundPoint.z) + .02;
+  terraceStepMeshes.forEach(step => {
     const deckTop = terraceGroup.position.y + .025;
-    const updatedStepRise = Math.max(0, (deckTop - groundHeight) / terraceStepCount);
-    stepMesh.scale.y = terraceStepRise > 0 ? updatedStepRise / terraceStepRise : 1;
-    stepMesh.position.y = .025 - (index + .5) * updatedStepRise;
-    treadMesh.position.y = .025 - index * updatedStepRise -
-      terraceStepTreadThickness / 2 + .005;
+    const updatedStepRise = Math.max(0, (deckTop - stepGroundHeight) / terraceStepCount);
+    const stepTop = .025 - step.index * updatedStepRise;
+    const riseScale = terraceStepRise > 0 ? updatedStepRise / terraceStepRise : 1;
+    [step.stepMesh, step.sideMesh].forEach(mesh => {
+      if (!mesh) return;
+      mesh.scale.y = riseScale;
+      mesh.position.y = stepTop - updatedStepRise / 2;
+    });
+    [step.treadMesh, step.sideTread].forEach(mesh => {
+      if (!mesh) return;
+      mesh.position.y = stepTop - terraceStepTreadThickness / 2 + .005;
+    });
+    (step.leds || []).forEach(mesh => {
+      mesh.position.y = stepTop - .024;
+    });
   });
   activeVariant = { ...activeVariant, [type]: nextVariant };
 

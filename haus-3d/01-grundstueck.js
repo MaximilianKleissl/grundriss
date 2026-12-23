@@ -181,9 +181,11 @@ const windowGlassMaterial = new THREE.MeshBasicMaterial({
   depthWrite: false,
   side: THREE.DoubleSide
 });
-const windowFrameMaterial = material(HAUS_THEME.neutrals.white, .36, .12);
+const windowFrameMaterial = material(HAUS_THEME.neutrals.black, .62, .08);
 const roofMaterial = material(config.roof.material);
 const doorLeafMaterial = material(HAUS_THEME.neutrals.white, .72);
+const doorWoodMaterial = material(HAUS_THEME.oak.surface, .64, .02);
+const doorWoodTrimMaterial = material(HAUS_THEME.oak.dark, .7, .02);
 const doorPanelMaterial = material(HAUS_THEME.neutrals.linen, .8);
 const doorHandleMaterial = material(HAUS_THEME.oak.surface, .38, .55);
 const doorTrackMaterial = material(HAUS_THEME.neutrals.metal, .55, .25);
@@ -210,6 +212,6 @@ houseRoot.add(groundGroup, upperGroup, stairGroup);
 siteGroup.add(houseRoot);
 addTerrainPatch(
   z => [plotWidthAt(z) / 2 - plot.walkwayWidth, plotWidthAt(z) / 2],
-  0, plot.length, walkwayMaterial, 72, 2, .02
+  0, plot.length, walkwayMaterial, 72, 16, .04
 );
 scene.add(siteGroup);

@@ -18,6 +18,7 @@
         <button id="b3D" class="on" type="button" aria-label="3D-Modell">3D</button>
         <button id="b2D" type="button" aria-label="2D-Grundriss">2D</button>
         <button id="bFP" type="button" aria-label="Innenansicht">Innen</button>
+        <button id="bFlight" type="button" aria-label="Automatischer Rundflug">Flug</button>
       </div>
       <div id="floorSelector">
         <b>Etage</b>
@@ -136,6 +137,23 @@
   </div>
   <div id="tip" hidden></div>
   <div id="hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Rechtsklick/2 Finger = verschieben</div>
+  <div id="flightFade" aria-hidden="true"></div>
+  <div id="flightHud" hidden>
+    <div class="flight-head">
+      <span class="flight-badge">Rundflug</span>
+      <span id="flightName">Rundflug</span>
+      <span id="flightProgress">0 %</span>
+    </div>
+    <div class="flight-track"><div id="flightBar"></div></div>
+    <div class="flight-actions">
+      <label class="flight-speed" for="flightSpeed">Tempo
+        <input id="flightSpeed" type="range" min="0.5" max="2.5" step="0.25" value="1.5">
+        <span id="flightSpeedValue">1,5×</span>
+      </label>
+      <button id="flightPause" type="button">Pause</button>
+      <button id="flightStop" type="button">Beenden</button>
+    </div>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>

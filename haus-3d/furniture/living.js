@@ -288,5 +288,6 @@ function buildHallNiche(row, t) {
 
 function buildHiddenDoor(row, t) {
   const { x, y, width, depth, height, color, put } = t;
-  put(x, y, width, depth, 0, height, color);
+  const mesh = put(x, y, width, depth, 0, height, color);
+  if (mesh && row.name && row.name.includes('waagerecht')) mesh.userData.hiddenDoorPanel = true;
 }

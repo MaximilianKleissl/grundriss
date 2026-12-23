@@ -1,19 +1,21 @@
 function view() {
   const cellarOnly = state.mode === 'K';
+  const interiorMode = state.firstPerson || (state.flight && state.flightInterior);
   groundGroup.traverse(object => {
     if (object.userData.variantCategory === 'kitchenIsland') {
       object.visible = object.userData.variantId === activeVariant.kitchenIsland.id;
     }
   });
   plotGroup.visible = !state.plan && !cellarOnly;
-  siteAxesGroup.visible = !state.plan && !state.firstPerson && !cellarOnly;
+  siteAxesGroup.visible = !state.plan && !state.firstPerson && !state.flight && !cellarOnly;
   ground.visible = !state.plan && !cellarOnly;
-  groundGroup.visible = state.mode !== 'O' && !cellarOnly;
-  upperGroup.visible = state.mode !== 'E' && !cellarOnly &&
+  const stairsTransition = state.flight && state.mode === 'S';
+  groundGroup.visible = (stairsTransition || state.mode !== 'O') && !cellarOnly;
+  upperGroup.visible = (stairsTransition || state.mode !== 'E') && !cellarOnly &&
     !(state.plan && state.mode === 'A');
   const showCellar = activeVariant.cellar.enabled && (!state.plan || cellarOnly);
   cellarGroup.visible = showCellar;
-  groundCeilingGroup.visible = state.firstPerson && state.mode === 'E';
+  groundCeilingGroup.visible = interiorMode && (state.mode === 'E' || state.mode === 'S');
   stairGroup.visible = !cellarOnly;
   const foundation = houseRoot.getObjectByName('foundation');
   if (foundation) foundation.visible = !cellarOnly && !(showCellar && !state.plan);
@@ -25,35 +27,36 @@ function view() {
     const doorLeaves = group.getObjectByName('doorLeaves');
     if (doorLeaves) doorLeaves.visible = !state.plan;
   });
-  document.getElementById('doorOpeningControl').hidden = state.plan || cellarOnly;
+  document.getElementById('doorOpeningControl').hidden = state.plan || cellarOnly || state.flight;
   [entranceGroup, terraceGroup, gardenGroup, neighborPropertiesGroup].forEach(group => {
     group.visible = !cellarOnly;
   });
   const roof = upperGroup.getObjectByName('roof');
   const ceiling = upperGroup.getObjectByName('ceiling');
   const atticCeiling = upperGroup.getObjectByName('atticCeiling');
-  const hideRoofForUpperFloor = state.mode === 'O' && !state.plan && !state.firstPerson;
+  const hideRoofForUpperFloor = state.mode === 'O' && !state.plan && !interiorMode;
   if (roof) {
-    roof.visible = state.roof && state.mode !== 'E' && !state.plan && !hideRoofForUpperFloor;
+    roof.visible = state.roof && state.mode !== 'E' && state.mode !== 'S' && !state.plan && !hideRoofForUpperFloor;
   }
   if (ceiling) {
     ceiling.visible = !state.plan && !hideRoofForUpperFloor && state.mode !== 'E' &&
-      (state.roof || (state.firstPerson && state.mode === 'O'));
+      (state.roof || (interiorMode && (state.mode === 'O' || state.mode === 'S')));
   }
   if (atticCeiling) {
-    atticCeiling.visible = state.firstPerson && state.mode === 'O' && !state.plan;
+    atticCeiling.visible = interiorMode && (state.mode === 'O' || state.mode === 'S') && !state.plan;
   }
   ['A', 'E', 'O', 'K'].forEach(key => {
     const activeFloor = state.mode === key || (state.plan && state.mode === 'A' && key === 'E');
     document.getElementById('b' + key).classList.toggle('on', activeFloor);
   });
-  document.getElementById('floorSelector').hidden = state.firstPerson;
+  document.getElementById('floorSelector').hidden = state.firstPerson || state.flight;
   document.getElementById('bK').hidden = !activeVariant.cellar.enabled;
   document.getElementById('bA').hidden = state.plan;
   document.getElementById('bR').hidden = state.plan || cellarOnly;
-  document.getElementById('b3D').classList.toggle('on', !state.plan && !state.firstPerson);
+  document.getElementById('b3D').classList.toggle('on', !state.plan && !state.firstPerson && !state.flight);
   document.getElementById('b2D').classList.toggle('on', state.plan);
   document.getElementById('bFP').classList.toggle('on', state.firstPerson);
+  document.getElementById('bFlight').classList.toggle('on', state.flight);
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
   document.querySelectorAll('[data-floor-plan]').forEach(button => {
@@ -124,6 +127,7 @@ let previousFrame = performance.now();
   const delta = Math.min((now - previousFrame) / 1000, .05);
   previousFrame = now;
 
+  if (state.flight) updateFlight(delta);
   if (state.firstPerson) {
     const forward = new THREE.Vector3(
       -Math.sin(firstPersonYaw),

@@ -166,7 +166,7 @@ function renderDoors(parentGroup, doors, tag = '') {
     pivot.position.set(toWorldX(hingeX), 0, toWorldZ(hingeZ));
     doorLeaves.add(pivot);
 
-    const thickness = .045;
+    const thickness = door.entrance ? .055 : .045;
     const leafCenterX = hingeSign * leafWidth / 2;
     if (door.glazed) {
       const frameWidth = .045;
@@ -184,6 +184,38 @@ function renderDoors(parentGroup, doors, tag = '') {
         addMesh(pivot, new THREE.BoxGeometry(leafWidth, frameWidth, frameDepth),
           windowFrameMaterial, [leafCenterX, frameY, 0]);
       });
+    } else if (door.entrance) {
+      const frameWidth = .12;
+      const innerWidth = leafWidth - frameWidth * 2;
+      const topRailHeight = .14;
+      const bottomRailHeight = .30;
+      const glassBottom = .64;
+      const glassTop = doorHeight - topRailHeight - .01;
+      const glassHeight = glassTop - glassBottom;
+      [-1, 1].forEach(side => {
+        addMesh(pivot, new THREE.BoxGeometry(frameWidth, doorHeight, thickness),
+          doorWoodMaterial, [leafCenterX + side * (leafWidth / 2 - frameWidth / 2), doorHeight / 2, 0]);
+      });
+      addMesh(pivot, new THREE.BoxGeometry(innerWidth, topRailHeight, thickness),
+        doorWoodMaterial, [leafCenterX, doorHeight - topRailHeight / 2, 0]);
+      addMesh(pivot, new THREE.BoxGeometry(innerWidth, bottomRailHeight, thickness),
+        doorWoodMaterial, [leafCenterX, bottomRailHeight / 2, 0]);
+      addMesh(pivot, new THREE.BoxGeometry(innerWidth, glassBottom - bottomRailHeight, thickness),
+        doorWoodMaterial, [leafCenterX, (bottomRailHeight + glassBottom) / 2, 0]);
+      const mullionWidth = .07;
+      const paneWidth = (innerWidth - mullionWidth * 2) / 3;
+      const innerLeft = -innerWidth / 2;
+      for (let pane = 0; pane < 3; pane++) {
+        const paneCenter = innerLeft + pane * (paneWidth + mullionWidth) + paneWidth / 2;
+        addMesh(pivot, new THREE.BoxGeometry(paneWidth, glassHeight, .014),
+          windowGlassMaterial, [leafCenterX + paneCenter, glassBottom + glassHeight / 2, 0]);
+      }
+      for (let mullion = 0; mullion < 2; mullion++) {
+        const mullionCenter = innerLeft + paneWidth + mullionWidth / 2 +
+          mullion * (paneWidth + mullionWidth);
+        addMesh(pivot, new THREE.BoxGeometry(mullionWidth, glassHeight, thickness * .72),
+          doorWoodTrimMaterial, [leafCenterX + mullionCenter, glassBottom + glassHeight / 2, 0]);
+      }
     } else {
       addMesh(pivot, new THREE.BoxGeometry(leafWidth, doorHeight, thickness),
         doorLeafMaterial, [leafCenterX, doorHeight / 2, 0]);
@@ -210,7 +242,7 @@ function renderDoors(parentGroup, doors, tag = '') {
     }
 
     [-1, 1].forEach(face => {
-      if (!door.glazed) {
+      if (!door.glazed && !door.entrance) {
         [0.52, 1.32].forEach(panelY => {
           addMesh(pivot, new THREE.BoxGeometry(leafWidth * .66, .46, .008),
             doorPanelMaterial, [leafCenterX, panelY, face * (thickness / 2 + .004)]);

@@ -34,6 +34,7 @@ function renderPng(camera) {
 }
 
 document.getElementById('bExport').onclick = async event => {
+  if (state.flight) stopFlight();
   const exportButton = event.currentTarget;
   const exportStatus = document.getElementById('exportStatus');
   const settingsPanel = document.getElementById('ui');

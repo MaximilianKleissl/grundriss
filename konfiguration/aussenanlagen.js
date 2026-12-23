@@ -16,6 +16,7 @@ const siteFeatures = (() => {
     terrace: {
       width: 5,
       length: 8,
+      frontOverhang: 2,
       steps: { count: 4, depth: 0.3, width: 2 },
     },
     bungalow: {
@@ -68,7 +69,7 @@ const siteFeatures = (() => {
         baseHeight: 0.18,
         openingWidth: 3.5,
       },
-      frontBorder: { x: -8.8, z: 8, width: 1.6, length: 13.6, flowerCount: 9 },
+      frontBorder: { x: -8.8, z: 7, width: 1.6, length: 11.6, flowerCount: 9 },
       terraceBed: { width: 1.1, length: 6.1, offset: 0.35, grassCount: 9, flowerCount: 5 },
       pathLights: [3, 7, 11, 15, 24.5],
       rearHedge: { startX: -1.75, width: 8.5, depth: 0.9, height: 2, zOffset: 0.7 },

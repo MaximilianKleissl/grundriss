@@ -13,6 +13,7 @@ function focusPlanFloor() {
 }
 
 function setPlanMode(enabled) {
+  if (state.flight) stopFlight();
   if (state.firstPerson) exitFirstPerson();
   state.plan = enabled;
   planCtl.enabled = enabled;
@@ -76,6 +77,7 @@ function setFirstPersonZoom(zoom) {
 }
 
 function enterFirstPerson(roomId) {
+  if (state.flight) stopFlight();
   const viewConfig = config.interiorViews[roomId];
   if (!viewConfig) return;
 

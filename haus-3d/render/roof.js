@@ -7,7 +7,7 @@ const upperRoofHeight = x =>
 
 const groundCeilingGroup = new THREE.Group();
 groundCeilingGroup.name = 'groundCeiling';
-groundCeilingGroup.position.y = F.upper.y;
+groundCeilingGroup.position.y = F.upper.y - .02;
 houseRoot.add(groundCeilingGroup);
 
 function buildGroundCeiling() {

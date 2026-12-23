@@ -1,4 +1,14 @@
-const state = { dim: false, roof: true, lab: false, mode: 'A', firstPerson: false, plan: false, zoom: 1 };
+const state = {
+  dim: false,
+  roof: true,
+  lab: false,
+  mode: 'A',
+  firstPerson: false,
+  plan: false,
+  zoom: 1,
+  flight: false,
+  flightInterior: false
+};
 let firstPersonYaw = 0;
 let firstPersonPitch = 0;
 const pressedKeys = new Set();

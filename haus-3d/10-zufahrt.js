@@ -1,4 +1,4 @@
-const bungalowDrivewayY = z => terrainY(z) + .02;
+const bungalowDrivewayY = (x, z) => terrainAt(x, z) + .03;
 const bungalowDrivewayHalfWidth = plot.walkwayWidth / 2;
 const bungalowDrivewayStartX = plotWidthAt(plot.length) / 2 - bungalowDrivewayHalfWidth;
 const bungalowDrivewayEndX = bungalowDrivewayHalfWidth;
@@ -14,6 +14,8 @@ const bungalowDrivewayControlPoints = [
 const bungalowDrivewayPositions = [];
 const bungalowDrivewayIndices = [];
 const bungalowDrivewaySegments = 32;
+const bungalowDrivewayWidthSegments = 8;
+const bungalowDrivewayStride = bungalowDrivewayWidthSegments + 1;
 for (let i = 0; i <= bungalowDrivewaySegments; i++) {
   const t = i / bungalowDrivewaySegments;
   const u = 1 - t;
@@ -29,16 +31,20 @@ for (let i = 0; i <= bungalowDrivewaySegments; i++) {
   const outerZ = z + nz * bungalowDrivewayHalfWidth;
   const innerX = x - nx * bungalowDrivewayHalfWidth;
   const innerZ = z - nz * bungalowDrivewayHalfWidth;
-  bungalowDrivewayPositions.push(
-    outerX, bungalowDrivewayY(outerZ), outerZ,
-    innerX, bungalowDrivewayY(innerZ), innerZ
-  );
+  for (let j = 0; j <= bungalowDrivewayWidthSegments; j++) {
+    const across = j / bungalowDrivewayWidthSegments;
+    const px = outerX + (innerX - outerX) * across;
+    const pz = outerZ + (innerZ - outerZ) * across;
+    bungalowDrivewayPositions.push(px, bungalowDrivewayY(px, pz), pz);
+  }
   if (i < bungalowDrivewaySegments) {
-    const a = i * 2;
-    const b = a + 1;
-    const c = a + 3;
-    const d = a + 2;
-    bungalowDrivewayIndices.push(a, b, c, a, c, d);
+    for (let j = 0; j < bungalowDrivewayWidthSegments; j++) {
+      const a = i * bungalowDrivewayStride + j;
+      const b = a + 1;
+      const c = b + bungalowDrivewayStride;
+      const d = a + bungalowDrivewayStride;
+      bungalowDrivewayIndices.push(a, b, c, a, c, d);
+    }
   }
 }
 const bungalowDrivewayGeometry = new THREE.BufferGeometry();
@@ -53,9 +59,36 @@ bungalowDrivewayConnection.name = 'bungalowDrivewayConnection';
 bungalowDrivewayConnection.receiveShadow = true;
 plotGroup.add(bungalowDrivewayConnection);
 
-addPlotQuad([
-  [plot.walkwayWidth, bungalowDrivewayY(bungalowStartZ), bungalowStartZ],
-  [0, bungalowDrivewayY(bungalowStartZ), bungalowStartZ],
-  [0, bungalowDrivewayY(bungalowEndZ), bungalowEndZ],
-  [plot.walkwayWidth, bungalowDrivewayY(bungalowEndZ), bungalowEndZ],
-], walkwayMaterial);
+const bungalowDrivewayStraightStartZ = bungalowStartZ;
+const bungalowDrivewayStraightEndZ = bungalowEndZ;
+const bungalowDrivewayStraightRows = 16;
+const bungalowDrivewayStraightPositions = [];
+const bungalowDrivewayStraightIndices = [];
+for (let i = 0; i <= bungalowDrivewayStraightRows; i++) {
+  const z = bungalowDrivewayStraightStartZ +
+    (bungalowDrivewayStraightEndZ - bungalowDrivewayStraightStartZ) * i / bungalowDrivewayStraightRows;
+  for (let j = 0; j <= bungalowDrivewayWidthSegments; j++) {
+    const x = plot.walkwayWidth * j / bungalowDrivewayWidthSegments;
+    bungalowDrivewayStraightPositions.push(x, bungalowDrivewayY(x, z), z);
+  }
+  if (i < bungalowDrivewayStraightRows) {
+    for (let j = 0; j < bungalowDrivewayWidthSegments; j++) {
+      const a = i * bungalowDrivewayStride + j;
+      const b = a + 1;
+      const c = b + bungalowDrivewayStride;
+      const d = a + bungalowDrivewayStride;
+      bungalowDrivewayStraightIndices.push(a, b, c, a, c, d);
+    }
+  }
+}
+const bungalowDrivewayStraightGeometry = new THREE.BufferGeometry();
+bungalowDrivewayStraightGeometry.setAttribute(
+  'position',
+  new THREE.Float32BufferAttribute(bungalowDrivewayStraightPositions, 3)
+);
+bungalowDrivewayStraightGeometry.setIndex(bungalowDrivewayStraightIndices);
+bungalowDrivewayStraightGeometry.computeVertexNormals();
+const bungalowDriveway = new THREE.Mesh(bungalowDrivewayStraightGeometry, walkwayMaterial);
+bungalowDriveway.name = 'bungalowDriveway';
+bungalowDriveway.receiveShadow = true;
+plotGroup.add(bungalowDriveway);

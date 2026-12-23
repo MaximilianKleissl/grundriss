@@ -156,3 +156,53 @@ for (let index = 0; index < terraceBedConfig.flowerCount; index++) {
     .85
   );
 }
+
+const flagstoneMaterials = [
+  material('#a8a296', .94),
+  material('#969287', .95),
+  material('#b3ada0', .94),
+];
+const flagstoneGeometry = new THREE.CylinderGeometry(1, .9, .055, 7);
+const flagstoneGroup = new THREE.Group();
+flagstoneGroup.name = 'flagstonePaths';
+gardenGroup.add(flagstoneGroup);
+const flagstonePaths = [
+  [
+    [-6.05, 12.35], [-5.85, 11.65], [-5.5, 10.95], [-5.0, 10.35],
+    [-4.35, 9.85], [-3.7, 9.25], [-3.2, 8.45], [-2.9, 7.55],
+    [-2.7, 6.65], [-2.6, 5.75], [-2.55, 4.85],
+  ],
+  [
+    [-5.5, 10.95], [-5.9, 10.2], [-5.75, 9.4], [-5.1, 8.75],
+    [-4.9, 7.95], [-4.65, 7.1], [-4.5, 6.2], [-4.8, 5.35],
+    [-5.45, 4.65], [-6.15, 4.15],
+  ],
+];
+let flagstoneIndex = 0;
+flagstonePaths.forEach(path => {
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x0, z0] = path[i];
+    const [x1, z1] = path[i + 1];
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    const count = Math.max(1, Math.round(length / .68));
+    for (let k = 0; k < count; k++) {
+      const t = (k + .5) / count;
+      const x = x0 + (x1 - x0) * t + Math.sin(flagstoneIndex * 2.4) * .05;
+      const z = z0 + (z1 - z0) * t + Math.cos(flagstoneIndex * 1.7) * .05;
+      const size = .25 + (flagstoneIndex % 3) * .028;
+      const stone = new THREE.Mesh(
+        flagstoneGeometry,
+        flagstoneMaterials[flagstoneIndex % flagstoneMaterials.length]
+      );
+      stone.position.set(x, terrainAt(x, z) + .02 + .025, z);
+      stone.scale.set(size, 1, size * .82);
+      stone.rotation.order = 'YXZ';
+      stone.rotation.y = flagstoneIndex * .93;
+      stone.rotation.x = -Math.atan(terrainSlope(x, z));
+      stone.castShadow = true;
+      stone.receiveShadow = true;
+      flagstoneGroup.add(stone);
+      flagstoneIndex++;
+    }
+  }
+});
