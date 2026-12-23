@@ -127,8 +127,15 @@ window.HAUS_FLUG = (() => {
   ];
 
   const livingToTerrace = [
-    g(4.7, 6.55, [6.4, 7.2, 1.25], { duration: 1.0 }),
-    g(5.5, 6.45, [5.5, 8.25, 1.15], { name: 'Wohnen / Essen', duration: 1.0 }),
+    g(4.25, 5.98, [2.4, 7.15, 1.25], { name: 'Wohnzimmer', duration: 1.0 }),
+    g(3.15, 6.02, [1.35, 7.55, 1.25], { duration: 1.0 }),
+    g(2.05, 6.2, [0.72, 7.7, 1.35], { duration: 1.0 }),
+    g(1.5, 7.0, [0.72, 7.65, 1.3], { duration: 1.0 }),
+    g(1.55, 8.15, [1.65, 9.35, 1.15], { duration: 1.0 }),
+    g(2.55, 8.7, [2.55, 9.55, 1.05], { duration: 0.9 }),
+    g(4.35, 8.25, [5.2, 7.5, 1.1], { duration: 1.0 }),
+    g(5.25, 7.45, [5.6, 8.15, 1.1], { duration: 0.9 }),
+    g(5.5, 6.45, [5.5, 8.25, 1.15], { name: 'Essen', duration: 1.0 }),
     g(6.45, 6.55, [6.5, 8.4, 1.1], { duration: 1.0 }),
     g(7.45, 6.72, [8.3, 7.3, 1.25], { duration: 1.0 }),
     g(7.95, 7.15, [9.6, 7.3, 1.25], { duration: 0.9 }),
@@ -225,7 +232,7 @@ window.HAUS_FLUG = (() => {
     stair(3.16, 1.85, 2.5, [3.16, 3.0, 1.45], { duration: 1.0 }),
     { frame: 'house', at: [3.16, 2.62], height: 1.6, floor: 'ground', interior: true, look: houseLook(3.35, 4.1, 'ground', 1.5), fov: 70, duration: 0.9 },
 
-    // Küche, HWR, Wohnen/Essen, Terrasse
+    // Küche, HWR, Wohnzimmer, Essen, Terrasse
     g(3.35, 3.85, [4.45, 4.1, 1.45], { duration: 1.0 }),
     g(3.8, 4.15, [5.5, 4.1, 1.35], { duration: 0.9 }),
     g(4.55, 4.12, [6.4, 4.1, 1.3], { name: 'Küche', duration: 1.1 }),
@@ -349,7 +356,7 @@ window.HAUS_FLUG = (() => {
     stair(2.0, 3.71, 2.28, [2.9, 3.71, 1.8], { duration: 0.9 }),
     { frame: 'house', at: [2.55, 3.71], height: 1.6, floor: 'ground', interior: true, look: houseLook(3.7, 4.1, 'ground', 1.5), duration: 0.9, fov: 70 },
 
-    // Küche, Wohnen/Essen, Terrasse
+    // Küche, Wohnzimmer, Essen, Terrasse
     g(3.2, 4.15, [4.8, 4.0, 1.45], { duration: 0.9 }),
     g(4.35, 4.18, [6.5, 3.75, 1.25], { name: 'Küche', duration: 1.0 }),
     g(4.5, 4.65, [6.5, 4.9, 1.15], { duration: 1.0 }),

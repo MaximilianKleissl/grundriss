@@ -1371,8 +1371,15 @@ window.HAUS_FLUG = (() => {
   ];
 
   const livingToTerrace = [
-    g(4.7, 6.55, [6.4, 7.2, 1.25], { duration: 1.0 }),
-    g(5.5, 6.45, [5.5, 8.25, 1.15], { name: 'Wohnen / Essen', duration: 1.0 }),
+    g(4.25, 5.98, [2.4, 7.15, 1.25], { name: 'Wohnzimmer', duration: 1.0 }),
+    g(3.15, 6.02, [1.35, 7.55, 1.25], { duration: 1.0 }),
+    g(2.05, 6.2, [0.72, 7.7, 1.35], { duration: 1.0 }),
+    g(1.5, 7.0, [0.72, 7.65, 1.3], { duration: 1.0 }),
+    g(1.55, 8.15, [1.65, 9.35, 1.15], { duration: 1.0 }),
+    g(2.55, 8.7, [2.55, 9.55, 1.05], { duration: 0.9 }),
+    g(4.35, 8.25, [5.2, 7.5, 1.1], { duration: 1.0 }),
+    g(5.25, 7.45, [5.6, 8.15, 1.1], { duration: 0.9 }),
+    g(5.5, 6.45, [5.5, 8.25, 1.15], { name: 'Essen', duration: 1.0 }),
     g(6.45, 6.55, [6.5, 8.4, 1.1], { duration: 1.0 }),
     g(7.45, 6.72, [8.3, 7.3, 1.25], { duration: 1.0 }),
     g(7.95, 7.15, [9.6, 7.3, 1.25], { duration: 0.9 }),
@@ -1469,7 +1476,7 @@ window.HAUS_FLUG = (() => {
     stair(3.16, 1.85, 2.5, [3.16, 3.0, 1.45], { duration: 1.0 }),
     { frame: 'house', at: [3.16, 2.62], height: 1.6, floor: 'ground', interior: true, look: houseLook(3.35, 4.1, 'ground', 1.5), fov: 70, duration: 0.9 },
 
-    // Küche, HWR, Wohnen/Essen, Terrasse
+    // Küche, HWR, Wohnzimmer, Essen, Terrasse
     g(3.35, 3.85, [4.45, 4.1, 1.45], { duration: 1.0 }),
     g(3.8, 4.15, [5.5, 4.1, 1.35], { duration: 0.9 }),
     g(4.55, 4.12, [6.4, 4.1, 1.3], { name: 'Küche', duration: 1.1 }),
@@ -1593,7 +1600,7 @@ window.HAUS_FLUG = (() => {
     stair(2.0, 3.71, 2.28, [2.9, 3.71, 1.8], { duration: 0.9 }),
     { frame: 'house', at: [2.55, 3.71], height: 1.6, floor: 'ground', interior: true, look: houseLook(3.7, 4.1, 'ground', 1.5), duration: 0.9, fov: 70 },
 
-    // Küche, Wohnen/Essen, Terrasse
+    // Küche, Wohnzimmer, Essen, Terrasse
     g(3.2, 4.15, [4.8, 4.0, 1.45], { duration: 0.9 }),
     g(4.35, 4.18, [6.5, 3.75, 1.25], { name: 'Küche', duration: 1.0 }),
     g(4.5, 4.65, [6.5, 4.9, 1.15], { duration: 1.0 }),
@@ -5529,6 +5536,13 @@ function floorPoint(x, y, height) {
   return houseRoot.localToWorld(new THREE.Vector3(x, height, y));
 }
 
+function firstPersonCameraY(x, y) {
+  const inHouse = x >= 0 && x <= plot.houseWidth && y >= 0 && y <= plot.houseLength;
+  if (inHouse) return (state.mode === 'O' ? F.upper.y : 0) + 1.6;
+  const sitePoint = siteGroup.worldToLocal(floorPoint(x, y, 0));
+  return terrainAt(sitePoint.x, sitePoint.z) - houseRoot.position.y + 1.6;
+}
+
 function updateFirstPersonControls(x, y, yaw) {
   const yawDegrees = ((THREE.MathUtils.radToDeg(yaw - houseWorldYaw) + 180) % 360 + 360) % 360 - 180;
   const values = {
@@ -5546,13 +5560,12 @@ function updateFirstPersonControls(x, y, yaw) {
 }
 
 function updateFirstPersonView() {
-  const floorHeight = state.mode === 'O' ? F.upper.y : 0;
   const x = Number(document.getElementById('fpX').value);
   const y = Number(document.getElementById('fpY').value);
   const yaw = Number(document.getElementById('fpYaw').value);
   if (![x, y, yaw].every(Number.isFinite)) return;
 
-  cam.position.copy(floorPoint(x, y, floorHeight + 1.6));
+  cam.position.copy(floorPoint(x, y, firstPersonCameraY(x, y)));
   firstPersonYaw = THREE.MathUtils.degToRad(yaw) + houseWorldYaw;
   firstPersonPitch = 0;
   cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
@@ -5576,8 +5589,7 @@ function enterFirstPerson(roomId) {
   ren.shadowMap.enabled = true;
   state.firstPerson = true;
   state.mode = viewConfig.floor === 'upper' ? 'O' : 'E';
-  const floorHeight = viewConfig.floor === 'upper' ? F.upper.y : 0;
-  const position = floorPoint(viewConfig.x, viewConfig.y, floorHeight + 1.6);
+  const position = floorPoint(viewConfig.x, viewConfig.y, firstPersonCameraY(viewConfig.x, viewConfig.y));
 
   cam.position.copy(position);
   firstPersonYaw = THREE.MathUtils.degToRad(viewConfig.yaw) + houseWorldYaw;
@@ -5595,7 +5607,7 @@ function enterFirstPerson(roomId) {
   document.getElementById('bFP').classList.add('on');
   updateFirstPersonControls(viewConfig.x, viewConfig.y, firstPersonYaw);
   document.getElementById('hint').textContent =
-    'Klicken = Maussteuerung · WASD/ Pfeiltasten = laufen · Esc = Maus loslassen';
+    'Klicken = Maussteuerung · WASD/Pfeiltasten = innen & außen laufen · Esc = Maus loslassen';
   view();
 }
 
@@ -6687,12 +6699,16 @@ let previousFrame = performance.now();
     if (movement.lengthSq() > 0) {
       movement.normalize().multiplyScalar(1.8 * delta);
       cam.position.add(movement);
+      const sitePosition = siteGroup.worldToLocal(cam.position.clone());
+      sitePosition.z = THREE.MathUtils.clamp(sitePosition.z, .25, plot.length - .25);
+      const halfWidth = plotWidthAt(sitePosition.z) / 2 - .25;
+      sitePosition.x = THREE.MathUtils.clamp(sitePosition.x, -halfWidth, halfWidth);
+      cam.position.copy(siteGroup.localToWorld(sitePosition));
       const localPosition = houseRoot.worldToLocal(cam.position.clone());
-      const x = THREE.MathUtils.clamp(localPosition.x, 0, plot.houseWidth);
-      const y = THREE.MathUtils.clamp(localPosition.z, 0, plot.houseLength);
-      localPosition.x = x;
-      localPosition.z = y;
+      localPosition.y = firstPersonCameraY(localPosition.x, localPosition.z);
       cam.position.copy(houseRoot.localToWorld(localPosition));
+      const x = localPosition.x;
+      const y = localPosition.z;
       document.getElementById('fpX').value = x.toFixed(2);
       document.getElementById('fpXRange').value = String(x);
       document.getElementById('fpY').value = y.toFixed(2);

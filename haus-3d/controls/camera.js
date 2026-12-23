@@ -39,6 +39,13 @@ function floorPoint(x, y, height) {
   return houseRoot.localToWorld(new THREE.Vector3(x, height, y));
 }
 
+function firstPersonCameraY(x, y) {
+  const inHouse = x >= 0 && x <= plot.houseWidth && y >= 0 && y <= plot.houseLength;
+  if (inHouse) return (state.mode === 'O' ? F.upper.y : 0) + 1.6;
+  const sitePoint = siteGroup.worldToLocal(floorPoint(x, y, 0));
+  return terrainAt(sitePoint.x, sitePoint.z) - houseRoot.position.y + 1.6;
+}
+
 function updateFirstPersonControls(x, y, yaw) {
   const yawDegrees = ((THREE.MathUtils.radToDeg(yaw - houseWorldYaw) + 180) % 360 + 360) % 360 - 180;
   const values = {
@@ -56,13 +63,12 @@ function updateFirstPersonControls(x, y, yaw) {
 }
 
 function updateFirstPersonView() {
-  const floorHeight = state.mode === 'O' ? F.upper.y : 0;
   const x = Number(document.getElementById('fpX').value);
   const y = Number(document.getElementById('fpY').value);
   const yaw = Number(document.getElementById('fpYaw').value);
   if (![x, y, yaw].every(Number.isFinite)) return;
 
-  cam.position.copy(floorPoint(x, y, floorHeight + 1.6));
+  cam.position.copy(floorPoint(x, y, firstPersonCameraY(x, y)));
   firstPersonYaw = THREE.MathUtils.degToRad(yaw) + houseWorldYaw;
   firstPersonPitch = 0;
   cam.rotation.set(firstPersonPitch, firstPersonYaw, 0, 'YXZ');
@@ -86,8 +92,7 @@ function enterFirstPerson(roomId) {
   ren.shadowMap.enabled = true;
   state.firstPerson = true;
   state.mode = viewConfig.floor === 'upper' ? 'O' : 'E';
-  const floorHeight = viewConfig.floor === 'upper' ? F.upper.y : 0;
-  const position = floorPoint(viewConfig.x, viewConfig.y, floorHeight + 1.6);
+  const position = floorPoint(viewConfig.x, viewConfig.y, firstPersonCameraY(viewConfig.x, viewConfig.y));
 
   cam.position.copy(position);
   firstPersonYaw = THREE.MathUtils.degToRad(viewConfig.yaw) + houseWorldYaw;
@@ -105,7 +110,7 @@ function enterFirstPerson(roomId) {
   document.getElementById('bFP').classList.add('on');
   updateFirstPersonControls(viewConfig.x, viewConfig.y, firstPersonYaw);
   document.getElementById('hint').textContent =
-    'Klicken = Maussteuerung · WASD/ Pfeiltasten = laufen · Esc = Maus loslassen';
+    'Klicken = Maussteuerung · WASD/Pfeiltasten = innen & außen laufen · Esc = Maus loslassen';
   view();
 }
 
