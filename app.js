@@ -647,6 +647,31 @@ window.HAUS_KONFIGURATION.interiorViews.ankleide = { floor: "upper", x: 6.53, y:
 
 
 // ===== konfiguration/waende.js =====
+// Wall between the staircase and the HWR. The openings leave everything
+// below the walking surface open, so the space under the stairs stays
+// accessible from the HWR.
+const stairToHwrWall = (() => {
+  const s = window.HAUS_KONFIGURATION.stairs;
+  const dy = (s.entry - s.landing) / s.steps;
+  const openings = [opening(s.outer, s.landing - s.outer, 0, s.height)];
+  for (let i = 0; i < s.steps; i++) {
+    openings.push(opening(
+      s.landing + dy * i,
+      dy,
+      0,
+      s.height + s.height * (i + 1) / s.steps
+    ));
+  }
+  return {
+    name: "Wand Treppe–HWR (über der Treppe)",
+    x: s.runB.start + s.runB.width,
+    y: s.outer,
+    width: innerWallThickness,
+    depth: s.entry - s.outer,
+    openings,
+  };
+})();
+
 window.HAUS_KONFIGURATION.walls = {
   ground: [
     {
@@ -730,6 +755,7 @@ window.HAUS_KONFIGURATION.walls = {
       depth: innerWallThickness,
       openings: [],
     },
+    stairToHwrWall,
   ],
   upperOuter: [
     {
