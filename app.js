@@ -313,7 +313,7 @@ window.HAUS_KONFIGURATION = (() => {
       ground: { s: 130.2, y: 0 },
       upper: { s: 126.6, y: 2.7 },
     },
-    solarSite: { latitude: 52.38, longitude: 12.92, timeOffsetHours: -3 },
+    solarSite: { latitude: 52.38, longitude: 12.92, timeOffsetHours: 0, plotBearing: 62 },
     // Boundaries and natural grade from the official site plan (260084.DWG),
     // simplified to a symmetric trapezoid (about 605 m²).
     plot: {
@@ -4216,7 +4216,7 @@ siteAxesGroup.add(new THREE.ArrowHelper(
   .7,
   .32
 ));
-const gradeLabel = textSprite('Z+ bergauf · +2,04 m', null, 512, 160, 2.2, '#a5362b');
+const gradeLabel = textSprite(`Z+ bergauf · +${(plot.slope * plot.length).toFixed(2).replace('.', ',')} m`, null, 512, 160, 2.2, '#a5362b');
 gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
 gradeLabel.position.y += .5;
 gradeLabel.position.x -= 1.1;
@@ -6080,7 +6080,7 @@ function calculateSunPosition(dayOfYear, localTimeHours) {
     .00148 * Math.sin(3 * gamma);
   const solarTimeMinutes = solarTimeHours * 60 + equationOfTimeMinutes +
     4 * (longitude - timezoneOffsetHours * 15);
-  const hourAngle = THREE.MathUtils.degToRad(180 - solarTimeMinutes / 4);
+  const hourAngle = THREE.MathUtils.degToRad(solarTimeMinutes / 4 - 180);
   const elevation = Math.asin(THREE.MathUtils.clamp(
     Math.sin(latitude) * Math.sin(declination) +
     Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle),
@@ -6098,13 +6098,14 @@ function updateLighting() {
   const dayOfYear = Number(document.getElementById('seasonDay').value);
   const localTimeHours = Number(document.getElementById('dayTime').value);
   const { azimuth, elevation } = calculateSunPosition(dayOfYear, localTimeHours);
-  const distance = 20;
+  const distance = 150;
   const horizontalDistance = Math.cos(elevation) * distance;
+  const relative = azimuth - THREE.MathUtils.degToRad(config.solarSite.plotBearing);
   sun.position.set(
-    sunTarget.position.x + Math.sin(azimuth) * horizontalDistance,
-    sunTarget.position.y + Math.sin(elevation) * distance,
-    sunTarget.position.z + Math.cos(azimuth) * horizontalDistance
-  );
+    -Math.sin(relative) * horizontalDistance,
+    Math.sin(elevation) * distance,
+    Math.cos(relative) * horizontalDistance
+  ).applyQuaternion(siteGroup.quaternion).add(sunTarget.position);
   sun.intensity = Number(document.getElementById('sunStrength').value) *
     THREE.MathUtils.clamp(Math.sin(elevation) * 1.5, 0, 1);
   ambientLight.intensity = Number(document.getElementById('ambientStrength').value);

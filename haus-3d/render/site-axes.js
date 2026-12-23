@@ -28,7 +28,7 @@ siteAxesGroup.add(new THREE.ArrowHelper(
   .7,
   .32
 ));
-const gradeLabel = textSprite('Z+ bergauf · +2,04 m', null, 512, 160, 2.2, '#a5362b');
+const gradeLabel = textSprite(`Z+ bergauf · +${(plot.slope * plot.length).toFixed(2).replace('.', ',')} m`, null, 512, 160, 2.2, '#a5362b');
 gradeLabel.position.copy(gradeStart).addScaledVector(gradeVector, .5);
 gradeLabel.position.y += .5;
 gradeLabel.position.x -= 1.1;

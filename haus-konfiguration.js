@@ -11,7 +11,7 @@ window.HAUS_KONFIGURATION = (() => {
       ground: { s: 130.2, y: 0 },
       upper: { s: 126.6, y: 2.7 },
     },
-    solarSite: { latitude: 52.38, longitude: 12.92, timeOffsetHours: -3 },
+    solarSite: { latitude: 52.38, longitude: 12.92, timeOffsetHours: 0, plotBearing: 62 },
     // Boundaries and natural grade from the official site plan (260084.DWG),
     // simplified to a symmetric trapezoid (about 605 m²).
     plot: {
