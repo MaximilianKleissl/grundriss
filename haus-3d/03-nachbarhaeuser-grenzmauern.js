@@ -1,11 +1,10 @@
 function addNeighborHouse(side, appearance) {
-  const frontZ = neighborConfig.streetSetback;
-  const houseSpanX = neighborConfig.houseLength;
-  const houseSpanZ = neighborConfig.houseWidth;
-  const eavesHeight = neighborConfig.eavesHeight + neighborConfig.heightIncrease;
-  const roofRise = neighborConfig.roofRise;
-  const secondStoryWindowY =
-    neighborConfig.eavesHeight + neighborConfig.heightIncrease / 2 + .05;
+  const frontZ = appearance.streetSetback;
+  const houseSpanX = appearance.houseLength;
+  const houseSpanZ = appearance.houseWidth;
+  const eavesHeight = appearance.eavesHeight;
+  const roofRise = appearance.roofRise;
+  const secondStoryWindowY = eavesHeight - 1.15;
   const wallMaterial = material(appearance.wallColor, .9);
   wallMaterial.side = THREE.DoubleSide;
   const roofMaterial = material(appearance.roofColor, .86);
@@ -70,31 +69,40 @@ function addNeighborHouse(side, appearance) {
       addNeighborWindow(house, x, y, -.045, 1.15, 1.25);
     });
   });
-  [-1.15, 1.15].forEach(x => {
-    addNeighborWindow(
-      house,
-      x,
-      eavesHeight + .62,
-      -.045,
-      .72,
-      .72
-    );
-  });
   addNeighborWindow(
     house,
     0,
-    secondStoryWindowY,
+    eavesHeight + .9,
     houseSpanZ / 2,
     .8,
     .9,
     side,
     houseSpanX
   );
+
+  appearance.annexes.forEach(({ z0, z1, depth, height }) => {
+    const midZ = (z0 + z1) / 2;
+    const bottom = plot.slope * z0;
+    const top = plot.slope * midZ + height;
+    addSiteBox(
+      neighborPropertiesGroup,
+      depth,
+      top - bottom,
+      z1 - z0,
+      wallMaterial,
+      side * (plotWidthAt(midZ) / 2 + depth / 2),
+      (top + bottom) / 2,
+      midZ
+    );
+  });
 }
 
 addNeighborHouse(-1, neighborConfig.houses.terraceSide);
 addNeighborHouse(1, neighborConfig.houses.drivewaySide);
-const terraceSideWallStartZ = neighborConfig.streetSetback + neighborConfig.houseWidth;
+// Each rear wall starts where that neighbour's last building ends.
+const builtUntil = house => Math.max(...house.annexes.map(annex => annex.z1));
+const terraceSideWallStartZ = builtUntil(neighborConfig.houses.terraceSide);
+const drivewaySideWallStartZ = builtUntil(neighborConfig.houses.drivewaySide);
 const terraceSideWallEndZ = plot.length;
 const terraceSideWallStartX = -plotWidthAt(terraceSideWallStartZ) / 2;
 const terraceSideWallEndX = -plotWidthAt(terraceSideWallEndZ) / 2;
@@ -149,12 +157,12 @@ addBoundaryWall(
   terraceSideWallMaterial,
   'terraceSideRearBoundaryWall'
 );
-const drivewaySideWallStartX = plotWidthAt(terraceSideWallStartZ) / 2;
+const drivewaySideWallStartX = plotWidthAt(drivewaySideWallStartZ) / 2;
 const drivewaySideWallEndX = plotWidthAt(terraceSideWallEndZ) / 2;
 addBoundaryWall(
   neighborPropertiesGroup,
   drivewaySideWallStartX,
-  terraceSideWallStartZ,
+  drivewaySideWallStartZ,
   drivewaySideWallEndX,
   terraceSideWallEndZ,
   neighborConfig.drivewaySideBoundaryWallHeight,

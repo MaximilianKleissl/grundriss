@@ -50,16 +50,31 @@ const siteFeatures = (() => {
       eavesHeight: 3,
       heightIncrease: 3,
       roofRise: 1.9,
-      rearBoundaryWallHeight: 4,
+      rearBoundaryWallHeight: 1,
       rearBoundaryWallThickness: 0.2,
       drivewaySideBoundaryWallHeight: 1,
       houses: {
-        terraceSide: exteriorColors(),
-        drivewaySide: exteriorColors(),
+        // From the site plan. houseWidth: along the boundary, houseLength:
+        // away from it. annexes: flat-roofed, from z0 to z1 on the boundary.
+        terraceSide: {
+          ...exteriorColors(),
+          streetSetback: 3.6, houseWidth: 8.6, houseLength: 8.5,
+          eavesHeight: 4.9, roofRise: 4.1,
+          annexes: [
+            { z0: 12.2, z1: 16.9, depth: 7.5, height: 3.8 },
+            { z0: 16.9, z1: 23.8, depth: 7, height: 4.45 },
+          ],
+        },
+        drivewaySide: {
+          ...exteriorColors(),
+          streetSetback: 2.9, houseWidth: 9, houseLength: 11,
+          eavesHeight: 4.8, roofRise: 4.4,
+          annexes: [{ z0: 11.9, z1: 15.2, depth: 3.3, height: 3.9 }],
+        },
       },
     },
     garden: {
-      tree: { x: -6.8, z: 8.2 },
+      tree: { x: -4.8, z: 8.8 },
       hedge: { x: -9.25, startZ: 2.5, spacing: 2.25, count: 6 },
       streetHedge: {
         z: 0.55,

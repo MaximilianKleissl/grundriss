@@ -1,4 +1,3 @@
-
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(100, 140),
   new THREE.MeshStandardMaterial({ color: new THREE.Color(dark ? HAUS_THEME.garden.greenDark : HAUS_THEME.scene.grass).convertSRGBToLinear(), roughness: 1 })
@@ -91,7 +90,7 @@ function addTerrainSkirt(pointAt, segments, meshMaterial) {
 }
 addTerrainPatch(
   z => { const half = plotWidthAt(z) / 2; return [-half, half]; },
-  0, plot.length, plotGrassMaterial, 72, 24
+  0, plot.length, plotGrassMaterial, 72, 96
 );
 addTerrainSkirt(t => {
   const half = plotWidthAt(0) / 2;

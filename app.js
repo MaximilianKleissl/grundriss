@@ -247,16 +247,31 @@ const siteFeatures = (() => {
       eavesHeight: 3,
       heightIncrease: 3,
       roofRise: 1.9,
-      rearBoundaryWallHeight: 4,
+      rearBoundaryWallHeight: 1,
       rearBoundaryWallThickness: 0.2,
       drivewaySideBoundaryWallHeight: 1,
       houses: {
-        terraceSide: exteriorColors(),
-        drivewaySide: exteriorColors(),
+        // From the site plan. houseWidth: along the boundary, houseLength:
+        // away from it. annexes: flat-roofed, from z0 to z1 on the boundary.
+        terraceSide: {
+          ...exteriorColors(),
+          streetSetback: 3.6, houseWidth: 8.6, houseLength: 8.5,
+          eavesHeight: 4.9, roofRise: 4.1,
+          annexes: [
+            { z0: 12.2, z1: 16.9, depth: 7.5, height: 3.8 },
+            { z0: 16.9, z1: 23.8, depth: 7, height: 4.45 },
+          ],
+        },
+        drivewaySide: {
+          ...exteriorColors(),
+          streetSetback: 2.9, houseWidth: 9, houseLength: 11,
+          eavesHeight: 4.8, roofRise: 4.4,
+          annexes: [{ z0: 11.9, z1: 15.2, depth: 3.3, height: 3.9 }],
+        },
       },
     },
     garden: {
-      tree: { x: -6.8, z: 8.2 },
+      tree: { x: -4.8, z: 8.8 },
       hedge: { x: -9.25, startZ: 2.5, spacing: 2.25, count: 6 },
       streetHedge: {
         z: 0.55,
@@ -289,16 +304,18 @@ window.HAUS_KONFIGURATION = (() => {
       ground: { s: 130.2, y: 0 },
       upper: { s: 126.6, y: 2.7 },
     },
-    solarSite: { latitude: 51, longitude: 10, timeOffsetHours: -3 },
+    solarSite: { latitude: 52.38, longitude: 12.92, timeOffsetHours: -3 },
+    // Boundaries and natural grade from the official site plan (260084.DWG),
+    // simplified to a symmetric trapezoid (about 605 m²).
     plot: {
       length: 29.1,
-      widthAtStreet: 21.1,
-      widthAtRear: 20.5,
+      widthAtStreet: 21.4,
+      widthAtRear: 20.2,
       sideSetback: 4,
       rearSetback: 0,
       walkwayWidth: 3.5,
       frontRoadLength: 6,
-      slope: 0.07,
+      slope: 0.074,
       rotation: 45,
       houseRotation: 180,
       houseWidth: 8.5,
@@ -1666,7 +1683,6 @@ sun.target = sunTarget;
 
 
 // ===== haus-3d/01-grundstueck.js =====
-
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(100, 140),
   new THREE.MeshStandardMaterial({ color: new THREE.Color(dark ? HAUS_THEME.garden.greenDark : HAUS_THEME.scene.grass).convertSRGBToLinear(), roughness: 1 })
@@ -1759,7 +1775,7 @@ function addTerrainSkirt(pointAt, segments, meshMaterial) {
 }
 addTerrainPatch(
   z => { const half = plotWidthAt(z) / 2; return [-half, half]; },
-  0, plot.length, plotGrassMaterial, 72, 24
+  0, plot.length, plotGrassMaterial, 72, 96
 );
 addTerrainSkirt(t => {
   const half = plotWidthAt(0) / 2;
@@ -1883,7 +1899,6 @@ addTerrainPatch(
   0, plot.length, walkwayMaterial, 72, 16, .04
 );
 scene.add(siteGroup);
-
 
 // ===== haus-3d/02-fundament-nachbarfenster.js =====
 
@@ -2034,13 +2049,12 @@ function addNeighborWindow(
 
 // ===== haus-3d/03-nachbarhaeuser-grenzmauern.js =====
 function addNeighborHouse(side, appearance) {
-  const frontZ = neighborConfig.streetSetback;
-  const houseSpanX = neighborConfig.houseLength;
-  const houseSpanZ = neighborConfig.houseWidth;
-  const eavesHeight = neighborConfig.eavesHeight + neighborConfig.heightIncrease;
-  const roofRise = neighborConfig.roofRise;
-  const secondStoryWindowY =
-    neighborConfig.eavesHeight + neighborConfig.heightIncrease / 2 + .05;
+  const frontZ = appearance.streetSetback;
+  const houseSpanX = appearance.houseLength;
+  const houseSpanZ = appearance.houseWidth;
+  const eavesHeight = appearance.eavesHeight;
+  const roofRise = appearance.roofRise;
+  const secondStoryWindowY = eavesHeight - 1.15;
   const wallMaterial = material(appearance.wallColor, .9);
   wallMaterial.side = THREE.DoubleSide;
   const roofMaterial = material(appearance.roofColor, .86);
@@ -2105,31 +2119,40 @@ function addNeighborHouse(side, appearance) {
       addNeighborWindow(house, x, y, -.045, 1.15, 1.25);
     });
   });
-  [-1.15, 1.15].forEach(x => {
-    addNeighborWindow(
-      house,
-      x,
-      eavesHeight + .62,
-      -.045,
-      .72,
-      .72
-    );
-  });
   addNeighborWindow(
     house,
     0,
-    secondStoryWindowY,
+    eavesHeight + .9,
     houseSpanZ / 2,
     .8,
     .9,
     side,
     houseSpanX
   );
+
+  appearance.annexes.forEach(({ z0, z1, depth, height }) => {
+    const midZ = (z0 + z1) / 2;
+    const bottom = plot.slope * z0;
+    const top = plot.slope * midZ + height;
+    addSiteBox(
+      neighborPropertiesGroup,
+      depth,
+      top - bottom,
+      z1 - z0,
+      wallMaterial,
+      side * (plotWidthAt(midZ) / 2 + depth / 2),
+      (top + bottom) / 2,
+      midZ
+    );
+  });
 }
 
 addNeighborHouse(-1, neighborConfig.houses.terraceSide);
 addNeighborHouse(1, neighborConfig.houses.drivewaySide);
-const terraceSideWallStartZ = neighborConfig.streetSetback + neighborConfig.houseWidth;
+// Each rear wall starts where that neighbour's last building ends.
+const builtUntil = house => Math.max(...house.annexes.map(annex => annex.z1));
+const terraceSideWallStartZ = builtUntil(neighborConfig.houses.terraceSide);
+const drivewaySideWallStartZ = builtUntil(neighborConfig.houses.drivewaySide);
 const terraceSideWallEndZ = plot.length;
 const terraceSideWallStartX = -plotWidthAt(terraceSideWallStartZ) / 2;
 const terraceSideWallEndX = -plotWidthAt(terraceSideWallEndZ) / 2;
@@ -2184,12 +2207,12 @@ addBoundaryWall(
   terraceSideWallMaterial,
   'terraceSideRearBoundaryWall'
 );
-const drivewaySideWallStartX = plotWidthAt(terraceSideWallStartZ) / 2;
+const drivewaySideWallStartX = plotWidthAt(drivewaySideWallStartZ) / 2;
 const drivewaySideWallEndX = plotWidthAt(terraceSideWallEndZ) / 2;
 addBoundaryWall(
   neighborPropertiesGroup,
   drivewaySideWallStartX,
-  terraceSideWallStartZ,
+  drivewaySideWallStartZ,
   drivewaySideWallEndX,
   terraceSideWallEndZ,
   neighborConfig.drivewaySideBoundaryWallHeight,
@@ -2197,7 +2220,6 @@ addBoundaryWall(
   terraceSideWallMaterial,
   'drivewaySideRearBoundaryWall'
 );
-
 
 // ===== haus-3d/05-eingang-terrasse.js =====
 
