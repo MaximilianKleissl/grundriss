@@ -197,8 +197,10 @@ const terraceDiningOpeningWidth = 1.94;
 // ===== konfiguration/aussenanlagen.js =====
 // Everything outside the house. Requires theme.js and masse.js.
 const siteFeatures = (() => {
-  const exteriorColors = () => ({
-    wallColor: HAUS_THEME.walls.exterior,
+  const neighborYellow = "#e2bf58";
+  const neighborOrange = "#d88f4f";
+  const exteriorColors = (wallColor = HAUS_THEME.walls.exterior) => ({
+    wallColor,
     roofColor: HAUS_THEME.walls.roof,
   });
 
@@ -225,7 +227,7 @@ const siteFeatures = (() => {
       boundaryGap: 2,
       terraceWidth: 5,
       terraceDepth: 3,
-      ...exteriorColors(),
+      ...exteriorColors(neighborYellow),
     },
     cellar: {
       depth: 2.5,
@@ -254,7 +256,7 @@ const siteFeatures = (() => {
         // From the site plan. houseWidth: along the boundary, houseLength:
         // away from it. annexes: flat-roofed, from z0 to z1 on the boundary.
         terraceSide: {
-          ...exteriorColors(),
+          ...exteriorColors(neighborYellow),
           streetSetback: 3.6, houseWidth: 8.6, houseLength: 8.5,
           eavesHeight: 4.9, roofRise: 4.1,
           annexes: [
@@ -263,7 +265,7 @@ const siteFeatures = (() => {
           ],
         },
         drivewaySide: {
-          ...exteriorColors(),
+          ...exteriorColors(neighborOrange),
           streetSetback: 2.9, houseWidth: 9, houseLength: 11,
           eavesHeight: 4.8, roofRise: 4.4,
           annexes: [{ z0: 11.9, z1: 15.2, depth: 3.3, height: 3.9 }],
@@ -2149,15 +2151,11 @@ function addNeighborHouse(side, appearance) {
 
 addNeighborHouse(-1, neighborConfig.houses.terraceSide);
 addNeighborHouse(1, neighborConfig.houses.drivewaySide);
-// Each rear wall starts where that neighbour's last building ends.
+// The driveway-side boundary wall starts where that neighbour's last building ends.
 const builtUntil = house => Math.max(...house.annexes.map(annex => annex.z1));
-const terraceSideWallStartZ = builtUntil(neighborConfig.houses.terraceSide);
 const drivewaySideWallStartZ = builtUntil(neighborConfig.houses.drivewaySide);
-const terraceSideWallEndZ = plot.length;
-const terraceSideWallStartX = -plotWidthAt(terraceSideWallStartZ) / 2;
-const terraceSideWallEndX = -plotWidthAt(terraceSideWallEndZ) / 2;
-const terraceSideWallMaterial = material(HAUS_THEME.neutrals.stone, .92);
-terraceSideWallMaterial.side = THREE.DoubleSide;
+const boundaryWallMaterial = material(HAUS_THEME.neutrals.stone, .92);
+boundaryWallMaterial.side = THREE.DoubleSide;
 function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, meshMaterial, name) {
   const dx = endX - startX;
   const dz = endZ - startZ;
@@ -2196,28 +2194,17 @@ function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, 
   wall.receiveShadow = true;
   parent.add(wall);
 }
-addBoundaryWall(
-  neighborPropertiesGroup,
-  terraceSideWallStartX,
-  terraceSideWallStartZ,
-  terraceSideWallEndX,
-  terraceSideWallEndZ,
-  neighborConfig.rearBoundaryWallHeight,
-  neighborConfig.rearBoundaryWallThickness,
-  terraceSideWallMaterial,
-  'terraceSideRearBoundaryWall'
-);
 const drivewaySideWallStartX = plotWidthAt(drivewaySideWallStartZ) / 2;
-const drivewaySideWallEndX = plotWidthAt(terraceSideWallEndZ) / 2;
+const drivewaySideWallEndX = plotWidthAt(plot.length) / 2;
 addBoundaryWall(
   neighborPropertiesGroup,
   drivewaySideWallStartX,
   drivewaySideWallStartZ,
   drivewaySideWallEndX,
-  terraceSideWallEndZ,
+  plot.length,
   neighborConfig.drivewaySideBoundaryWallHeight,
   neighborConfig.rearBoundaryWallThickness,
-  terraceSideWallMaterial,
+  boundaryWallMaterial,
   'drivewaySideRearBoundaryWall'
 );
 
@@ -2843,55 +2830,97 @@ function addOrnamentalGrass(x, z, baseHeight = .2, scale = 1) {
 }
 
 const fenceConfig = config.siteFeatures.fence;
-const fenceGroup = new THREE.Group();
-fenceGroup.name = 'rearFence';
-gardenGroup.add(fenceGroup);
-const fenceMinX = -plotWidthAt(plot.length) / 2;
-const fenceMaxX = plotWidthAt(plot.length) / 2 - plot.walkwayWidth;
-const fenceSpan = fenceMaxX - fenceMinX;
-const fenceZ = plot.length - .08;
 const fencePostSize = .12;
-const fenceWoodMaterial = material(fenceConfig.color, .88);
-const fencePostMaterial = material(HAUS_THEME.oak.dark, .9);
-const fencePostCount = Math.ceil(fenceSpan / fenceConfig.postSpacing);
-const fencePostStep = (fenceSpan - fencePostSize) / fencePostCount;
-const fenceBaseAt = x => terrainAt(x, fenceZ) + .02;
-for (let index = 0; index <= fencePostCount; index++) {
-  const x = fenceMinX + fencePostSize / 2 + index * fencePostStep;
-  const baseY = fenceBaseAt(x);
-  addSiteBox(
-    fenceGroup,
-    fencePostSize,
-    fenceConfig.height + .06,
-    fencePostSize,
-    fencePostMaterial,
-    x,
-    baseY + (fenceConfig.height + .06) / 2,
-    fenceZ
-  );
-}
 const fenceBoardCount = 9;
 const fenceBoardGap = .03;
 const fenceBoardHeight =
   (fenceConfig.height - fenceBoardGap * (fenceBoardCount - 1)) / fenceBoardCount;
-const fenceBoardSegments = 8;
-const fenceBoardSegmentLength = fenceSpan / fenceBoardSegments;
-for (let index = 0; index < fenceBoardCount; index++) {
-  const boardY = index * (fenceBoardHeight + fenceBoardGap) + fenceBoardHeight / 2;
-  for (let segment = 0; segment < fenceBoardSegments; segment++) {
-    const x = fenceMinX + (segment + .5) * fenceBoardSegmentLength;
-    addSiteBox(
-      fenceGroup,
-      fenceBoardSegmentLength,
-      fenceBoardHeight,
-      .035,
-      fenceWoodMaterial,
-      x,
-      fenceBaseAt(x) + boardY,
-      fenceZ + .04
+const fenceWoodMaterial = material(fenceConfig.color, .88);
+const fencePostMaterial = material(HAUS_THEME.oak.dark, .9);
+
+function addTimberFence(name, startX, startZ, endX, endZ, boardOffset = 0) {
+  const fence = new THREE.Group();
+  fence.name = name;
+  gardenGroup.add(fence);
+  const dx = endX - startX;
+  const dz = endZ - startZ;
+  const span = Math.hypot(dx, dz);
+  if (span <= 0) return fence;
+  const ux = dx / span;
+  const uz = dz / span;
+  const nx = -uz;
+  const nz = ux;
+  const angle = -Math.atan2(dz, dx);
+  const baseAt = (along, offset = 0) =>
+    terrainAt(
+      startX + ux * along + nx * offset,
+      startZ + uz * along + nz * offset
+    ) + .02;
+  const addBox = (along, width, height, depth, meshMaterial, y, offset = 0) => {
+    const mesh = addSiteBox(fence, width, height, depth, meshMaterial, 0, y, 0);
+    mesh.position.set(
+      startX + ux * along + nx * offset,
+      y,
+      startZ + uz * along + nz * offset
+    );
+    mesh.rotation.y = angle;
+    return mesh;
+  };
+
+  const postCount = Math.ceil(span / fenceConfig.postSpacing);
+  const postStep = (span - fencePostSize) / postCount;
+  const postHeight = fenceConfig.height + .06;
+  for (let index = 0; index <= postCount; index++) {
+    const along = fencePostSize / 2 + index * postStep;
+    addBox(
+      along,
+      fencePostSize,
+      postHeight,
+      fencePostSize,
+      fencePostMaterial,
+      baseAt(along) + postHeight / 2
     );
   }
+
+  const boardSegments = Math.max(1, Math.ceil(span / 1.9));
+  const boardSegmentLength = span / boardSegments;
+  for (let index = 0; index < fenceBoardCount; index++) {
+    const boardY = index * (fenceBoardHeight + fenceBoardGap) + fenceBoardHeight / 2;
+    for (let segment = 0; segment < boardSegments; segment++) {
+      const along = (segment + .5) * boardSegmentLength;
+      addBox(
+        along,
+        boardSegmentLength,
+        fenceBoardHeight,
+        .035,
+        fenceWoodMaterial,
+        baseAt(along, boardOffset) + boardY,
+        boardOffset
+      );
+    }
+  }
+  return fence;
 }
+
+const fenceZ = plot.length - .08;
+addTimberFence(
+  'rearFence',
+  -plotWidthAt(plot.length) / 2,
+  fenceZ,
+  plotWidthAt(plot.length) / 2 - plot.walkwayWidth,
+  fenceZ,
+  .04
+);
+const terraceFenceStartZ = Math.max(
+  ...neighborConfig.houses.terraceSide.annexes.map(annex => annex.z1)
+);
+addTimberFence(
+  'terraceSideBoundaryFence',
+  -plotWidthAt(terraceFenceStartZ) / 2,
+  terraceFenceStartZ,
+  -plotWidthAt(plot.length) / 2,
+  plot.length
+);
 
 const rearHedgeConfig = gardenConfig.rearHedge;
 const rearHedgeGroup = new THREE.Group();

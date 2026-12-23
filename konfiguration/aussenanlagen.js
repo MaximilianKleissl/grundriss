@@ -1,7 +1,9 @@
 // Everything outside the house. Requires theme.js and masse.js.
 const siteFeatures = (() => {
-  const exteriorColors = () => ({
-    wallColor: HAUS_THEME.walls.exterior,
+  const neighborYellow = "#e2bf58";
+  const neighborOrange = "#d88f4f";
+  const exteriorColors = (wallColor = HAUS_THEME.walls.exterior) => ({
+    wallColor,
     roofColor: HAUS_THEME.walls.roof,
   });
 
@@ -28,7 +30,7 @@ const siteFeatures = (() => {
       boundaryGap: 2,
       terraceWidth: 5,
       terraceDepth: 3,
-      ...exteriorColors(),
+      ...exteriorColors(neighborYellow),
     },
     cellar: {
       depth: 2.5,
@@ -57,7 +59,7 @@ const siteFeatures = (() => {
         // From the site plan. houseWidth: along the boundary, houseLength:
         // away from it. annexes: flat-roofed, from z0 to z1 on the boundary.
         terraceSide: {
-          ...exteriorColors(),
+          ...exteriorColors(neighborYellow),
           streetSetback: 3.6, houseWidth: 8.6, houseLength: 8.5,
           eavesHeight: 4.9, roofRise: 4.1,
           annexes: [
@@ -66,7 +68,7 @@ const siteFeatures = (() => {
           ],
         },
         drivewaySide: {
-          ...exteriorColors(),
+          ...exteriorColors(neighborOrange),
           streetSetback: 2.9, houseWidth: 9, houseLength: 11,
           eavesHeight: 4.8, roofRise: 4.4,
           annexes: [{ z0: 11.9, z1: 15.2, depth: 3.3, height: 3.9 }],

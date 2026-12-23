@@ -99,15 +99,11 @@ function addNeighborHouse(side, appearance) {
 
 addNeighborHouse(-1, neighborConfig.houses.terraceSide);
 addNeighborHouse(1, neighborConfig.houses.drivewaySide);
-// Each rear wall starts where that neighbour's last building ends.
+// The driveway-side boundary wall starts where that neighbour's last building ends.
 const builtUntil = house => Math.max(...house.annexes.map(annex => annex.z1));
-const terraceSideWallStartZ = builtUntil(neighborConfig.houses.terraceSide);
 const drivewaySideWallStartZ = builtUntil(neighborConfig.houses.drivewaySide);
-const terraceSideWallEndZ = plot.length;
-const terraceSideWallStartX = -plotWidthAt(terraceSideWallStartZ) / 2;
-const terraceSideWallEndX = -plotWidthAt(terraceSideWallEndZ) / 2;
-const terraceSideWallMaterial = material(HAUS_THEME.neutrals.stone, .92);
-terraceSideWallMaterial.side = THREE.DoubleSide;
+const boundaryWallMaterial = material(HAUS_THEME.neutrals.stone, .92);
+boundaryWallMaterial.side = THREE.DoubleSide;
 function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, meshMaterial, name) {
   const dx = endX - startX;
   const dz = endZ - startZ;
@@ -146,27 +142,16 @@ function addBoundaryWall(parent, startX, startZ, endX, endZ, height, thickness, 
   wall.receiveShadow = true;
   parent.add(wall);
 }
-addBoundaryWall(
-  neighborPropertiesGroup,
-  terraceSideWallStartX,
-  terraceSideWallStartZ,
-  terraceSideWallEndX,
-  terraceSideWallEndZ,
-  neighborConfig.rearBoundaryWallHeight,
-  neighborConfig.rearBoundaryWallThickness,
-  terraceSideWallMaterial,
-  'terraceSideRearBoundaryWall'
-);
 const drivewaySideWallStartX = plotWidthAt(drivewaySideWallStartZ) / 2;
-const drivewaySideWallEndX = plotWidthAt(terraceSideWallEndZ) / 2;
+const drivewaySideWallEndX = plotWidthAt(plot.length) / 2;
 addBoundaryWall(
   neighborPropertiesGroup,
   drivewaySideWallStartX,
   drivewaySideWallStartZ,
   drivewaySideWallEndX,
-  terraceSideWallEndZ,
+  plot.length,
   neighborConfig.drivewaySideBoundaryWallHeight,
   neighborConfig.rearBoundaryWallThickness,
-  terraceSideWallMaterial,
+  boundaryWallMaterial,
   'drivewaySideRearBoundaryWall'
 );
