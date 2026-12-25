@@ -13,14 +13,17 @@ if (
   !config.variants.floorPlan ||
   !config.variants.floorPlan.length ||
   !config.variants.houseOffset ||
-  !config.variants.houseOffset.length
+  !config.variants.houseOffset.length ||
+  !config.variants.livingRoom ||
+  !config.variants.livingRoom.length
 ) {
-  throw new Error('Keller- und Kücheninselvarianten müssen konfiguriert sein.');
+  throw new Error('Varianten müssen konfiguriert sein.');
 }
 let activeVariant = {
   cellar: config.variants.cellar[0],
   kitchenIsland: config.variants.kitchenIsland[0],
   houseOffset: config.variants.houseOffset[0],
+  livingRoom: config.variants.livingRoom[0],
   floorPlan: config.variants.floorPlan[0],
 };
 const houseStartZ =

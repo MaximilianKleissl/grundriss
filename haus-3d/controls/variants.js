@@ -11,7 +11,7 @@ function applyHouseVariant(type, variantId) {
     rebuildModel();
     return;
   }
-  if (type === 'kitchenIsland') {
+  if (type === 'kitchenIsland' || type === 'livingRoom') {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
   }
@@ -102,6 +102,9 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});
+document.getElementById('livingRoomVariant').addEventListener('change', event => {
+  setVariantEnabled('livingRoom', event.currentTarget.checked);
 });
 document.getElementById('houseOffsetVariant').addEventListener('change', event => {
   setVariantEnabled('houseOffset', event.currentTarget.checked);

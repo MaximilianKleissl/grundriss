@@ -2,6 +2,7 @@
 
 // ===== theme.js =====
 const HAUS_THEME = {
+  highlight: "#565b47",
   walls: {
     exterior: "#f2eadb",
     interior: "#f7f5f0",
@@ -344,6 +345,10 @@ window.HAUS_KONFIGURATION = (() => {
         { id: "standard", label: "Standard", enabled: false, offset: 0, entryDecor: false },
         { id: "terrace-shift", label: "Haus 50 cm zur Terrasse", enabled: true, offset: -0.5, entryDecor: true },
       ],
+      livingRoom: [
+        { id: "standard", label: "TV-Wand", enabled: false },
+        { id: "l-couch", label: "L-Couch statt TV", enabled: true },
+      ],
       floorPlan: [
         { id: "standard", label: "Standard-Grundriss", enabled: true },
         { id: "gable", label: "Eingang auf Giebelseite", enabled: false },
@@ -471,12 +476,14 @@ window.HAUS_KONFIGURATION.floors.ground.push(
   { x: groundInnerLeftX, y: groundLivingTopY, width: 7.78, depth: 4.12, color: oakVinyl },
 );
 window.HAUS_KONFIGURATION.furniture.ground.push(
-  { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.6, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2 },
+  { name: "Sitzfenster Wohnzimmer", x: 1.46, y: 9.06, width: 1.69, depth: 0.6, height: 0.48, color: HAUS_THEME.oak.surface, accentColor: HAUS_THEME.neutrals.linen, type: "seatWindowFrame", windowSill: 0.4, windowHead: 2, variant: { category: "livingRoom", id: "standard" } },
   { name: "Wohnteppich", x: 0.94, y: 6.24, width: 2.61, depth: 2.69, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.neutrals.stone, type: "rug" },
-  { name: "TV-Akzentwand mit Eichenlamellen", x: groundInnerLeftX + 0.04 - (groundInnerBottomY - groundLivingTopY) / 2, y: (groundLivingTopY + groundInnerBottomY) / 2 - 0.04, width: groundInnerBottomY - groundLivingTopY, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270 },
-  { name: "TV-Sideboard", x: -0.45, y: 7.43, width: 2, depth: 0.38, height: 0.46, color: HAUS_THEME.oak.surface, type: "mediaConsole", rotation: 270 },
-  { name: "55-Zoll-Fernseher", x: -0.14, y: 7.61, width: 1.23, depth: 0.06, baseHeight: 0.72, height: 1.45, color: HAUS_THEME.neutrals.black, type: "tv", rotation: 270 },
-  { name: "Dreisitzer-Sofa", x: 2.37, y: 7.19, width: 2.4, depth: 0.95, height: 0.8, color: HAUS_THEME.neutrals.linen, type: "sofa", rotation: 270 },
+  { name: "TV-Akzentwand mit Eichenlamellen", x: groundInnerLeftX + 0.04 - (groundInnerBottomY - groundLivingTopY) / 2, y: (groundLivingTopY + groundInnerBottomY) / 2 - 0.04, width: groundInnerBottomY - groundLivingTopY, depth: 0.08, baseHeight: 0.02, height: 2.5, color: HAUS_THEME.oak.dark, accentColor: HAUS_THEME.oak.surface, type: "tvFeatureWall", rotation: 270, variant: { category: "livingRoom", id: "standard" } },
+  { name: "TV-Sideboard", x: -0.45, y: 7.43, width: 2, depth: 0.38, height: 0.46, color: HAUS_THEME.oak.surface, type: "mediaConsole", rotation: 270, variant: { category: "livingRoom", id: "standard" } },
+  { name: "55-Zoll-Fernseher", x: -0.14, y: 7.61, width: 1.23, depth: 0.06, baseHeight: 0.72, height: 1.45, color: HAUS_THEME.neutrals.black, type: "tv", rotation: 270, variant: { category: "livingRoom", id: "standard" } },
+  { name: "Dreisitzer-Sofa", x: 2.37, y: 7.19, width: 2.4, depth: 0.95, height: 0.8, color: HAUS_THEME.neutrals.linen, type: "sofa", rotation: 270, variant: { category: "livingRoom", id: "standard" } },
+  { name: "L-Couch Wohnzimmer", x: 0.56, y: 5.76, width: 2.45, depth: 3.35, height: 0.8, color: HAUS_THEME.highlight, accentColor: HAUS_THEME.neutrals.stone, type: "cornerSofa", variant: { category: "livingRoom", id: "l-couch" } },
+  { name: "TV über Anrichte (L-Couch)", x: 3.6, y: 9.62, width: 1.23, depth: 0.06, baseHeight: 0.88, height: 1.61, color: HAUS_THEME.neutrals.black, type: "tv", variant: { category: "livingRoom", id: "l-couch" } },
   { name: "Runder Couchtisch", x: 1.92, y: 7.26, width: 0.81, depth: 0.81, height: 0.42, color: HAUS_THEME.oak.surface, type: "roundCoffeeTable" },
   { name: "Zimmerpflanze (Wohnzimmer)", x: 0.4, y: 9.12, width: 0.52, depth: 0.52, height: 1.5, color: HAUS_THEME.oak.surface, type: "plant" },
   { name: "Anrichte", x: 3.39, y: 9.26, width: 1.65, depth: 0.45, height: 0.8, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180 },
@@ -1679,14 +1686,17 @@ if (
   !config.variants.floorPlan ||
   !config.variants.floorPlan.length ||
   !config.variants.houseOffset ||
-  !config.variants.houseOffset.length
+  !config.variants.houseOffset.length ||
+  !config.variants.livingRoom ||
+  !config.variants.livingRoom.length
 ) {
-  throw new Error('Keller- und Kücheninselvarianten müssen konfiguriert sein.');
+  throw new Error('Varianten müssen konfiguriert sein.');
 }
 let activeVariant = {
   cellar: config.variants.cellar[0],
   kitchenIsland: config.variants.kitchenIsland[0],
   houseOffset: config.variants.houseOffset[0],
+  livingRoom: config.variants.livingRoom[0],
   floorPlan: config.variants.floorPlan[0],
 };
 const houseStartZ =
@@ -3669,7 +3679,7 @@ plotGroup.add(bungalowDriveway);
 // Config rows are in metres; the builders keep working in the floor's plan-unit
 // detail space, so createFurnitureTools converts row.x/y/width/depth once and
 // every primitive converts back to metres at the box/position boundary.
-const typeNames = { sofa: 'Sofa', pillow: 'Dekokissen', coffeeTable: 'Couchtisch', roundCoffeeTable: 'Runder Couchtisch', diningTable: 'Esstisch', desk: 'Schreibtisch', chair: 'Stuhl', stool: 'Barhocker', armchair: 'Sessel', pouf: 'Sitzpouf', rug: 'Teppich', bookshelf: 'Bücherregal', floorLamp: 'Stehlampe', plant: 'Zimmerpflanze', curtain: 'Vorhang', seatWindowFrame: 'Sitzfenster', mediaConsole: 'TV-Sideboard', tv: 'Fernseher', island: 'Kücheninsel', tallCabinet: 'Hochschrank', wallCabinet: 'Hängeschrank', baseCabinet: 'Unterschrank', cabinet: 'Schrank', wardrobe: 'Kleiderschrank', hiddenDoor: 'Versteckte Tür (HWR)', countertop: 'Arbeitsplatte', coffeeMachine: 'Kaffeemaschine', appliance: 'Gerät', oven: 'Backofen', microwave: 'Mikrowelle', cuttingBoard: 'Schneidebrett', washer: 'Waschmaschine', bed: 'Bett', shower: 'Dusche', bathtub: 'Badewanne', toilet: 'WC', vanity: 'Waschtisch', hob: 'Kochfeld' };
+const typeNames = { sofa: 'Sofa', cornerSofa: 'L-Couch', pillow: 'Dekokissen', coffeeTable: 'Couchtisch', roundCoffeeTable: 'Runder Couchtisch', diningTable: 'Esstisch', desk: 'Schreibtisch', chair: 'Stuhl', stool: 'Barhocker', armchair: 'Sessel', pouf: 'Sitzpouf', rug: 'Teppich', bookshelf: 'Bücherregal', floorLamp: 'Stehlampe', plant: 'Zimmerpflanze', curtain: 'Vorhang', seatWindowFrame: 'Sitzfenster', mediaConsole: 'TV-Sideboard', tv: 'Fernseher', island: 'Kücheninsel', tallCabinet: 'Hochschrank', wallCabinet: 'Hängeschrank', baseCabinet: 'Unterschrank', cabinet: 'Schrank', wardrobe: 'Kleiderschrank', hiddenDoor: 'Versteckte Tür (HWR)', countertop: 'Arbeitsplatte', coffeeMachine: 'Kaffeemaschine', appliance: 'Gerät', oven: 'Backofen', microwave: 'Mikrowelle', cuttingBoard: 'Schneidebrett', washer: 'Waschmaschine', bed: 'Bett', shower: 'Dusche', bathtub: 'Badewanne', toilet: 'WC', vanity: 'Waschtisch', hob: 'Kochfeld' };
 typeNames.tvFeatureWall = 'TV-Akzentwand';
 
 const wardrobeLedMaterial = new THREE.MeshBasicMaterial({
@@ -3813,6 +3823,49 @@ function buildSofa(row, t) {
     const cushionX = x + arm + index * (cushionWidth + cushionGap);
     rawPut(cushionX, y + frontInset, cushionWidth, cushionDepth, .32, .52, HAUS_THEME.neutrals.linen);
     rawPut(cushionX, y + depth - backDepth + 4, cushionWidth, backDepth - 8, .42, height - .08, HAUS_THEME.neutrals.linen);
+  }
+}
+
+function buildCornerSofa(row, t) {
+  const { x, y, width, depth, height, color, accentColor, rawPut, factor } = t;
+  const s = factor.s;
+  const seatDepth = Math.min(.95 * s, width * .55, depth * .55);
+  const backDepth = Math.min(.26 * s, depth * .25);
+  const arm = Math.min(.17 * s, width * .12);
+  const frontInset = .07 * s;
+  const innerSeat = seatDepth - backDepth - frontInset;
+  const baseColor = accentColor || HAUS_THEME.neutrals.stone;
+
+  rawPut(x + 6, y + 5, width - 12, seatDepth - 10, .15, .34, baseColor);
+  rawPut(x + 6, y + seatDepth - 5, seatDepth - 10, depth - seatDepth, .15, .34, baseColor);
+  [[x + 14, y + 12], [x + width - 26, y + 12],
+    [x + 14, y + depth - 24], [x + seatDepth - 26, y + depth - 24],
+    [x + 14, y + seatDepth - 24]]
+    .forEach(([legX, legY]) => rawPut(legX, legY, 12, 12, .04, .18, HAUS_THEME.oak.dark));
+
+  rawPut(x, y, width - arm, backDepth, .3, height, color);
+  rawPut(x, y + backDepth, backDepth, depth - backDepth - arm, .3, height, color);
+  rawPut(x + width - arm, y, arm, seatDepth, .28, height - .04, color);
+  rawPut(x, y + depth - arm, seatDepth, arm, .28, height - .04, color);
+
+  rawPut(x + 4, y + 4, width - arm - 8, backDepth - 8, .42, height - .08, color);
+  rawPut(x + 4, y + backDepth + 4, backDepth - 8, depth - backDepth - arm - 8, .42, height - .08, color);
+
+  rawPut(x + backDepth, y + backDepth, innerSeat, innerSeat, .32, .52, color);
+  const gap = 4;
+  const horizontalStart = x + backDepth + innerSeat;
+  const horizontalEnd = x + width - arm;
+  const horizontalCount = Math.max(1, Math.round((horizontalEnd - horizontalStart) / (.82 * s)));
+  const horizontalWidth = (horizontalEnd - horizontalStart - gap * (horizontalCount - 1)) / horizontalCount;
+  for (let index = 0; index < horizontalCount; index++) {
+    rawPut(horizontalStart + index * (horizontalWidth + gap), y + backDepth, horizontalWidth, innerSeat, .32, .52, color);
+  }
+  const verticalStart = y + backDepth + innerSeat;
+  const verticalEnd = y + depth - arm;
+  const verticalCount = Math.max(1, Math.round((verticalEnd - verticalStart) / (.82 * s)));
+  const verticalDepth = (verticalEnd - verticalStart - gap * (verticalCount - 1)) / verticalCount;
+  for (let index = 0; index < verticalCount; index++) {
+    rawPut(x + backDepth, verticalStart + index * (verticalDepth + gap), innerSeat, verticalDepth, .32, .52, color);
   }
 }
 
@@ -4282,6 +4335,7 @@ const furnitureBuilders = {
   tvFeatureWall: buildTvFeatureWall,
   seatWindowFrame: buildSeatWindowFrame,
   sofa: buildSofa,
+  cornerSofa: buildCornerSofa,
   rug: buildRug,
   armchair: buildArmchair,
   pouf: buildPouf,
@@ -5389,7 +5443,7 @@ function applyHouseVariant(type, variantId) {
     rebuildModel();
     return;
   }
-  if (type === 'kitchenIsland') {
+  if (type === 'kitchenIsland' || type === 'livingRoom') {
     activeVariant = { ...activeVariant, [type]: nextVariant };
     return;
   }
@@ -5480,6 +5534,9 @@ document.getElementById('cellarVariant').addEventListener('change', event => {
 });
 document.getElementById('kitchenIslandVariant').addEventListener('change', event => {
   setVariantEnabled('kitchenIsland', event.currentTarget.checked);
+});
+document.getElementById('livingRoomVariant').addEventListener('change', event => {
+  setVariantEnabled('livingRoom', event.currentTarget.checked);
 });
 document.getElementById('houseOffsetVariant').addEventListener('change', event => {
   setVariantEnabled('houseOffset', event.currentTarget.checked);
@@ -6547,10 +6604,12 @@ document.getElementById('bM').onclick = () => {
 function view() {
   const cellarOnly = state.mode === 'K';
   const interiorMode = state.firstPerson || (state.flight && state.flightInterior);
-  groundGroup.traverse(object => {
-    if (object.userData.variantCategory === 'kitchenIsland') {
-      object.visible = object.userData.variantId === activeVariant.kitchenIsland.id;
-    }
+  [groundGroup, upperGroup].forEach(group => {
+    group.traverse(object => {
+      const category = object.userData.variantCategory;
+      if (!category || !activeVariant[category]) return;
+      object.visible = object.userData.variantId === activeVariant[category].id;
+    });
   });
   plotGroup.visible = !state.plan && !cellarOnly;
   siteAxesGroup.visible = !state.plan && !state.firstPerson && !state.flight && !cellarOnly;
@@ -6611,6 +6670,7 @@ function view() {
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
   document.getElementById('houseOffsetVariant').checked = activeVariant.houseOffset.enabled;
+  document.getElementById('livingRoomVariant').checked = activeVariant.livingRoom.enabled;
   document.querySelectorAll('[data-floor-plan]').forEach(button => {
     button.classList.toggle('on', button.dataset.floorPlan === activeVariant.floorPlan.id);
   });

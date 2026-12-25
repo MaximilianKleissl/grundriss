@@ -7,6 +7,7 @@ const furnitureBuilders = {
   tvFeatureWall: buildTvFeatureWall,
   seatWindowFrame: buildSeatWindowFrame,
   sofa: buildSofa,
+  cornerSofa: buildCornerSofa,
   rug: buildRug,
   armchair: buildArmchair,
   pouf: buildPouf,

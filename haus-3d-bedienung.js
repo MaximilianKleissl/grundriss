@@ -1,10 +1,12 @@
 function view() {
   const cellarOnly = state.mode === 'K';
   const interiorMode = state.firstPerson || (state.flight && state.flightInterior);
-  groundGroup.traverse(object => {
-    if (object.userData.variantCategory === 'kitchenIsland') {
-      object.visible = object.userData.variantId === activeVariant.kitchenIsland.id;
-    }
+  [groundGroup, upperGroup].forEach(group => {
+    group.traverse(object => {
+      const category = object.userData.variantCategory;
+      if (!category || !activeVariant[category]) return;
+      object.visible = object.userData.variantId === activeVariant[category].id;
+    });
   });
   plotGroup.visible = !state.plan && !cellarOnly;
   siteAxesGroup.visible = !state.plan && !state.firstPerson && !state.flight && !cellarOnly;
@@ -65,6 +67,7 @@ function view() {
   document.getElementById('cellarVariant').checked = activeVariant.cellar.enabled;
   document.getElementById('kitchenIslandVariant').checked = activeVariant.kitchenIsland.enabled;
   document.getElementById('houseOffsetVariant').checked = activeVariant.houseOffset.enabled;
+  document.getElementById('livingRoomVariant').checked = activeVariant.livingRoom.enabled;
   document.querySelectorAll('[data-floor-plan]').forEach(button => {
     button.classList.toggle('on', button.dataset.floorPlan === activeVariant.floorPlan.id);
   });

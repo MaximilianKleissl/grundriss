@@ -70,6 +70,49 @@ function buildSofa(row, t) {
   }
 }
 
+function buildCornerSofa(row, t) {
+  const { x, y, width, depth, height, color, accentColor, rawPut, factor } = t;
+  const s = factor.s;
+  const seatDepth = Math.min(.95 * s, width * .55, depth * .55);
+  const backDepth = Math.min(.26 * s, depth * .25);
+  const arm = Math.min(.17 * s, width * .12);
+  const frontInset = .07 * s;
+  const innerSeat = seatDepth - backDepth - frontInset;
+  const baseColor = accentColor || HAUS_THEME.neutrals.stone;
+
+  rawPut(x + 6, y + 5, width - 12, seatDepth - 10, .15, .34, baseColor);
+  rawPut(x + 6, y + seatDepth - 5, seatDepth - 10, depth - seatDepth, .15, .34, baseColor);
+  [[x + 14, y + 12], [x + width - 26, y + 12],
+    [x + 14, y + depth - 24], [x + seatDepth - 26, y + depth - 24],
+    [x + 14, y + seatDepth - 24]]
+    .forEach(([legX, legY]) => rawPut(legX, legY, 12, 12, .04, .18, HAUS_THEME.oak.dark));
+
+  rawPut(x, y, width - arm, backDepth, .3, height, color);
+  rawPut(x, y + backDepth, backDepth, depth - backDepth - arm, .3, height, color);
+  rawPut(x + width - arm, y, arm, seatDepth, .28, height - .04, color);
+  rawPut(x, y + depth - arm, seatDepth, arm, .28, height - .04, color);
+
+  rawPut(x + 4, y + 4, width - arm - 8, backDepth - 8, .42, height - .08, color);
+  rawPut(x + 4, y + backDepth + 4, backDepth - 8, depth - backDepth - arm - 8, .42, height - .08, color);
+
+  rawPut(x + backDepth, y + backDepth, innerSeat, innerSeat, .32, .52, color);
+  const gap = 4;
+  const horizontalStart = x + backDepth + innerSeat;
+  const horizontalEnd = x + width - arm;
+  const horizontalCount = Math.max(1, Math.round((horizontalEnd - horizontalStart) / (.82 * s)));
+  const horizontalWidth = (horizontalEnd - horizontalStart - gap * (horizontalCount - 1)) / horizontalCount;
+  for (let index = 0; index < horizontalCount; index++) {
+    rawPut(horizontalStart + index * (horizontalWidth + gap), y + backDepth, horizontalWidth, innerSeat, .32, .52, color);
+  }
+  const verticalStart = y + backDepth + innerSeat;
+  const verticalEnd = y + depth - arm;
+  const verticalCount = Math.max(1, Math.round((verticalEnd - verticalStart) / (.82 * s)));
+  const verticalDepth = (verticalEnd - verticalStart - gap * (verticalCount - 1)) / verticalCount;
+  for (let index = 0; index < verticalCount; index++) {
+    rawPut(x + backDepth, verticalStart + index * (verticalDepth + gap), innerSeat, verticalDepth, .32, .52, color);
+  }
+}
+
 function buildRug(row, t) {
   const { x, y, width, depth, height, color, accentColor, rawPut } = t;
   const base = .005;

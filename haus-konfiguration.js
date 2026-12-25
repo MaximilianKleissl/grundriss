@@ -42,6 +42,10 @@ window.HAUS_KONFIGURATION = (() => {
         { id: "standard", label: "Standard", enabled: false, offset: 0, entryDecor: false },
         { id: "terrace-shift", label: "Haus 50 cm zur Terrasse", enabled: true, offset: -0.5, entryDecor: true },
       ],
+      livingRoom: [
+        { id: "standard", label: "TV-Wand", enabled: false },
+        { id: "l-couch", label: "L-Couch statt TV", enabled: true },
+      ],
       floorPlan: [
         { id: "standard", label: "Standard-Grundriss", enabled: true },
         { id: "gable", label: "Eingang auf Giebelseite", enabled: false },

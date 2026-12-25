@@ -1,4 +1,5 @@
 const HAUS_THEME = {
+  highlight: "#565b47",
   walls: {
     exterior: "#f2eadb",
     interior: "#f7f5f0",
