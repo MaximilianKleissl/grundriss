@@ -26,11 +26,13 @@ function createFurnitureTools(row, group, factor) {
       new THREE.CylinderGeometry(radiusTop, radiusBottom, h, 24),
       furnitureMaterial(c)
     );
-    mesh.position.set(
-      (px + w / 2) / s,
-      bottom + h / 2,
-      (py + d / 2) / s
-    );
+    const dx = px + w / 2 - (x + width / 2);
+    const dy = py + d / 2 - (y + depth / 2);
+    const [rx, ry] = rotation === 90 ? [-dy, dx]
+      : rotation === 180 ? [-dx, -dy]
+      : rotation === 270 ? [dy, -dx]
+      : [dx, dy];
+    mesh.position.set((x + width / 2 + rx) / s, bottom + h / 2, (y + depth / 2 + ry) / s);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
