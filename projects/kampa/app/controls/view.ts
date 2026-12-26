@@ -116,6 +116,9 @@ export function syncViewControls(flags: ViewFlags) {
   byIdAll('[data-floor-plan]').forEach(button => {
     button.classList.toggle('on', button.dataset.floorPlan === activeVariant.floorPlan.id);
   });
+  byIdAll('[data-living-room]').forEach(button => {
+    button.classList.toggle('on', button.dataset.livingRoom === activeVariant.livingRoom.id);
+  });
   byId('bR').classList.toggle('on', state.roof);
   byId('bL').classList.toggle('off', state.lab);
   byId('bD').classList.toggle('off', state.dim);

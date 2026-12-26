@@ -85,10 +85,13 @@
         <input id="houseOffsetVariant" type="checkbox">
         <span>Haus 50 cm zur Terrasse</span>
       </label>
-      <label class="variant-toggle" for="livingRoomVariant">
-        <input id="livingRoomVariant" type="checkbox">
-        <span>L-Couch statt TV</span>
-      </label>
+      <div class="variant-toggle">
+        <div class="menu-row mode-toggle floor-plan-toggle" role="group" aria-label="Wohnzimmer">
+          <button type="button" data-living-room="standard" class="on">TV-Wand</button>
+          <button type="button" data-living-room="l-couch">L-Couch</button>
+          <button type="button" data-living-room="fireplace">Kamin</button>
+        </div>
+      </div>
       <div class="variant-toggle">
         <div class="menu-row mode-toggle floor-plan-toggle" role="group" aria-label="Eingangsseite">
           <button type="button" data-floor-plan="standard" class="on">Firstseitig</button>

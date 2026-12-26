@@ -3,6 +3,7 @@ import { buildAppliance, buildApplianceDetail, buildCountertop, buildCuttingBoar
 import { buildBathtub, buildShower, buildToilet, buildVanity, buildWasher } from './bathroom';
 import { buildBed } from './bedroom';
 import { buildCabinet } from './cabinet';
+import { buildFireplace } from './fireplace';
 import type { FurnitureRow, FurnitureTools } from './tools';
 export function buildBox(row: FurnitureRow, t: FurnitureTools): void {
   const { x, y, width, depth, height, color, base, put } = t;
@@ -54,4 +55,5 @@ export const furnitureBuilders: Record<string, (row: FurnitureRow, t: FurnitureT
   cabinet: buildCabinet,
   wardrobe: buildCabinet,
   mediaConsole: buildCabinet,
+  fireplace: buildFireplace,
 };

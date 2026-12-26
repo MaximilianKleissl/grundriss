@@ -1,8 +1,15 @@
 import * as THREE from 'three';
 import { config, plot } from '../runtime';
 import { F, houseRoot } from '../scene';
-import { outerWallMaterial, roofMaterial, wallMaterial } from '../materials';
+import { material, outerWallMaterial, roofMaterial, wallMaterial } from '../materials';
+import { HAUS_THEME } from '../theme';
+import { FIREPLACE_CHIMNEY } from '../furniture/fireplace';
 import { box } from './primitives';
+
+const chimneyCapMaterial = material(HAUS_THEME.neutrals.stone, .84, .06);
+const chimneyPotMaterial = material(HAUS_THEME.walls.roof, .78, 0);
+const chimneySootMaterial = material(HAUS_THEME.neutrals.dark, .52, .3);
+const chimneyFrameMaterial = material(HAUS_THEME.neutrals.metal, .38, .75);
 // Roof geometry parameters (knee/roofTan are adjustable via the UI), the
 // ground-floor ceiling slab and the upper-floor roof/ceiling assembly.
 export let knee = 2.2;
@@ -112,4 +119,34 @@ export function buildUpperRoof(upperGroup: THREE.Group): void {
     roof.add(mesh);
   });
   upperGroup.add(roof);
+
+  // Fireplace chimney: shaft through the upper floor and roof with soot door,
+  // cap and terracotta flue pot. Shown only in the fireplace living-room variant.
+  const chimney = new THREE.Group();
+  chimney.name = 'chimney';
+  chimney.userData.variantCategory = 'livingRoom';
+  chimney.userData.variantId = 'fireplace';
+  const chimneyCenterX = FIREPLACE_CHIMNEY.x + FIREPLACE_CHIMNEY.width / 2;
+  const chimneyTop = knee +
+    Math.min(chimneyCenterX, roofConfig.width - chimneyCenterX) * roofTan +
+    roofConfig.ridgeHeightOffset +
+    roofConfig.thickness / Math.cos(angle) +
+    .55;
+  const chimneyX0 = FIREPLACE_CHIMNEY.x;
+  const chimneyX1 = chimneyX0 + FIREPLACE_CHIMNEY.width;
+  const chimneyY0 = FIREPLACE_CHIMNEY.y;
+  const chimneyY1 = chimneyY0 + FIREPLACE_CHIMNEY.depth;
+  box(chimney, chimneyX0, chimneyY0, chimneyX1, chimneyY1, 0, chimneyTop, outerWallMaterial, 1.3);
+  box(chimney, chimneyX0 - .05, chimneyY0 - .05, chimneyX1 + .05, chimneyY1 + .05, chimneyTop, chimneyTop + .07, chimneyCapMaterial);
+  const potX0 = chimneyX0 + FIREPLACE_CHIMNEY.width * .27;
+  const potX1 = chimneyX1 - FIREPLACE_CHIMNEY.width * .27;
+  const potY0 = chimneyY0 + FIREPLACE_CHIMNEY.depth * .27;
+  const potY1 = chimneyY1 - FIREPLACE_CHIMNEY.depth * .27;
+  const potTop = chimneyTop + .07 + .34;
+  box(chimney, potX0, potY0, potX1, potY1, chimneyTop + .07, potTop, chimneyPotMaterial);
+  box(chimney, potX0 + .045, potY0 + .045, potX1 - .045, potY1 - .045, potTop, potTop + .012, chimneySootMaterial);
+  const sootCenterX = chimneyCenterX;
+  box(chimney, sootCenterX - FIREPLACE_CHIMNEY.width * .27, chimneyY0 - .02, sootCenterX + FIREPLACE_CHIMNEY.width * .27, chimneyY0, .34, .60, chimneyFrameMaterial);
+  box(chimney, sootCenterX - FIREPLACE_CHIMNEY.width * .21, chimneyY0 - .026, sootCenterX + FIREPLACE_CHIMNEY.width * .21, chimneyY0 - .005, .37, .57, chimneySootMaterial);
+  upperGroup.add(chimney);
 }

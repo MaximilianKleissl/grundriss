@@ -84,6 +84,7 @@ export function createHausKonfiguration(): HouseConfig {
       livingRoom: [
         { id: "standard", label: "TV-Wand", enabled: false },
         { id: "l-couch", label: "L-Couch statt TV", enabled: true },
+        { id: "fireplace", label: "Kamin", enabled: false },
       ],
       floorPlan: [
         { id: "standard", label: "Standard-Grundriss", enabled: true },

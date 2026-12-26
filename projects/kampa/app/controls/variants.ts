@@ -123,15 +123,23 @@ export function setVariantEnabled(type: VariantCategory, enabled: boolean) {
   view();
 }
 
-export const variantCheckboxes: Record<'cellar' | 'kitchenIsland' | 'houseOffset' | 'livingRoom', string> = {
+export const variantCheckboxes: Record<'cellar' | 'kitchenIsland' | 'houseOffset', string> = {
   cellar: 'cellarVariant',
   kitchenIsland: 'kitchenIslandVariant',
   houseOffset: 'houseOffsetVariant',
-  livingRoom: 'livingRoomVariant',
 };
 (Object.entries(variantCheckboxes) as [VariantCategory, string][]).forEach(([type, elementId]) => {
   byId(elementId).addEventListener('change', event => {
     setVariantEnabled(type, (event.currentTarget as HTMLInputElement).checked);
+  });
+});
+byIdAll('[data-living-room]').forEach(button => {
+  button.addEventListener('click', () => {
+    const variantId = button.dataset.livingRoom;
+    if (!variantId) return;
+    applyHouseVariant('livingRoom', variantId);
+    if (state.firstPerson) updateFirstPersonView();
+    view();
   });
 });
 byIdAll('[data-floor-plan]').forEach(button => {
