@@ -48,79 +48,79 @@ The build uses `base: './'` in `vite.config.ts`, so `dist/` can be hosted from a
 
 ## Project structure
 
+The repository separates the reusable engine from the concrete Kampa project. The dependency direction is strictly `app -> project -> core`; `packages/house3d-core` contains no Kampa imports or values.
+
 ```text
-main.ts                         App bootstrap and config validation
-haus-3d.ts                      Scene, cameras, renderer, live config/state exports
-haus-3d-modell.ts               Full model assembly and variant rebuilding
-haus-konfiguration.ts           Assembles room/site fragments into plan configs
-theme.ts                        Shared material/color theme
-dom.ts                          Typed DOM lookup helpers
-index.html, haus-3d.css         UI markup and styles
+tsconfig.json / vite.config.ts   Path aliases and Vite root (projects/kampa/app)
+docs/library-split-concept.md    Design notes for the core/project boundary
 
-konfiguration/                  Pure configuration data and factories
-  konfigurationsfragment.ts     Fragment merge helper
-  masse.ts, waende.ts, ...      Shared dimensions, walls, roof, lighting, rooms
-  flug.ts                       Guided flight route (HAUS_FLUG)
+packages/house3d-core/src/       Reusable house engine
+  index.ts                       Public exports: types and createHouseViewer()
+  viewer.ts                      createHouseViewer(container, project, options)
+  types.ts                       HousePlan, HouseProject, theme, variants, flight types
+  runtime.ts                     Project runtime: plans, live config/plot/variants
+  theme.ts                       Theme contract holder
+  validation.ts                  Plan validation, known furniture types, deep freeze
+  scene.ts                       Scene, renderer, cameras, lights, terrain, house groups
+  terrain.ts, plot.ts            Generic terrain and plot geometry helpers
+  materials.ts                   Theme-based material and floor-texture helpers
+  model.ts                       Builds floor groups and door actuators
+  render/                        Walls, floors, roof, doors, windows, furniture, cellars
+  furniture/                     Generic furniture builders and registry
 
-haus-3d/
-  01-grundstueck.ts ...         Site and building modules; imported in build order
-  terrain.ts                    Terrain projection and ground-height helpers
-  konfiguration-pruefung.ts     Validation, known furniture types, deep freeze
+projects/kampa/config/           Kampa data and composition
+  theme.ts                       Kampa color and scene palette
+  plan.ts                        Assembles room/site fragments into plan configs
+  plan-giebel.ts                 Gable-entrance plan patch
+  kampa-projekt.ts               HouseProject object passed to the core viewer
+  runtime.ts                     Project re-exports and Kampa neighbor/site helpers
+  flight-route.ts                Guided flight route data (HAUS_FLUG)
+  masse.ts, waende.ts, ...       Kampa dimensions and room/site fragments
+  aussenanlagen.ts, dach.ts, ... Outdoor and building data
 
-  controls/
-    state.ts                    Shared UI, first-person, and door state
-    view.ts                     Visibility and view-mode synchronization
-    camera.ts                   Orbit/plan cameras and first-person controls
-    variants.ts                 Variant switching and persistence
-    flight.ts                   Flight runtime, HUD, and camera animation
-    lighting.ts                 Solar position and lighting controls
-    measuring.ts                Point-to-point measuring tool
-    export.ts                   PNG/ZIP export and state restoration
+projects/kampa/site/             Kampa-specific Three.js site content
+  01-grundstueck.ts ... 10-zufahrt.ts
+                                   Plot, neighbors, entrance, garden, bungalow, driveway
 
-  render/
-    primitives.ts               Boxes, labels, dimensions, outlines
-    walls.ts, floors.ts, roof.ts, windows.ts, doors.ts, stairs.ts, cellar.ts
-    furniture.ts                Per-row furniture group construction
-    interior-lights.ts, dimensions.ts, site-axes.ts
-    batching.ts                 Static geometry merging (see below)
-
-  furniture/
-    index.ts                    Furniture type -> builder registry
-    living.ts, kitchen.ts, bathroom.ts, bedroom.ts, cabinet.ts, tools.ts
+projects/kampa/app/              Kampa application/UI
+  index.html, styles.css         UI markup and styles
+  main.ts                        Bootstrap and module load order
+  controls/                      DOM bindings, view modes, flight, measuring, export
 ```
 
-`split_library_concept.md` documents a planned split between reusable 3D/library code and project-specific configuration; it is not implemented yet.
+Path alias `@house3d/core` resolves to `packages/house3d-core/src/index.ts`; subpaths such as `@house3d/core/scene` resolve inside the same folder. Vite uses `projects/kampa/app` as its root and writes the build to `dist/`.
 
 ## How initialization works
 
-`main.ts` validates and deep-freezes the two source configurations (`baseConfig` and `gableConfig`) before loading the scene modules. It then imports modules in their original build order through `async import()`. Keep that order when adding modules that depend on top-level side effects: the site and building modules initialize shared groups and materials, while controls attach UI handlers.
+`projects/kampa/app/main.ts` calls `createHouseViewer(document.body, kampaProject, { initialPlan: 'standard' })`. The viewer creates the project plans, initializes the core runtime/theme, validates and deep-freezes every plan, then loads the scene module. Afterwards `main.ts` imports the Kampa site modules in their original order, then `@house3d/core/model`, then the app controls. Keep this order when adding modules that rely on top-level side effects.
 
-Configuration is organized as pure fragments under `konfiguration/` and assembled by `haus-konfiguration.ts`. The two entrance orientations share the same fragment system. Selecting the gable-side plan calls `selectPlan()` and rebuilds the model from the appropriate frozen source configuration.
+Kampa configuration is organized as pure fragments under `projects/kampa/config/` and assembled by `projects/kampa/config/plan.ts`. `packages/house3d-core/src/runtime.ts` owns the selected plan and live `config`/`plot`/`activeVariant` exports. `packages/house3d-core/src/scene.ts` consumes those to build the scene, cameras, lights, terrain, and house groups. Selecting the gable-side plan calls `selectPlan()` and the app rebuilds the model from the appropriate frozen plan.
 
-Shared runtime state lives in `haus-3d/controls/state.ts`:
+Shared app UI state lives in `projects/kampa/app/controls/state.ts`:
 
 - `state`: current view mode, floor, feature toggles, and UI flags.
 - `firstPerson`: yaw, pitch, pinch distance.
-- `doorState`: door opening angle and door activation callbacks.
+- `doorState`: door opening angle; core model owns the door actuator callbacks.
 - `pressedKeys` and UI synchronization helpers.
 
-The live `config` export and `activeVariant` object are mutated in place during variant changes; `rebuildModel()` re-renders groups when geometry must be recreated. Roof parameters (`knee`, `roofTan`) are live exports with setter functions.
+The live `config` export and `activeVariant` object are mutated in place during variant changes. Roof parameters (`knee`, `roofTan`) are live exports from the core roof renderer with setter functions. Project-specific site changes stay in `projects/kampa/site` and `projects/kampa/app/controls/variants.ts`.
 
 ## Editing configuration
 
-- All plan dimensions are in metres. Ground-floor and upper-floor coordinates use the local plan origin; see `konfiguration/masse.ts` for the bounding coordinates and `haus-konfiguration.ts` for floor factors and site parameters.
-- Room contents live in the matching file under `konfiguration/`: `eg-wohnen-essen.ts`, `eg-kueche.ts`, `og-schlafzimmer.ts`, etc.
+- All plan dimensions are in metres. Ground-floor and upper-floor coordinates use the local plan origin; see `projects/kampa/config/masse.ts` for Kampa bounding coordinates and `projects/kampa/config/plan.ts` for floor factors and site parameters.
+- Room contents live in the matching file under `projects/kampa/config/`: `eg-wohnen-essen.ts`, `eg-kueche.ts`, `og-schlafzimmer.ts`, etc.
 - Add furniture rows to the relevant floor arrays (`furniture.ground` / `furniture.upper`).
-- Validation in `haus-3d/konfiguration-pruefung.ts` checks required arrays, numeric ranges, windows/doors, and furniture types. `knownFurnitureTypes` automatically includes `box` plus every key in `furnitureBuilders`.
+- Core validation in `packages/house3d-core/src/validation.ts` checks required arrays, numeric ranges, windows/doors, and furniture types. `knownFurnitureTypes` automatically includes `box` plus every key in `furnitureBuilders`.
 - To add a furniture type:
-  1. Implement its builder in `haus-3d/furniture/`.
-  2. Register it in `furnitureBuilders` in `haus-3d/furniture/index.ts`.
+  1. Implement its builder in `packages/house3d-core/src/furniture/`.
+  2. Register it in `furnitureBuilders` in `packages/house3d-core/src/furniture/index.ts`.
   3. Add configuration rows using that `type` name.
-- Flight routes are data in `konfiguration/flug.ts`. Waypoints can use site coordinates (`frame: 'site'`) or house-plan coordinates (`frame: 'house'`), with optional floor/base height, camera look target, FOV, roll, easing, and cuts.
+- Flight routes are data in `projects/kampa/config/flight-route.ts`. Waypoints can use site coordinates (`frame: 'site'`) or house-plan coordinates (`frame: 'house'`), with optional floor/base height, camera look target, FOV, roll, easing, and cuts.
+- Never import `projects/kampa` from `packages/house3d-core`; pass new project data through `HouseProject`/`HousePlan` or a core API instead.
 
 ## Rendering and batching
 
-`haus-3d/render/batching.ts` reduces draw calls by merging static geometry inside each furniture or wall group:
+`packages/house3d-core/src/render/batching.ts` reduces draw calls by merging static geometry inside each furniture or wall group:
 
 - Meshes with the same material and shadow flags are merged.
 - `LineSegments` edge geometry is merged by material.
@@ -140,6 +140,8 @@ npm run typecheck
 npm run build
 ```
 
+TypeScript runs in strict mode with explicit `noImplicitAny` checking.
+
 For browser checks, run `npm run dev` or `npm run preview` and verify:
 
 1. Initial 3D view loads without console/page errors.
@@ -151,6 +153,4 @@ Headless Chromium without a GPU needs software WebGL flags such as `--enable-uns
 
 ## Known limitations / next steps
 
-- `tsconfig.json` enables `strict` but keeps `noImplicitAny: false`; many legacy callbacks are still implicitly typed as `any`.
-- The library/config split in `split_library_concept.md` is deferred.
 - The Vite bundle-size warning can be addressed later with code splitting.
