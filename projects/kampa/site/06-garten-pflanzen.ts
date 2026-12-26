@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { config, neighborConfig, plot } from '../config/runtime';
 import { kampaConfig } from '../config/runtime';
 import { siteGroup, terrainAt } from '@house3d/core/scene';
-import { material, plotWidthAt } from './01-grundstueck';
+import { material, plotWidthAt, surfaceMaterial } from './01-grundstueck';
 import { HAUS_THEME } from '../config/theme';
 import type { SiteFeatures } from '../config/types';
 import { addSiteBox } from './02-fundament-nachbarfenster';
@@ -13,22 +13,22 @@ gardenGroup.name = 'garden';
 siteGroup.add(gardenGroup);
 export const gardenSphereGeometry = new THREE.SphereGeometry(1, 10, 8);
 export const shrubMaterials = [
-  material(HAUS_THEME.garden.green, .94),
-  material(HAUS_THEME.garden.greenLight, .94),
-  material(HAUS_THEME.garden.greenDark, .94),
+  surfaceMaterial('foliage', HAUS_THEME.garden.green, .94, 0, { repeat: [2, 2], bumpScale: .004 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.greenLight, .94, 0, { repeat: [2, 2], bumpScale: .004 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.greenDark, .94, 0, { repeat: [2, 2], bumpScale: .004 }),
 ];
 export const coniferMaterials = [
-  material(HAUS_THEME.garden.conifer, .93),
-  material(HAUS_THEME.garden.coniferDark, .94),
-  material(HAUS_THEME.garden.coniferLight, .92),
+  surfaceMaterial('foliage', HAUS_THEME.garden.conifer, .93, 0, { repeat: [2, 2], bumpScale: .004 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.coniferDark, .94, 0, { repeat: [2, 2], bumpScale: .004 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.coniferLight, .92, 0, { repeat: [2, 2], bumpScale: .004 }),
 ];
-export const barkMaterial = material(HAUS_THEME.oak.dark, .96);
-export const gardenEdgeMaterial = material(HAUS_THEME.neutrals.stone, .9);
-export const gardenSoilMaterial = material(HAUS_THEME.garden.soil, .98);
+export const barkMaterial = surfaceMaterial('bark', HAUS_THEME.oak.dark, .96, 0, { repeat: [2, 1], bumpScale: .012 });
+export const gardenEdgeMaterial = surfaceMaterial('stone', HAUS_THEME.neutrals.stone, .92, 0, { repeat: [2, 1], bumpScale: .008 });
+export const gardenSoilMaterial = surfaceMaterial('soil', HAUS_THEME.garden.soil, .98, 0, { repeat: [2, 2], bumpScale: .008 });
 export const grassMaterials = [
-  material(HAUS_THEME.garden.green, .92),
-  material(HAUS_THEME.garden.greenLight, .92),
-  material(HAUS_THEME.garden.green, .92),
+  surfaceMaterial('foliage', HAUS_THEME.garden.green, .92, 0, { bumpScale: .003 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.greenLight, .92, 0, { bumpScale: .003 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.green, .92, 0, { bumpScale: .003 }),
 ];
 export const grassBladeGeometry = new THREE.ConeGeometry(.075, .58, 5);
 export const flowerStemMaterial = material(HAUS_THEME.garden.greenDark, .9);
@@ -150,8 +150,8 @@ export const fenceBoardCount = 9;
 export const fenceBoardGap = .03;
 export const fenceBoardHeight =
   (fenceConfig.height - fenceBoardGap * (fenceBoardCount - 1)) / fenceBoardCount;
-export const fenceWoodMaterial = material(fenceConfig.color, .88);
-export const fencePostMaterial = material(HAUS_THEME.oak.dark, .9);
+export const fenceWoodMaterial = surfaceMaterial('wood', fenceConfig.color, .88, 0, { repeat: [.25, 1], bumpScale: .004 });
+export const fencePostMaterial = surfaceMaterial('wood', HAUS_THEME.oak.dark, .9, 0, { repeat: [.25, 1], bumpScale: .004 });
 
 export function addTimberFence(name: string, startX: number, startZ: number, endX: number, endZ: number, boardOffset = 0): THREE.Group {
   const fence = new THREE.Group();
@@ -244,11 +244,11 @@ gardenGroup.add(rearHedgeGroup);
 export const rearHedgeZ = plot.length + rearHedgeConfig.zOffset;
 export const rearHedgeCenterX = rearHedgeConfig.startX + rearHedgeConfig.width / 2;
 export const rearHedgeBaseY = terrainAt(rearHedgeCenterX, rearHedgeZ) + .02;
-export const rearHedgeCoreMaterial = material(HAUS_THEME.garden.greenDark, .96);
+export const rearHedgeCoreMaterial = surfaceMaterial('foliage', HAUS_THEME.garden.greenDark, .96, 0, { repeat: [2, 2], bumpScale: .004 });
 export const rearHedgeMaterials = [
-  material(HAUS_THEME.garden.greenDark, .96),
-  material(HAUS_THEME.garden.green, .96),
-  material(HAUS_THEME.garden.greenDark, .96),
+  surfaceMaterial('foliage', HAUS_THEME.garden.greenDark, .96, 0, { repeat: [2, 2], bumpScale: .004 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.green, .96, 0, { repeat: [2, 2], bumpScale: .004 }),
+  surfaceMaterial('foliage', HAUS_THEME.garden.greenDark, .96, 0, { repeat: [2, 2], bumpScale: .004 }),
 ];
 addSiteBox(
   rearHedgeGroup,

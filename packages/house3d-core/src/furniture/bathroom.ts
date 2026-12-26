@@ -1,6 +1,11 @@
 import { HAUS_THEME } from '../theme';
 import type { FurnitureRow, FurnitureTools } from './tools';
-import { windowGlassMaterial } from '../materials';
+import { surfaceMaterial, windowGlassMaterial } from '../materials';
+const waterMaterial = surfaceMaterial('water', HAUS_THEME.bath.water, .08, 0, {
+  repeat: [2, 2],
+  bumpScale: .002,
+  envMapIntensity: 1.1,
+});
 export function buildWasher(row: FurnitureRow, t: FurnitureTools) {
   const { x, y, width, depth, height, color, put, frontCylinder } = t;
   put(x, y, width, depth, 0, height, color);
@@ -13,7 +18,7 @@ export function buildWasher(row: FurnitureRow, t: FurnitureTools) {
 export function buildShower(row: FurnitureRow, t: FurnitureTools) {
   const { x, y, width, depth, put, planBox } = t;
   const entryWest = row.entry === 'west';
-  put(x, y, width, depth, 0, .06, HAUS_THEME.bath.water);
+  put(x, y, width, depth, 0, .06, HAUS_THEME.bath.water, waterMaterial);
   put(entryWest ? x + width * .38 - 6 : x + width * .62, y + depth * .3, 6, 6, .06, .075, HAUS_THEME.neutrals.metal);
   planBox(x + width - 2, y + 4, x + width, y + depth, .06, 2, windowGlassMaterial);
   if (entryWest) {
@@ -29,7 +34,7 @@ export function buildBathtub(row: FurnitureRow, t: FurnitureTools) {
   const { x, y, width, depth, height, color, put } = t;
   const rim = 8;
   put(x + rim, y + rim, width - rim * 2, depth - rim * 2, .06, .22, HAUS_THEME.neutrals.white);
-  put(x + rim, y + rim, width - rim * 2, depth - rim * 2, .22, .24, HAUS_THEME.bath.water);
+  put(x + rim, y + rim, width - rim * 2, depth - rim * 2, .22, .24, HAUS_THEME.bath.water, waterMaterial);
   put(x, y, rim, depth, .06, height - .04, color);
   put(x + width - rim, y, rim, depth, .06, height - .04, color);
   put(x + rim, y, width - rim * 2, rim, .06, height - .04, color);

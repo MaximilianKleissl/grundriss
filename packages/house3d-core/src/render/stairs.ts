@@ -1,5 +1,5 @@
 import { stairGroup } from '../scene';
-import { material } from '../materials';
+import { surfaceMaterial } from '../materials';
 import { HAUS_THEME } from '../theme';
 import { config } from '../runtime';
 import { box } from './primitives';
@@ -9,8 +9,8 @@ import type { Material } from 'three';
 // two runs side by side in the cross direction, a landing at the `outer`
 // end and the entry at the `entry` end.
 export function renderStairs() {
-  const stairMaterial = material(HAUS_THEME.oak.surface);
-  const riserMaterial = material(HAUS_THEME.walls.interior);
+  const stairMaterial = surfaceMaterial('wood', HAUS_THEME.oak.surface, .78, 0, { repeat: [2, 2], bumpScale: .004 });
+  const riserMaterial = surfaceMaterial('plaster', HAUS_THEME.walls.interior, .92, 0, { bumpScale: .003 });
   const s = config.stairs;
   const count = s.steps;
   const treadThickness = s.treadThickness;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { activeVariant, config, plot } from '../config/runtime';
 import { kampaConfig } from '../config/runtime';
 import { houseBaseY, siteGroup, terrainAt, terrainY } from '@house3d/core/scene';
-import { doorWoodMaterial, houseRoot, houseYaw, material } from './01-grundstueck';
+import { doorWoodMaterial, houseRoot, houseYaw, surfaceMaterial } from './01-grundstueck';
 import { HAUS_THEME } from '../config/theme';
 import { addSiteBox, housePlanPoint } from './02-fundament-nachbarfenster';
 
@@ -13,18 +13,19 @@ export const stepCount = 1;
 export const stepDepth = .5;
 export const stepWidth = 3.4;
 export const stepCenterZ = .2;
-export const stepMaterial = material(HAUS_THEME.neutrals.stone, .88);
-export const stepTreadMaterial = material(HAUS_THEME.neutrals.linen, .78);
+export const stepMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.stone, .88, 0, { repeat: [1.5, 1], bumpScale: .007 });
+export const stepTreadMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.linen, .78, 0, { repeat: [1.5, 1], bumpScale: .005 });
 export const stepTreadThickness = .045;
 export const entranceStepMeshes: Array<{ stepMesh: THREE.Mesh; treadMesh: THREE.Mesh; index: number }> = [];
 export let stepRise = 0;
-export const entranceSlatMaterial = material(HAUS_THEME.oak.surface, .78, .02);
-export const entranceCoreMaterial = material(HAUS_THEME.oak.dark, .86, .02);
+export const entranceSlatMaterial = surfaceMaterial('wood', HAUS_THEME.oak.surface, .78, .02, { repeat: [1, 2.4], bumpScale: .006 });
+export const entranceCoreMaterial = surfaceMaterial('wood', HAUS_THEME.oak.dark, .86, .02, { repeat: [1, 2.4], bumpScale: .006 });
 export const entryGlowMaterial = new THREE.MeshStandardMaterial({
   color: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
   emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
   emissiveIntensity: .8,
   roughness: .4,
+  envMapIntensity: .15,
 });
 
 export function buildEntrance() {
@@ -264,13 +265,13 @@ export const terraceFrontZ = Math.max(
 );
 export const terraceDeckLength = terraceFrontZ - terraceRearZ;
 export const terraceDeckCenterZ = (terraceFrontZ + terraceRearZ) / 2;
-export const terraceBaseMaterial = material(HAUS_THEME.oak.dark, .82);
+export const terraceBaseMaterial = surfaceMaterial('wood', HAUS_THEME.oak.dark, .86, 0, { repeat: [1, .5], rotation: Math.PI / 2, bumpScale: .005 });
 export const terraceBoardMaterials = [
-  material(HAUS_THEME.oak.surface, .72),
-  material(HAUS_THEME.oak.surface, .72),
-  material(HAUS_THEME.oak.surface, .72),
+  surfaceMaterial('wood', HAUS_THEME.oak.surface, .78, 0, { repeat: [1, .5], rotation: Math.PI / 2, bumpScale: .004 }),
+  surfaceMaterial('wood', HAUS_THEME.oak.surface, .78, 0, { repeat: [1, .5], rotation: Math.PI / 2, bumpScale: .004 }),
+  surfaceMaterial('wood', HAUS_THEME.oak.surface, .78, 0, { repeat: [1, .5], rotation: Math.PI / 2, bumpScale: .004 }),
 ];
-export const terracePostMaterial = material(HAUS_THEME.neutrals.stone, .92);
+export const terracePostMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.stone, .92, 0, { repeat: [1, 2], bumpScale: .007 });
 addSiteBox(
   terraceGroup,
   terraceConfig.width,
@@ -409,37 +410,39 @@ for (let step = 0; step < terraceStepCount; step++) {
   });
 }
 
-export const deckFabricMaterial = material(HAUS_THEME.neutrals.linen, .85);
-export const deckCushionSageMaterial = material(HAUS_THEME.textiles.sage, .92);
-export const deckFrameMaterial = material(HAUS_THEME.neutrals.dark, .55, .25);
-export const deckBlackMetalMaterial = material(HAUS_THEME.neutrals.black, .58, .18);
-export const deckWoodCladdingMaterial = material(HAUS_THEME.oak.surface, .82);
-export const deckWoodTrimMaterial = material(HAUS_THEME.oak.dark, .86);
-export const deckConcreteMaterial = material('#9c9a93', .92);
-export const deckStainlessMaterial = material(HAUS_THEME.neutrals.metal, .32, .78);
-export const deckWickerMaterial = material('#b3946d', .96);
-export const deckWickerDarkMaterial = material('#957a58', .96);
-export const deckWickerDoubleMaterial = new THREE.MeshStandardMaterial({
-  color: new THREE.Color('#b3946d').convertSRGBToLinear(),
-  roughness: .96,
+export const deckFabricMaterial = surfaceMaterial('fabric', HAUS_THEME.neutrals.linen, .88, 0, { repeat: [4, 4], bumpScale: .004 });
+export const deckCushionSageMaterial = surfaceMaterial('fabric', HAUS_THEME.textiles.sage, .92, 0, { repeat: [4, 4], bumpScale: .004 });
+export const deckFrameMaterial = surfaceMaterial('metal', HAUS_THEME.neutrals.dark, .55, .25, { repeat: [2, 2], bumpScale: .0015 });
+export const deckBlackMetalMaterial = surfaceMaterial('metal', HAUS_THEME.neutrals.black, .58, .18, { repeat: [2, 2], bumpScale: .0012 });
+export const deckWoodCladdingMaterial = surfaceMaterial('wood', HAUS_THEME.oak.surface, .82, 0, { repeat: [1.2, 2], bumpScale: .006 });
+export const deckWoodTrimMaterial = surfaceMaterial('wood', HAUS_THEME.oak.dark, .86, 0, { repeat: [1.2, 2], bumpScale: .006 });
+export const deckConcreteMaterial = surfaceMaterial('concrete', '#9c9a93', .92, 0, { repeat: [1.5, 1.5], bumpScale: .007 });
+export const deckStainlessMaterial = surfaceMaterial('metal', HAUS_THEME.neutrals.metal, .32, .78, { repeat: [2, 2], bumpScale: .0015 });
+export const deckWickerMaterial = surfaceMaterial('wicker', '#b3946d', .94, 0, { repeat: [2, 2], bumpScale: .006 });
+export const deckWickerDarkMaterial = surfaceMaterial('wicker', '#957a58', .95, 0, { repeat: [2, 2], bumpScale: .006 });
+export const deckWickerDoubleMaterial = surfaceMaterial('wicker', '#b3946d', .96, 0, {
+  repeat: [2, 2],
+  bumpScale: .006,
   side: THREE.DoubleSide,
 });
-export const deckPotMaterial = material(HAUS_THEME.neutrals.stone, .9);
-export const deckSoilMaterial = material(HAUS_THEME.garden.soil, .98);
-export const deckLeafMaterial = material(HAUS_THEME.garden.greenDark, .9);
-export const deckHerbMaterial = material(HAUS_THEME.garden.green, .92);
-export const deckHerbLightMaterial = material(HAUS_THEME.garden.greenLight, .92);
+export const deckPotMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.stone, .92, 0, { bumpScale: .006 });
+export const deckSoilMaterial = surfaceMaterial('soil', HAUS_THEME.garden.soil, .98, 0, { repeat: [2, 2], bumpScale: .008 });
+export const deckLeafMaterial = surfaceMaterial('foliage', HAUS_THEME.garden.greenDark, .9, 0, { repeat: [2, 2], bumpScale: .004 });
+export const deckHerbMaterial = surfaceMaterial('foliage', HAUS_THEME.garden.green, .92, 0, { repeat: [2, 2], bumpScale: .004 });
+export const deckHerbLightMaterial = surfaceMaterial('foliage', HAUS_THEME.garden.greenLight, .92, 0, { repeat: [2, 2], bumpScale: .004 });
 export const deckGlowMaterial = new THREE.MeshStandardMaterial({
   color: new THREE.Color(HAUS_THEME.garden.pathLight).convertSRGBToLinear(),
   emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
   emissiveIntensity: .55,
   roughness: .4,
+  envMapIntensity: .15,
 });
 export const deckFlameMaterial = new THREE.MeshStandardMaterial({
   color: new THREE.Color('#ffc27a').convertSRGBToLinear(),
   emissive: new THREE.Color('#ff9a3d').convertSRGBToLinear(),
   emissiveIntensity: .9,
   roughness: .35,
+  envMapIntensity: .1,
 });
 export const deckBase = .025;
 export const deckBox = (width: number, height: number, depth: number, meshMaterial: THREE.Material, x: number, bottom: number, z: number): THREE.Mesh =>

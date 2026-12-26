@@ -3,7 +3,7 @@ import { addFlowerCluster, addOrnamentalGrass, addShrub, gardenConfig, gardenEdg
 import { plot } from '../config/runtime';
 import { terrainAt, terrainGrade, terrainSlope, terrainY } from '@house3d/core/scene';
 import { addSiteBox } from './02-fundament-nachbarfenster';
-import { houseRoot, houseYaw, material, plotWidthAt } from './01-grundstueck';
+import { houseRoot, houseYaw, material, plotWidthAt, surfaceMaterial } from './01-grundstueck';
 import { terraceAnchor, terraceConfig } from './05-eingang-terrasse';
 export const frontBorderConfig = gardenConfig.frontBorder;
 export const frontBorder = new THREE.Group();
@@ -111,9 +111,9 @@ for (let index = 0; index < terraceBedConfig.flowerCount; index++) {
 }
 
 export const flagstoneMaterials = [
-  material('#a8a296', .94),
-  material('#969287', .95),
-  material('#b3ada0', .94),
+  surfaceMaterial('stone', '#a8a296', .94, 0, { bumpScale: .01 }),
+  surfaceMaterial('stone', '#969287', .95, 0, { bumpScale: .01 }),
+  surfaceMaterial('stone', '#b3ada0', .94, 0, { bumpScale: .01 }),
 ];
 export const flagstoneGeometry = new THREE.CylinderGeometry(1, .9, .055, 7);
 export const flagstoneGroup = new THREE.Group();

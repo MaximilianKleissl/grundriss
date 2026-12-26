@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { material, plotWidthAt } from './01-grundstueck';
+import { material, plotWidthAt, surfaceMaterial } from './01-grundstueck';
 import { neighborConfig, plot } from '../config/runtime';
 import { addNeighborWindow, addSiteBox, neighborDoorMaterial, neighborPropertiesGroup } from './02-fundament-nachbarfenster';
+import { addFacadeAO, addGroundContactAO } from '@house3d/core/render/ao';
 import { HAUS_THEME } from '../config/theme';
 import type { SiteFeatures } from '../config/types';
 type NeighborHouse = SiteFeatures['neighbors']['houses']['drivewaySide'];
@@ -12,9 +13,15 @@ export function addNeighborHouse(side: number, appearance: NeighborHouse): void 
   const eavesHeight = appearance.eavesHeight;
   const roofRise = appearance.roofRise;
   const secondStoryWindowY = eavesHeight - 1.15;
-  const wallMaterial = material(appearance.wallColor, .9);
-  wallMaterial.side = THREE.DoubleSide;
-  const roofMaterial = material(appearance.roofColor, .86);
+  const wallMaterial = surfaceMaterial('plaster', appearance.wallColor, .9, 0, {
+    side: THREE.DoubleSide,
+    bumpScale: .006,
+  });
+  const roofMaterial = surfaceMaterial('roofTiles', appearance.roofColor, .86, 0, {
+    repeat: [3, 2],
+    rotation: Math.PI / 2,
+    bumpScale: .014,
+  });
   const boundaryX = side * plotWidthAt(frontZ + houseSpanZ / 2) / 2;
   const house = new THREE.Group();
   house.name = side < 0 ? 'neighborHouseLeft' : 'neighborHouseRight';
@@ -36,6 +43,21 @@ export function addNeighborHouse(side: number, appearance: NeighborHouse): void 
     eavesHeight / 2,
     houseSpanZ / 2
   );
+  addFacadeAO(house, {
+    x0: -houseSpanX / 2,
+    x1: houseSpanX / 2,
+    z0: 0,
+    z1: houseSpanZ,
+    height: eavesHeight,
+  });
+  addGroundContactAO(house, {
+    x0: -houseSpanX / 2,
+    x1: houseSpanX / 2,
+    z0: 0,
+    z1: houseSpanZ,
+    margin: .8,
+    y: .015,
+  });
 
   const gableShape = new THREE.Shape();
   gableShape.moveTo(-houseSpanZ / 2, eavesHeight);
@@ -109,7 +131,7 @@ addNeighborHouse(1, neighborConfig.houses.drivewaySide);
 // The driveway-side boundary wall starts where that neighbour's last building ends.
 export const builtUntil = (house: NeighborHouse): number => Math.max(...house.annexes.map(annex => annex.z1));
 export const drivewaySideWallStartZ = builtUntil(neighborConfig.houses.drivewaySide);
-export const boundaryWallMaterial = material(HAUS_THEME.neutrals.stone, .92);
+export const boundaryWallMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.stone, .92, 0, { bumpScale: .008 });
 boundaryWallMaterial.side = THREE.DoubleSide;
 export function addBoundaryWall(parent: THREE.Object3D, startX: number, startZ: number, endX: number, endZ: number, height: number, thickness: number, meshMaterial: THREE.Material, name: string): void {
   const dx = endX - startX;

@@ -3,6 +3,8 @@ import { HAUS_THEME } from './theme';
 import { activeVariant, config, getViewerOptions, plot } from './runtime';
 import { createTerrain } from './terrain';
 import { plotWidthAt } from './plot';
+import { createEnvironmentTexture } from './environment';
+import { addGroundContactAO } from './render/ao';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 export const houseStartZ =
   plot.length - plot.rearSetback - 3.5 - plot.houseLength + .5;
@@ -41,6 +43,8 @@ ren.setSize(innerWidth, innerHeight);
 ren.setPixelRatio(Math.min(devicePixelRatio, 2));
 const rendererContainer = getViewerOptions().container ?? document.body;
 rendererContainer.appendChild(ren.domElement);
+export const environmentTexture = createEnvironmentTexture(ren, HAUS_THEME);
+scene.environment = environmentTexture;
 
 export const ctl = new OrbitControls(cam, ren.domElement);
 ctl.target.copy(sceneTarget);
@@ -77,13 +81,16 @@ export const ambientLight = new THREE.HemisphereLight(HAUS_THEME.scene.ambient, 
 scene.add(ambientLight);
 export const sun = new THREE.DirectionalLight(HAUS_THEME.scene.sun, .55);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -40;
-sun.shadow.camera.right = 40;
-sun.shadow.camera.top = 40;
-sun.shadow.camera.bottom = -40;
-sun.shadow.camera.near = 1;
-sun.shadow.camera.far = 300;
+const shadowMapSize = matchMedia('(max-width: 700px)').matches ? 2048 : 4096;
+sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+sun.shadow.camera.left = -30;
+sun.shadow.camera.right = 30;
+sun.shadow.camera.top = 30;
+sun.shadow.camera.bottom = -30;
+sun.shadow.camera.near = 70;
+sun.shadow.camera.far = 230;
+sun.shadow.bias = -0.00015;
+sun.shadow.normalBias = 0.025;
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun);
 export const sunTarget = new THREE.Object3D();
@@ -109,4 +116,31 @@ export const houseWorldYaw = siteGroup.rotation.y + houseRoot.rotation.y;
 upperGroup.position.y = F.upper.y;
 houseRoot.add(groundGroup, upperGroup, stairGroup);
 siteGroup.add(houseRoot);
+siteGroup.updateMatrixWorld(true);
+export const defaultCameraTarget = houseRoot.localToWorld(new THREE.Vector3(plot.houseWidth / 2, 2.4, plot.houseLength / 2));
+export const defaultCameraPosition = (() => {
+  const targetInSite = siteGroup.worldToLocal(defaultCameraTarget.clone());
+  return siteGroup.localToWorld(targetInSite.add(new THREE.Vector3(20, 10, -9)));
+})();
+export function resetDefaultCamera(): void {
+  cam.position.copy(defaultCameraPosition);
+  cam.fov = 45;
+  cam.updateProjectionMatrix();
+  ctl.target.copy(defaultCameraTarget);
+  ctl.update();
+}
+resetDefaultCamera();
+const groundLocalY = (x: number, z: number): number => {
+  const worldPoint = houseRoot.localToWorld(new THREE.Vector3(x, 0, z));
+  const sitePoint = siteGroup.worldToLocal(worldPoint);
+  return terrainAt(sitePoint.x, sitePoint.z) - sitePoint.y;
+};
+addGroundContactAO(houseRoot, {
+  x0: 0,
+  x1: plot.houseWidth,
+  z0: 0,
+  z1: plot.houseLength,
+  yAt: groundLocalY,
+  y: .025,
+});
 scene.add(siteGroup);

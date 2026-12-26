@@ -3,7 +3,7 @@ import { renderFloors, renderWallFloors } from './render/floors';
 import { config } from './runtime';
 import { renderFurniture } from './render/furniture';
 import { getOutlines, makeLabel } from './render/primitives';
-import { renderWall } from './render/walls';
+import { renderOuterFacades, renderWall } from './render/walls';
 import { renderWindowPlanMarks, renderWindows } from './render/windows';
 import { renderDimensions } from './render/dimensions';
 import { renderDoorSymbols, renderDoors } from './render/doors';
@@ -29,6 +29,7 @@ export function buildGround(): void {
   renderFurniture(groundGroup, F.ground, config.furniture.ground);
   config.labels.ground.forEach(item => groundGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
   config.walls.ground.forEach((spec, i) => renderWall(groundGroup, spec, 'EG', i));
+  renderOuterFacades(groundGroup, config.walls.ground, 'ground');
   renderWindows(groundGroup, config.windows.ground, 'EG');
   renderWindowPlanMarks(groundGroup, config.windows.ground, outlines.ground, .12);
   renderDimensions(groundGroup, config.labels.ground, outlines.ground);
@@ -52,6 +53,7 @@ export function buildUpper(): void {
   config.labels.upper.forEach(item => upperGroup.add(makeLabel(item.text, item.x, item.y, item.sub)));
   [...config.walls.upperOuter, ...config.walls.upperInner]
     .forEach((spec, i) => renderWall(upperGroup, spec, 'OG', i));
+  renderOuterFacades(upperGroup, config.walls.upperOuter, 'upper', .2);
   renderWindows(upperGroup, config.windows.upper, 'OG');
   renderWindowPlanMarks(upperGroup, config.windows.upper, outlines.upper, .22);
   renderDimensions(upperGroup, config.labels.upper, outlines.upper);

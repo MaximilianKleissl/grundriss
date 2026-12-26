@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { neighborConfig, plot } from '../config/runtime';
 import { dark, scene, siteGroup, terrainAt } from '@house3d/core/scene';
-import { material } from '@house3d/core/materials';
+import { material, surfaceMaterial } from '@house3d/core/materials';
 import { plotWidthAt } from '@house3d/core/plot';
 import { HAUS_THEME } from '../config/theme';
-export { material, edgeMaterial, floorMaterial, tint, windowGlassMaterial, windowFrameMaterial, doorWoodMaterial } from '@house3d/core/materials';
+export { material, surfaceMaterial, edgeMaterial, floorMaterial, tint, windowGlassMaterial, windowFrameMaterial, doorWoodMaterial } from '@house3d/core/materials';
 export { plotWidthAt } from '@house3d/core/plot';
 export { houseRoot, houseYaw } from '@house3d/core/scene';
 export const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(100, 140),
-  new THREE.MeshStandardMaterial({ color: new THREE.Color(dark ? HAUS_THEME.garden.greenDark : HAUS_THEME.scene.grass).convertSRGBToLinear(), roughness: 1 })
+  surfaceMaterial('grass', dark ? HAUS_THEME.garden.greenDark : HAUS_THEME.scene.grass, 1, 0, { repeat: [48, 64], envMapIntensity: .25, bumpScale: .006 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.set(0, -1.5, 20);
@@ -18,18 +18,23 @@ scene.add(ground);
 
 export const plotGroup = new THREE.Group();
 plotGroup.name = 'plot';
-export const plotGrassMaterial = material(HAUS_THEME.scene.grass, .95);
-export const neighborGrassMaterial = material(HAUS_THEME.scene.grass, .97);
-export const walkwayMaterial = material(HAUS_THEME.scene.walkway, .92);
-export const roadMaterial = material(HAUS_THEME.scene.road, .95);
-export const plotSideMaterial = new THREE.MeshStandardMaterial({
-  color: new THREE.Color(HAUS_THEME.scene.sideEarth).convertSRGBToLinear(),
-  roughness: .95,
-  side: THREE.DoubleSide
+export const plotGrassMaterial = surfaceMaterial('grass', HAUS_THEME.scene.grass, .95, 0, { bumpScale: .006 });
+export const neighborGrassMaterial = surfaceMaterial('grass', HAUS_THEME.scene.grass, .97, 0, { bumpScale: .006 });
+export const walkwayMaterial = surfaceMaterial('asphalt', HAUS_THEME.scene.walkway, .92, 0, { bumpScale: .007 });
+export const roadMaterial = surfaceMaterial('asphalt', HAUS_THEME.scene.road, .95, 0, { bumpScale: .007 });
+export const plotSideMaterial = surfaceMaterial('soil', HAUS_THEME.scene.sideEarth, .95, 0, {
+  side: THREE.DoubleSide,
+  envMapIntensity: .25,
+  bumpScale: .008,
 });
 export function addPlotQuad(points: Array<[number, number, number]>, meshMaterial: THREE.Material): void {
   const geometry = new THREE.BufferGeometry();
+  const ys = points.map(point => point[1]);
+  const horizontal = Math.max(...ys) - Math.min(...ys) < .08;
+  const tile = 2.2;
+  const uvs = points.flatMap(([x, y, z]) => horizontal ? [x / tile, z / tile] : [(x + z) / tile, y / tile]);
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, meshMaterial);
@@ -46,6 +51,7 @@ export const plotBottomY = -1.5;
 // land, the road and the boundary walls keep the natural plot.slope.
 export function addTerrainPatch(xRangeAt: (z: number) => [number, number], zStart: number, zEnd: number, meshMaterial: THREE.Material, zSegments: number, xSegments: number, lift = 0): void {
   const positions: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
   const stride = xSegments + 1;
   for (let j = 0; j <= zSegments; j++) {
@@ -54,6 +60,7 @@ export function addTerrainPatch(xRangeAt: (z: number) => [number, number], zStar
     for (let i = 0; i <= xSegments; i++) {
       const x = x0 + (x1 - x0) * i / xSegments;
       positions.push(x, terrainAt(x, z) + lift, z);
+      uvs.push(x / 2.2, z / 2.2);
     }
   }
   for (let j = 0; j < zSegments; j++) {
@@ -67,6 +74,7 @@ export function addTerrainPatch(xRangeAt: (z: number) => [number, number], zStar
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, meshMaterial);
@@ -75,10 +83,12 @@ export function addTerrainPatch(xRangeAt: (z: number) => [number, number], zStar
 }
 export function addTerrainSkirt(pointAt: (t: number) => [number, number, number], segments: number, meshMaterial: THREE.Material): void {
   const positions: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
   for (let i = 0; i <= segments; i++) {
     const [x, y, z] = pointAt(i / segments);
     positions.push(x, y, z, x, plotBottomY, z);
+    uvs.push((x + z) / 2.2, y / 2.2, (x + z) / 2.2, plotBottomY / 2.2);
   }
   for (let i = 0; i < segments; i++) {
     const a = i * 2;
@@ -86,6 +96,7 @@ export function addTerrainSkirt(pointAt: (t: number) => [number, number, number]
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, meshMaterial);

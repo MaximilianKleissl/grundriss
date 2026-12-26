@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { applyLabels, firstPerson, firstPersonBaseFov, pressedKeys, state } from './state';
 import { F, groundGroup, houseRoot, houseWorldYaw, upperGroup } from '@house3d/core/scene';
 import { config, plot } from '../../config/runtime';
-import { cam, ctl, planCam, planCtl, ren, sceneTarget, siteGroup, terrainAt } from '@house3d/core/scene';
+import { cam, ctl, planCam, planCtl, ren, resetDefaultCamera, siteGroup, terrainAt } from '@house3d/core/scene';
 import { stopFlight } from './flight';
 import { view } from './view';
 import { buildUpper } from '@house3d/core/model';
@@ -130,12 +130,8 @@ export function exitFirstPerson() {
   ren.shadowMap.enabled = true;
   state.mode = 'A';
   state.roof = true;
-  cam.position.set(sceneTarget.x + 23, sceneTarget.y + 20, sceneTarget.z - 24);
-  ctl.target.copy(sceneTarget);
+  resetDefaultCamera();
   ctl.enabled = true;
-  ctl.update();
-  cam.fov = 45;
-  cam.updateProjectionMatrix();
   byId('fpPanel').hidden = true;
   byId('bFP').classList.remove('on');
   byId('hint').textContent =

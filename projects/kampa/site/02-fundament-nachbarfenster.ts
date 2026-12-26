@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { HAUS_THEME } from '../config/theme';
 import { neighborConfig, plot } from '../config/runtime';
 import { houseBaseY, siteGroup, terrainAt } from '@house3d/core/scene';
-import { houseRoot, houseYaw, material, windowGlassMaterial } from './01-grundstueck';
+import { houseRoot, houseYaw, material, surfaceMaterial, windowGlassMaterial } from './01-grundstueck';
 
-export const foundationMaterial = new THREE.MeshStandardMaterial({
-  color: new THREE.Color(HAUS_THEME.neutrals.stone).convertSRGBToLinear(),
-  roughness: .9,
-  side: THREE.DoubleSide
+export const foundationMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.stone, .9, 0, {
+  repeat: [1.8, 1],
+  side: THREE.DoubleSide,
+  envMapIntensity: .18,
+  bumpScale: .008,
 });
 export const foundationBottomAt = (localZ: number): number => {
   const point = housePlanPoint(plot.houseWidth / 2, localZ);
@@ -27,6 +28,10 @@ export const foundationVertices = [
 ];
 export const foundationGeometry = new THREE.BufferGeometry();
 foundationGeometry.setAttribute('position', new THREE.Float32BufferAttribute(foundationVertices.flat(), 3));
+foundationGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(
+  foundationVertices.flatMap(([x, y, z]) => [(x + z) / 2.2, y / 2.2]),
+  2
+));
 foundationGeometry.setIndex([
   0, 1, 2, 0, 2, 3,
   4, 6, 5, 4, 7, 6,
@@ -69,7 +74,7 @@ export const neighborPropertiesGroup = new THREE.Group();
 neighborPropertiesGroup.name = 'neighborProperties';
 siteGroup.add(neighborPropertiesGroup);
 export const neighborWindowFrameMaterial = material(HAUS_THEME.neutrals.white, .4, .08);
-export const neighborDoorMaterial = material(HAUS_THEME.oak.dark, .76);
+export const neighborDoorMaterial = surfaceMaterial('wood', HAUS_THEME.oak.dark, .78, 0, { repeat: [1, 2], bumpScale: .004 });
 
 export function addNeighborWindow(
   parent: THREE.Object3D,

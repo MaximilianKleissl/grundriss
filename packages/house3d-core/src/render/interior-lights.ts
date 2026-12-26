@@ -12,6 +12,7 @@ export const interiorLampGlowMaterial = new THREE.MeshStandardMaterial({
   emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
   emissiveIntensity: .95,
   roughness: .4,
+  envMapIntensity: .15,
 });
 export const interiorLampShadeMaterials = new Map<string, MeshStandardMaterial>();
 export function interiorLampShadeMaterial(color: string): MeshStandardMaterial {
@@ -22,6 +23,7 @@ export function interiorLampShadeMaterial(color: string): MeshStandardMaterial {
       emissiveIntensity: .22,
       roughness: .86,
       side: THREE.DoubleSide,
+      envMapIntensity: .18,
     }));
   }
   return interiorLampShadeMaterials.get(color)!;

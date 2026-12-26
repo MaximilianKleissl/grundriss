@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HAUS_THEME } from '../theme';
-import { edgeMaterial, material } from '../materials';
+import { edgeMaterial, material, surfaceMaterial, type SurfaceMaterialOptions } from '../materials';
+import type { SurfaceTextureKind } from '../textures';
 import { box } from '../render/primitives';
 import type { FurnitureRow } from '../types';
 export type { FurnitureRow };
@@ -24,6 +25,44 @@ export function furnitureMaterial(color: string, roughness = .72, metalness = 0)
   }
   return meshMaterial;
 }
+
+const furnitureSurfaceCache = new Map<string, THREE.MeshStandardMaterial>();
+export function furnitureSurfaceMaterial(
+  kind: SurfaceTextureKind,
+  color: string,
+  roughness = .78,
+  metalness = 0,
+  options: SurfaceMaterialOptions = {},
+): THREE.MeshStandardMaterial {
+  const repeat = options.repeat ?? [1, 1];
+  const key = `${kind}|${color}|${roughness}|${metalness}|${repeat.join(',')}|${options.rotation ?? 0}|${options.bumpScale ?? 0}|${options.envMapIntensity ?? ''}|${options.side ?? THREE.FrontSide}`;
+  let meshMaterial = furnitureSurfaceCache.get(key);
+  if (!meshMaterial) {
+    meshMaterial = surfaceMaterial(kind, color, roughness, metalness, options);
+    furnitureSurfaceCache.set(key, meshMaterial);
+  }
+  return meshMaterial;
+}
+
+export const fabricMaterial = (color: string, roughness = .9): THREE.MeshStandardMaterial =>
+  furnitureSurfaceMaterial('fabric', color, roughness, 0, { repeat: [4, 4], bumpScale: .004 });
+
+export const carpetMaterial = (color: string, roughness = .96): THREE.MeshStandardMaterial =>
+  furnitureSurfaceMaterial('carpet', color, roughness, 0, { repeat: [6, 6], bumpScale: .004 });
+
+export const woodSurfaceMaterial = (color: string = HAUS_THEME.oak.surface, roughness = .74): THREE.MeshStandardMaterial =>
+  furnitureSurfaceMaterial('wood', color, roughness, 0, { repeat: [1.2, 2], bumpScale: .005 });
+
+export const brushedMetalMaterial = (
+  color: string = HAUS_THEME.neutrals.metal,
+  roughness = .32,
+  metalness = .82,
+): THREE.MeshStandardMaterial =>
+  furnitureSurfaceMaterial('metal', color, roughness, metalness, {
+    repeat: [2, 2],
+    bumpScale: .0012,
+    envMapIntensity: 1.3,
+  });
 
 export const cylinderGeometryCache = new Map<string, THREE.CylinderGeometry>();
 export function cylinderGeometry(radiusTop: number, radiusBottom: number, height: number, segments = 24): THREE.CylinderGeometry {
@@ -81,11 +120,11 @@ export function createFurnitureTools(row: FurnitureRow, group: THREE.Group, fact
   const toLocalX = (px: number): number => toM(px - width / 2);
   const toLocalY = (py: number): number => toM(py - depth / 2);
   const localPoint = (px: number, py: number): [number, number] => [toLocalX(px), toLocalY(py)];
-  const cylinder = (px: number, py: number, w: number, d: number, bottom: number, top: number, radiusTop: number, radiusBottom: number, c: string): THREE.Mesh => {
+  const cylinder = (px: number, py: number, w: number, d: number, bottom: number, top: number, radiusTop: number, radiusBottom: number, c: string, meshMaterial?: THREE.Material): THREE.Mesh => {
     const h = top - bottom;
     const mesh = new THREE.Mesh(
       cylinderGeometry(radiusTop, radiusBottom, h),
-      furnitureMaterial(c)
+      meshMaterial || furnitureMaterial(c)
     );
     mesh.position.set(toLocalX(px + w / 2), bottom + h / 2, toLocalY(py + d / 2));
     mesh.castShadow = true;

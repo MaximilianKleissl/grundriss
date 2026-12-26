@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { config, plot } from '../config/runtime';
 import { kampaConfig } from '../config/runtime';
 import { siteGroup } from '@house3d/core/scene';
-import { addPlotQuad, houseRoot, houseYaw, material, plotGrassMaterial, plotSection, plotSideMaterial, plotWidthAt, windowFrameMaterial, windowGlassMaterial } from './01-grundstueck';
+import { addPlotQuad, houseRoot, houseYaw, material, plotGrassMaterial, plotSection, plotSideMaterial, plotWidthAt, surfaceMaterial, windowFrameMaterial, windowGlassMaterial } from './01-grundstueck';
 import { HAUS_THEME } from '../config/theme';
 import { addSiteBox } from './02-fundament-nachbarfenster';
+import { addFacadeAO, addGroundContactAO } from '@house3d/core/render/ao';
 export const bungalowConfig = kampaConfig().siteFeatures.bungalow;
 export const bungalowCorners = [
   [0, 0],
@@ -62,14 +63,13 @@ bungalowGroup.position.set(
 bungalowGroup.rotation.x = -Math.atan(plot.slope);
 siteGroup.add(bungalowGroup);
 
-export const bungalowWallMaterial = material(bungalowConfig.wallColor, .9);
-export const bungalowGableMaterial = material(bungalowConfig.wallColor, .9);
-bungalowGableMaterial.side = THREE.DoubleSide;
-export const bungalowRoofMaterial = material(bungalowConfig.roofColor, .86);
-export const bungalowBaseMaterial = material(HAUS_THEME.neutrals.stone, .92);
+export const bungalowWallMaterial = surfaceMaterial('plaster', bungalowConfig.wallColor, .9, 0, { bumpScale: .006 });
+export const bungalowGableMaterial = surfaceMaterial('plaster', bungalowConfig.wallColor, .9, 0, { side: THREE.DoubleSide, bumpScale: .006 });
+export const bungalowRoofMaterial = surfaceMaterial('roofTiles', bungalowConfig.roofColor, .86, 0, { repeat: [2.2, 3.2], bumpScale: .014 });
+export const bungalowBaseMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.stone, .92, 0, { repeat: [2, 1], bumpScale: .008 });
 export const bungalowDoorFrameMaterial = material(HAUS_THEME.neutrals.white, .5);
-export const bungalowDoorMaterial = material(HAUS_THEME.oak.dark, .76);
-export const bungalowHandleMaterial = material(HAUS_THEME.neutrals.metal, .35, .55);
+export const bungalowDoorMaterial = surfaceMaterial('wood', HAUS_THEME.oak.dark, .76, 0, { repeat: [1, 2], bumpScale: .006 });
+export const bungalowHandleMaterial = surfaceMaterial('metal', HAUS_THEME.neutrals.metal, .35, .55, { repeat: [2, 2], bumpScale: .0008 });
 export const bungalowWidth = bungalowConfig.width;
 export const bungalowLength = bungalowConfig.length;
 export const bungalowEavesHeight = bungalowConfig.eavesHeight;
@@ -78,6 +78,22 @@ export const bungalowHalfWidth = bungalowWidth / 2;
 
 addSiteBox(bungalowGroup, bungalowWidth, bungalowEavesHeight, bungalowLength, bungalowWallMaterial, 0, bungalowEavesHeight / 2, bungalowLength / 2);
 addSiteBox(bungalowGroup, bungalowWidth + .12, .2, bungalowLength + .12, bungalowBaseMaterial, 0, .1, bungalowLength / 2);
+addFacadeAO(bungalowGroup, {
+  x0: -bungalowHalfWidth,
+  x1: bungalowHalfWidth,
+  z0: 0,
+  z1: bungalowLength,
+  height: bungalowEavesHeight,
+  baseBottom: .2,
+});
+addGroundContactAO(bungalowGroup, {
+  x0: -bungalowHalfWidth - .06,
+  x1: bungalowHalfWidth + .06,
+  z0: -.06,
+  z1: bungalowLength + .06,
+  margin: .8,
+  y: .015,
+});
 
 export const bungalowGableShape = new THREE.Shape();
 bungalowGableShape.moveTo(-bungalowHalfWidth, bungalowEavesHeight);
@@ -139,11 +155,11 @@ addSiteBox(bungalowGroup, .06, .06, .08, bungalowHandleMaterial, .34, 1.02, bung
 
 export const bungalowTerraceWidth = bungalowConfig.terraceWidth;
 export const bungalowTerraceDepth = bungalowConfig.terraceDepth;
-export const bungalowTerraceBaseMaterial = material(HAUS_THEME.oak.dark, .82);
+export const bungalowTerraceBaseMaterial = surfaceMaterial('wood', HAUS_THEME.oak.dark, .82, 0, { repeat: [1, 2], bumpScale: .006 });
 export const bungalowTerraceBoardMaterials = [
-  material(HAUS_THEME.oak.surface, .72),
-  material(HAUS_THEME.oak.surface, .72),
-  material(HAUS_THEME.oak.surface, .72),
+  surfaceMaterial('wood', HAUS_THEME.oak.surface, .72, 0, { repeat: [1.5, .4], bumpScale: .005 }),
+  surfaceMaterial('wood', HAUS_THEME.oak.surface, .72, 0, { repeat: [1.5, .4], bumpScale: .005 }),
+  surfaceMaterial('wood', HAUS_THEME.oak.surface, .72, 0, { repeat: [1.5, .4], bumpScale: .005 }),
 ];
 addSiteBox(
   bungalowGroup,

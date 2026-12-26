@@ -12,17 +12,48 @@ export function boxGeometry(width: number, height: number, depth: number): THREE
   }
   return geometry;
 }
-export function box(group: THREE.Group, x0: number, y0: number, x1: number, y1: number, bottom: number, top: number, meshMaterial: THREE.Material | THREE.Material[]): THREE.Mesh | undefined {
+export function box(
+  group: THREE.Group,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  bottom: number,
+  top: number,
+  meshMaterial: THREE.Material | THREE.Material[],
+  uvTile?: number,
+): THREE.Mesh | undefined {
   const width = x1 - x0;
   const depth = y1 - y0;
   const height = top - bottom;
   if (height < .001) return;
-  const mesh = new THREE.Mesh(boxGeometry(width, height, depth), meshMaterial);
-  mesh.position.set(
-    x0 + width / 2,
-    bottom + height / 2,
-    y0 + depth / 2
-  );
+  let geometry = boxGeometry(width, height, depth);
+  const centerX = x0 + width / 2;
+  const centerY = bottom + height / 2;
+  const centerZ = y0 + depth / 2;
+  if (uvTile) {
+    geometry = new THREE.BoxGeometry(width, height, depth);
+    const positions = geometry.attributes.position;
+    const normals = geometry.attributes.normal;
+    const uvs = geometry.attributes.uv;
+    for (let index = 0; index < positions.count; index++) {
+      const px = positions.getX(index) + centerX;
+      const py = positions.getY(index) + centerY;
+      const pz = positions.getZ(index) + centerZ;
+      const nx = normals.getX(index);
+      const nz = normals.getZ(index);
+      if (Math.abs(nx) > .5) {
+        uvs.setXY(index, pz / uvTile, py / uvTile);
+      } else if (Math.abs(nz) > .5) {
+        uvs.setXY(index, px / uvTile, py / uvTile);
+      } else {
+        uvs.setXY(index, px / uvTile, pz / uvTile);
+      }
+    }
+    uvs.needsUpdate = true;
+  }
+  const mesh = new THREE.Mesh(geometry, meshMaterial);
+  mesh.position.set(centerX, centerY, centerZ);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
@@ -30,6 +61,68 @@ export function box(group: THREE.Group, x0: number, y0: number, x1: number, y1: 
 }
 
 export const fmt = (v: number): string => v.toFixed(2).replace('.', ',');
+
+export function wallPrismGeometry(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  bottom: number,
+  top0: number,
+  top1: number,
+  uvTile = 1.3,
+): THREE.BufferGeometry {
+  const A: [number, number, number] = [x0, bottom, y0];
+  const B: [number, number, number] = [x1, bottom, y0];
+  const C: [number, number, number] = [x1, bottom, y1];
+  const D: [number, number, number] = [x0, bottom, y1];
+  const E: [number, number, number] = [x0, top0, y0];
+  const F: [number, number, number] = [x1, top1, y0];
+  const G: [number, number, number] = [x1, top1, y1];
+  const H: [number, number, number] = [x0, top0, y1];
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const addFace = (a: [number, number, number], b: [number, number, number], c: [number, number, number], d: [number, number, number]): void => {
+    [a, b, c, a, c, d].forEach(([px, py, pz]) => {
+      positions.push(px, py, pz);
+      uvs.push(0, 0);
+    });
+  };
+  addFace(B, F, G, C);
+  addFace(A, D, H, E);
+  addFace(E, H, G, F);
+  addFace(A, B, C, D);
+  addFace(D, C, G, H);
+  addFace(A, E, F, B);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.computeVertexNormals();
+  for (let face = 0; face < 6; face++) {
+    const vertexOffset = face * 6;
+    for (let vertex = 0; vertex < 6; vertex++) {
+      const positionOffset = (vertexOffset + vertex) * 3;
+      const uvOffset = (vertexOffset + vertex) * 2;
+      const px = positions[positionOffset];
+      const py = positions[positionOffset + 1];
+      const pz = positions[positionOffset + 2];
+      if (face === 0 || face === 1) {
+        uvs[uvOffset] = pz / uvTile;
+        uvs[uvOffset + 1] = py / uvTile;
+      } else if (face === 2 || face === 3) {
+        uvs[uvOffset] = px / uvTile;
+        uvs[uvOffset + 1] = pz / uvTile;
+      } else {
+        uvs[uvOffset] = px / uvTile;
+        uvs[uvOffset + 1] = py / uvTile;
+      }
+    }
+    geometry.addGroup(vertexOffset, 6, face);
+  }
+  return geometry;
+}
+
+
 
 export function textSprite(text: string, sub: string | null, w: number, h: number, scale: number, color = '#1d2328'): THREE.Sprite {
   const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;

@@ -1,15 +1,16 @@
 import * as THREE from 'three';
-import { material, plotWidthAt } from './01-grundstueck';
+import { plotWidthAt, surfaceMaterial } from './01-grundstueck';
 import { HAUS_THEME } from '../config/theme';
 import { gardenConfig, gardenGroup } from './06-garten-pflanzen';
 import { plot } from '../config/runtime';
 import { terrainAt, terrainSlope } from '@house3d/core/scene';
-export const pathLightBodyMaterial = material(HAUS_THEME.neutrals.dark, .42, .3);
+export const pathLightBodyMaterial = surfaceMaterial('metal', HAUS_THEME.neutrals.dark, .42, .3, { repeat: [2, 2], bumpScale: .0015 });
 export const pathLightLensMaterial = new THREE.MeshStandardMaterial({
   color: new THREE.Color(HAUS_THEME.garden.pathLight).convertSRGBToLinear(),
   emissive: new THREE.Color(HAUS_THEME.scene.warmLight).convertSRGBToLinear(),
   emissiveIntensity: .38,
   roughness: .38,
+  envMapIntensity: .15,
 });
 gardenConfig.pathLights.forEach(z => {
   const light = new THREE.Group();

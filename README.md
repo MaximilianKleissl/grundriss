@@ -120,6 +120,13 @@ The live `config` export and `activeVariant` object are mutated in place during 
 
 ## Rendering and batching
 
+- `packages/house3d-core/src/environment.ts` builds a small procedural sky/horizon/ground canvas and converts it to a PMREM environment map; `scene.environment` supplies image-based fill and reflections for standard/physical materials.
+- `materials.ts` lowers `envMapIntensity` on diffuse surfaces while keeping it high on metals and glass. Window glass uses `MeshPhysicalMaterial` with clearcoat and transparency; frames, handles, and door tracks use `metalMaterial()`.
+- `textures.ts` generates tileable procedural detail maps (roof tiles, wood, floorboards, concrete, plaster, ceramic tiles, asphalt, grass, fabric, carpet, wicker, soil, bark, foliage, stone, brushed metal, water) that `surfaceMaterial()` multiplies with the scene colors. Floors, furniture upholstery, woodwork, flagstones, and metal fittings reuse the same maps; custom terrain, plot, driveway, and wall-prism geometry supplies world-aligned UVs so textures stay continuous across merged faces.
+- `render/ao.ts` adds fake ambient occlusion with transparent gradient meshes at facade bases, wall tops, and ground-contact edges; terrain-conforming hooks use `yAt`. No post-processing pass is required.
+- The sun shadow map uses 4096 px (2048 px on narrow screens), a tightened orthographic frustum, and `bias`/`normalBias` tuning in `scene.ts`. Recheck shadow coverage when moving the house or changing terrain size.
+- `scene.ts` exports the default overview target/position and `resetDefaultCamera()`; leaving first-person mode restores that framing.
+
 `packages/house3d-core/src/render/batching.ts` reduces draw calls by merging static geometry inside each furniture or wall group:
 
 - Meshes with the same material and shadow flags are merged.

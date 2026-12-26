@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { activeVariant, config } from '../runtime';
 import { houseRoot } from '../scene';
-import { material } from '../materials';
+import { surfaceMaterial } from '../materials';
 import { HAUS_THEME } from '../theme';
 import { box, getOutlines } from './primitives';
 import { renderWall } from './walls';
@@ -15,7 +15,7 @@ houseRoot.add(cellarGroup);
 export function buildCellar() {
   cellarGroup.children.slice().forEach(child => cellarGroup.remove(child));
   const outlines = { ground: getOutlines('ground') };
-  const cellarFloorMaterial = material(HAUS_THEME.neutrals.stone, .94);
+  const cellarFloorMaterial = surfaceMaterial('concrete', HAUS_THEME.neutrals.stone, .94, 0, { repeat: [8, 8], bumpScale: .008 });
   box(cellarGroup,
   outlines.ground[0],
   outlines.ground[1],
