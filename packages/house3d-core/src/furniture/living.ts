@@ -260,58 +260,12 @@ export function buildTable(row: FurnitureRow, t: FurnitureTools) {
     put(x + 9, y + depth - 10, width * .36, 7, .48, .64, HAUS_THEME.oak.surface, woodSurfaceMaterial(HAUS_THEME.oak.surface));
     put(x + width * .18, y + depth - 2, 12, 2, .54, .57, HAUS_THEME.neutrals.metal);
   }
-  if (type === 'diningTable') {
-    const chairWidth = 24;
-    const chairDepth = 28;
-    const chairPositions = [
-      [x - chairWidth - 8, y + depth * .2],
-      [x - chairWidth - 8, y + depth * .68],
-      [x + width + 8, y + depth * .2],
-      [x + width + 8, y + depth * .68]
-    ];
-    chairPositions.forEach(([chairX, chairY]) => {
-      addChair(t, chairX, chairY, chairWidth, chairDepth, .85, HAUS_THEME.neutrals.linen, chairX < x ? 'x0' : 'x1');
-    });
-  }
 }
 
-type ChairBackSide = 'y0' | 'y1' | 'x0' | 'x1';
-
-function addChair(
-  t: FurnitureTools,
-  x: number,
-  y: number,
-  width: number,
-  depth: number,
-  height: number,
-  color: string,
-  back: ChairBackSide,
-): void {
-  const sideOnX = back === 'x0' || back === 'x1';
-  const W = sideOnX ? depth : width;
-  const D = sideOnX ? width : depth;
-  const toGlobal = (u: number, v: number): [number, number] => {
-    switch (back) {
-      case 'y1': return [x + width - u, y + depth - v];
-      case 'x0': return [x + v, y + u];
-      case 'x1': return [x + width - v, y + u];
-      default: return [x + u, y + v];
-    }
-  };
-  const part = (
-    u0: number,
-    u1: number,
-    v0: number,
-    v1: number,
-    bottom: number,
-    top: number,
-    shade: string,
-    material: THREE.Material,
-  ): void => {
-    const [ax, ay] = toGlobal(u0, v0);
-    const [bx, by] = toGlobal(u1, v1);
-    t.put(Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by), bottom, top, shade, material);
-  };
+export function buildChair(row: FurnitureRow, t: FurnitureTools) {
+  const { x, y, width, depth, height, color, put } = t;
+  const W = width;
+  const D = depth;
   const woodColor = HAUS_THEME.oak.dark;
   const wood = woodSurfaceMaterial(woodColor);
   const cloth = fabricMaterial(color);
@@ -321,6 +275,10 @@ function addChair(
   const inset = Math.max(3, Math.min(5, W * .14));
   const seatTop = Math.min(.46, height * .54);
   const frameBottom = seatTop - .055;
+
+  const part = (u0: number, u1: number, v0: number, v1: number, bottom: number, top: number, shade: string, meshMaterial: THREE.Material): void => {
+    put(x + u0, y + v0, u1 - u0, v1 - v0, bottom, top, shade, meshMaterial);
+  };
 
   part(inset, inset + leg, inset, inset + leg, .015, frameBottom, woodColor, wood);
   part(W - inset - leg, W - inset, inset, inset + leg, .015, frameBottom, woodColor, wood);
@@ -344,11 +302,6 @@ function addChair(
   const backFront = inset - .5 + backThickness;
   part(inset + 1, W - inset - 1, inset - .5, backFront, backBottom, postTop - .015, color, cloth);
   part(inset + 4, W - inset - 4, backFront, backFront + 1.2, backBottom + .03, postTop - .05, topColor, clothTop);
-}
-
-export function buildChair(row: FurnitureRow, t: FurnitureTools) {
-  const { x, y, width, depth, height, color } = t;
-  addChair(t, x, y, width, depth, height, color, 'y0');
 }
 
 export function buildStool(row: FurnitureRow, t: FurnitureTools) {

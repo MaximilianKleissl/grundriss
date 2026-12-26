@@ -23,8 +23,12 @@ config.furniture.ground.push(
   { name: "Zimmerpflanze (Essbereich)", x: 7.47, y: 9.01, width: 0.52, depth: 0.52, height: 1.5, color: HAUS_THEME.oak.surface, type: "plant" },
   { name: "Vorhang links", x: 1.46, y: 9.53, width: 1.69, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain" },
   { name: "Vorhang rechts", x: 5.28, y: 9.53, width: 1.69, depth: 0.17, height: 2.35, color: HAUS_THEME.neutrals.white, type: "curtain" },
-  { name: "Stuhl (Essplatz 1)", x: 6, y: 6.91, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair" },
-  { name: "Stuhl (Essplatz 2)", x: 6, y: 8.99, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 180 },
+  { name: "Stuhl (Essplatz Kopf unten)", x: 6, y: 6.69, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair" },
+  { name: "Stuhl (Essplatz Kopf oben)", x: 6, y: 8.9, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 180 },
+  { name: "Stuhl (Essplatz links 1)", x: 5.28, y: 7.35, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 270 },
+  { name: "Stuhl (Essplatz links 2)", x: 5.28, y: 8.25, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 270 },
+  { name: "Stuhl (Essplatz rechts 1)", x: 6.73, y: 7.35, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 90 },
+  { name: "Stuhl (Essplatz rechts 2)", x: 6.73, y: 8.25, width: 0.32, depth: 0.31, height: 0.85, color: HAUS_THEME.neutrals.linen, type: "chair", rotation: 90 },
 );
 config.labels.ground.push(
   { text: "Wohnen / Essen", x: 4.24, y: 7.59, sub: "7,78 × 4,13 m · 32,1 m²", rect: [groundInnerLeftX, groundLivingTopY, groundInnerRightX, groundInnerBottomY] },
