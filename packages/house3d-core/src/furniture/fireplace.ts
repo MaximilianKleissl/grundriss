@@ -5,7 +5,9 @@ import { brushedMetalMaterial, furnitureMaterial, furnitureSurfaceMaterial, wood
 
 // Chimney footprint shared by the roof builder (continuous shaft) and the
 // living-room fireplace variant.
-export const FIREPLACE_CHIMNEY = { x: 4.01, y: 9.24, width: 0.48, depth: 0.46 };
+// Offset to the left of the roof ridge (x = 4.25) so the chimney does not
+// pass through the ridge ("First").
+export const FIREPLACE_CHIMNEY = { x: 3.71, y: 9.24, width: 0.48, depth: 0.46 };
 
 const fireboxMaterial = furnitureMaterial(HAUS_THEME.neutrals.black, .68, .1);
 const prefabBodyMaterial = brushedMetalMaterial(HAUS_THEME.neutrals.dark, .4, .55);

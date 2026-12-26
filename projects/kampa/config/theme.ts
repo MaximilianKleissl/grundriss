@@ -3,7 +3,7 @@ import type { HouseTheme } from '@house3d/core/types';
 export const HAUS_THEME = {
   highlight: "#565b47",
   walls: {
-    exterior: "#f2eadb",
+    exterior: "#e9e0d2",
     interior: "#f7f5f0",
     ceiling: "#f7f5f0",
     roof: "#b5543a",
@@ -31,7 +31,7 @@ export const HAUS_THEME = {
     water: "#bfe0ea",
   },
   garden: {
-    green: "#6c8654",
+    green: "#556446",
     greenDark: "#4f6b44",
     greenLight: "#8e9f63",
     conifer: "#476552",

@@ -21,7 +21,7 @@ config.furniture.ground.push(
   { name: "Zimmerpflanze (Wohnzimmer)", x: 0.4, y: 9.12, width: 0.52, depth: 0.52, height: 1.5, color: HAUS_THEME.oak.surface, type: "plant" },
   { name: "Anrichte", x: 3.39, y: 9.26, width: 1.65, depth: 0.45, height: 0.8, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180, variant: { category: "livingRoom", id: "standard" } },
   { name: "Anrichte (L-Couch)", x: 3.39, y: 9.26, width: 1.65, depth: 0.45, height: 0.8, color: HAUS_THEME.oak.surface, type: "cabinet", rotation: 180, variant: { category: "livingRoom", id: "l-couch" } },
-  { name: "Kamin", x: 3.675, y: 9.06, width: 1.15, depth: 0.64, height: 2.48, color: HAUS_THEME.neutrals.dark, type: "fireplace", variant: { category: "livingRoom", id: "fireplace" } },
+  { name: "Kamin", x: 3.375, y: 9.06, width: 1.15, depth: 0.64, height: 2.48, color: HAUS_THEME.neutrals.dark, type: "fireplace", variant: { category: "livingRoom", id: "fireplace" } },
   { name: "Kaminteppich", x: 1.55, y: 6.86, width: 3.65, depth: 2.12, height: 0.04, color: HAUS_THEME.neutrals.linen, accentColor: HAUS_THEME.walls.roof, type: "rug", variant: { category: "livingRoom", id: "fireplace" } },
   { name: "L-Couch Wohnzimmer (Kamin)", x: 0.56, y: 5.76, width: 2.45, depth: 3.35, height: 0.8, color: HAUS_THEME.highlight, accentColor: HAUS_THEME.neutrals.stone, type: "cornerSofa", variant: { category: "livingRoom", id: "fireplace" } },
   { name: "Dekokissen (Kamin, links)", x: 0.72, y: 7.02, width: 0.44, depth: 0.16, baseHeight: 0.48, height: 0.84, color: HAUS_THEME.walls.roof, type: "pillow", rotation: 90, variant: { category: "livingRoom", id: "fireplace" } },
